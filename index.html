@@ -274,7 +274,7 @@
 
 <section class="banner-sec" aria-label="PM SHRI School for Excellence banner">
   <div class="wrap">
-    <figure class="banner" onclick="openBanner()"><img src="images/pm-shri-banner.jpg" alt="PM SHRI School for Excellence banner of PM SHRI Government Higher Secondary School, Gumma, listing the school's features, clubs and programmes" loading="lazy"></figure>
+    <figure class="banner" onclick="openBanner()"><img src="images/pm-shri-banner.jpg?v=2" alt="PM SHRI School for Excellence banner of PM SHRI Government Higher Secondary School, Gumma, listing the school's features, clubs and programmes" loading="lazy"></figure>
     <p class="tagline">“Education for All · Excellence for Every Child · Together Towards a Better Future”</p>
   </div>
 </section>
@@ -559,7 +559,7 @@ function showLB(){ const g = GALLERY[lbIndex]; document.getElementById("lb-img")
 function openLB(i){ lbIndex = i; showLB(); lb.classList.add("open"); }
 function closeLB(){ lb.classList.remove("open"); }
 function openPrincipal(){ document.getElementById("lb-img").src = "images/principal.jpg"; document.getElementById("lb-img").alt = "Ampolu Ravi Kumar, Principal-cum-Headmaster"; document.getElementById("lb-cap").textContent = "Ampolu Ravi Kumar, Principal-cum-Headmaster"; lb.classList.add("open"); }
-function openBanner(){ document.getElementById("lb-img").src = "images/pm-shri-banner.jpg"; document.getElementById("lb-img").alt = "PM SHRI School for Excellence banner"; document.getElementById("lb-cap").textContent = "PM SHRI School for Excellence"; lb.classList.add("open"); }
+function openBanner(){ document.getElementById("lb-img").src = "images/pm-shri-banner.jpg?v=2"; document.getElementById("lb-img").alt = "PM SHRI School for Excellence banner"; document.getElementById("lb-cap").textContent = "PM SHRI School for Excellence"; lb.classList.add("open"); }
 function stepLB(d){ lbIndex = (lbIndex + d + GALLERY.length) % GALLERY.length; showLB(); }
 lb.addEventListener("click", e => { if (e.target === lb) closeLB(); });
 document.addEventListener("keydown", e => { if (!lb.classList.contains("open")) return; if (e.key === "Escape") closeLB(); if (e.key === "ArrowLeft") stepLB(-1); if (e.key === "ArrowRight") stepLB(1); });
