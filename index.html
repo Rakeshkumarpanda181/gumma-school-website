@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PM SHRI Government Higher Secondary School, Gumma</title>
-<meta name="description" content="PM SHRI Government Higher Secondary School, Gumma, Gajapati, Odisha. Established 1964. UDISE 21200207205.">
+<meta name="description" content="PM SHRI Government Higher Secondary School, Gumma, Gajapati, Odisha — PM SHRI School for Excellence. Classes IX–XII, +2 Science, Arts & Commerce. UDISE 21200207205.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700;900&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -83,12 +83,33 @@
   .stat span{font-size:.86rem;color:var(--muted)}
   @media (max-width:700px){.stats .grid{grid-template-columns:repeat(2,1fr)}.stat:nth-child(2){border-right:0}.stat:nth-child(-n+2){border-bottom:1px solid var(--line)}}
 
+  /* banner */
+  .banner-sec{padding:56px 0 0}
+  .banner{border-radius:var(--radius);overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.12);cursor:zoom-in;background:#fff}
+  .banner img{width:100%;height:auto}
+  .tagline{text-align:center;margin-top:16px;font-family:'Merriweather',serif;font-size:1.2rem;color:#b42318;font-style:italic}
+  .feat-groups{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:28px}
+  @media (max-width:900px){.feat-groups{grid-template-columns:1fr}}
+  .fg{background:#fff;border:1px solid var(--line);border-top:4px solid var(--green-2);border-radius:var(--radius);padding:20px 22px}
+  .fg:nth-child(2){border-top-color:var(--saffron)}.fg:nth-child(3){border-top-color:#1e3a8a}
+  .fg h3{font-family:'Noto Sans',sans-serif;font-size:1rem;color:var(--green);margin-bottom:10px}
+  .fg ul{list-style:none}
+  .fg li{padding:7px 0;border-bottom:1px dashed var(--line);font-size:.93rem;display:flex;gap:10px}
+  .fg li:last-child{border-bottom:0}
+  .pillars{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:28px}
+  @media (max-width:800px){.pillars{grid-template-columns:repeat(2,1fr)}}
+  .pillar{border-radius:10px;color:#fff;text-align:center;padding:14px 8px;font-weight:700;font-size:.86rem;text-transform:uppercase;letter-spacing:.03em}
+  .pillar span{display:block;font-size:1.5rem;margin-bottom:4px}
+
   /* about */
   .two{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:start}
   @media (max-width:900px){.two{grid-template-columns:1fr}}
   .about-text p+p{margin-top:1rem}
   .message{background:#fff;border:1px solid var(--line);border-left:5px solid var(--saffron);border-radius:var(--radius);padding:28px}
   .message h3{color:var(--green);font-size:1.15rem;margin-bottom:12px}
+  .principal-photo{width:220px;max-width:70%;margin:0 auto 18px;border-radius:50%;box-shadow:0 8px 24px rgba(0,0,0,.15);cursor:zoom-in}
+  .values{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .values span{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:6px 10px;border-radius:999px;color:#fff}
   .message blockquote{font-style:italic;color:#38423e}
   .message .sig{margin-top:18px;font-weight:700}
   .message .sig small{display:block;font-weight:400;color:var(--muted)}
@@ -217,9 +238,9 @@
 <section class="hero" id="home">
   <div class="wrap">
     <div>
-      <span class="tag">Serving Gumma since 1964</span>
+      <span class="tag">PM SHRI School for Excellence · Since 1964</span>
       <h1>PM SHRI Government Higher Secondary School, <span>Gumma</span></h1>
-      <p class="lead">A co-educational government school in Gajapati district offering education from Class 1 to Class 12, with residential facilities, mid-day meals, a library, computer learning and a range of student clubs.</p>
+      <p class="lead"><i>Empowering Minds · Building Futures.</i> A co-educational government school in Gajapati district offering secondary education (Classes IX–X) and higher secondary education (+2 Science, Arts &amp; Commerce), with a robotics lab, Atal Tinkering Lab, smart classrooms, a digital e-library and many student clubs.</p>
       <div class="btns">
         <a href="#notices" class="btn btn-primary">Latest Notices</a>
         <a href="#contact" class="btn btn-ghost">Visit / Contact Us</a>
@@ -230,7 +251,8 @@
       <dl>
         <dt>Established</dt><dd>1964</dd>
         <dt>UDISE Code</dt><dd>21200207205</dd>
-        <dt>Classes</dt><dd>1 to 12</dd>
+        <dt>Classes</dt><dd>IX – XII</dd>
+        <dt>+2 Streams</dt><dd>Science, Arts, Commerce</dd>
         <dt>Medium</dt><dd>Odia</dd>
         <dt>Type</dt><dd>Co-educational, Government</dd>
         <dt>Block / District</dt><dd>Gumma / Gajapati</dd>
@@ -243,20 +265,27 @@
   <div class="wrap">
     <div class="grid">
       <div class="stat"><b>1964</b><span>Year established</span></div>
-      <div class="stat"><b>1–12</b><span>Classes offered</span></div>
+      <div class="stat"><b>IX–XII</b><span>Classes offered</span></div>
       <div class="stat"><b>1,385</b><span>Library books</span></div>
       <div class="stat"><b>12</b><span>Computers</span></div>
     </div>
   </div>
 </div>
 
+<section class="banner-sec" aria-label="PM SHRI School for Excellence banner">
+  <div class="wrap">
+    <figure class="banner" onclick="openBanner()"><img src="images/pm-shri-banner.jpg" alt="PM SHRI School for Excellence banner of PM SHRI Government Higher Secondary School, Gumma, listing the school's features, clubs and programmes" loading="lazy"></figure>
+    <p class="tagline">“Education for All · Excellence for Every Child · Together Towards a Better Future”</p>
+  </div>
+</section>
+
 <section id="about">
   <div class="wrap two">
     <div class="about-text">
       <p class="eyebrow">About the School</p>
       <h2>Six decades of learning in Gumma</h2>
-      <p style="margin-top:1rem">PM SHRI Government Higher Secondary School, Gumma (also known locally as Govt. High School, Gumma) has served the children of Gumma block in Gajapati district since 1964. It is a co-educational, Odia-medium government school teaching students from Class 1 to Class 12.</p>
-      <p>Selected under the <b>PM SHRI</b> (PM Schools for Rising India) scheme, the school is working to become a model school with modern learning facilities, including computer education and hands-on robotics classes for students of Classes 6 to 10.</p>
+      <p style="margin-top:1rem">PM SHRI Government Higher Secondary School, Gumma (also known locally as Govt. High School, Gumma) has served the children of Gumma block in Gajapati district since 1964. It is a co-educational, Odia-medium government school offering secondary education (Classes IX–X) and higher secondary education (+2) in Science, Arts and Commerce.</p>
+      <p>Selected under the <b>PM SHRI</b> (PM Schools for Rising India) scheme, the school is growing into a <b>School for Excellence</b> with a robotic laboratory, Atal Tinkering Lab, modern science and language labs, smart classrooms and a digital e-library.</p>
       <div class="vision">
         <div><h4>Our Vision</h4><p>Every child of Gumma learns with confidence, curiosity and good values.</p></div>
         <div><h4>Our Mission</h4><p>Quality, inclusive education that blends strong basics with modern skills.</p></div>
@@ -266,8 +295,16 @@
     <div class="message">
       <p class="eyebrow">From the Principal's Desk</p>
       <h3>Message from the Principal-cum-Headmaster</h3>
+      <img class="principal-photo" src="images/principal.jpg" alt="Ampolu Ravi Kumar, Principal-cum-Headmaster" onclick="openPrincipal()">
       <blockquote>“Our school has been a centre of learning for this community for more than sixty years. With the support of parents, teachers and the PM SHRI programme, we are committed to giving every student a safe, caring and modern place to learn and grow. I welcome you to our school.”</blockquote>
-      <p class="sig">Ampolu Ravi Kumar<small>Principal-cum-Headmaster</small></p>
+      <p class="sig">Ampolu Ravi Kumar<small>M.Sc., B.Ed., M.A. (Education), M.Sc. (Psychology)</small><small>Principal-cum-Headmaster</small></p>
+      <div class="values">
+        <span style="background:#1e3a8a">Quality Education</span>
+        <span style="background:#15803d">Innovation</span>
+        <span style="background:#b91c1c">Integrity</span>
+        <span style="background:#ea580c">Inclusivity</span>
+        <span style="background:#0f5132">Excellence</span>
+      </div>
     </div>
   </div>
 </section>
@@ -277,23 +314,37 @@
     <div class="section-head">
       <p class="eyebrow">Academics</p>
       <h2>From primary to higher secondary</h2>
-      <p>Odia-medium education following the Odisha state curriculum, from Class 1 through Class 12.</p>
+      <p>Secondary education under BSE Odisha and higher secondary (+2) education under CHSE Odisha, plus open schooling and skill courses.</p>
     </div>
     <div class="levels">
-      <div class="level"><b>Primary</b><span>Classes 1 – 5</span></div>
-      <div class="level"><b>Upper Primary</b><span>Classes 6 – 8</span></div>
-      <div class="level"><b>Secondary</b><span>Classes 9 – 10 (BSE Odisha)</span></div>
-      <div class="level"><b>Higher Secondary</b><span>Classes 11 – 12 · <span class="todo" style="background:#fff3;color:#fff;border-color:#fff8">streams</span></span></div>
+      <div class="level"><b>School Education</b><span>Classes IX – X (BSE Odisha)</span></div>
+      <div class="level"><b>+2 Science</b><span>Higher Secondary (CHSE Odisha)</span></div>
+      <div class="level"><b>+2 Arts</b><span>Higher Secondary (CHSE Odisha)</span></div>
+      <div class="level"><b>+2 Commerce</b><span>Higher Secondary (CHSE Odisha)</span></div>
     </div>
-    <h3 style="color:var(--green);margin-bottom:14px;font-size:1.2rem">Student Clubs &amp; Activities</h3>
+    <h3 style="color:var(--green);margin-bottom:14px;font-size:1.2rem">Aspirational Clubs &amp; Programmes</h3>
     <div class="chips">
-      <span class="chip">Junior Red Cross (JRC)</span>
-      <span class="chip">Scouts &amp; Guides</span>
-      <span class="chip">Eco Club</span>
-      <span class="chip">Red Ribbon Club</span>
-      <span class="chip">Science Club</span>
       <span class="chip">Legal Literacy Club</span>
-      <span class="chip">Robotics</span>
+      <span class="chip">Eco Club</span>
+      <span class="chip">Energy Club</span>
+      <span class="chip">Science Club</span>
+      <span class="chip">Math Club</span>
+      <span class="chip">Junior Red Cross</span>
+      <span class="chip">Bharat Scouts &amp; Guides</span>
+      <span class="chip">New India Literacy Programme (NILEP)</span>
+      <span class="chip">Red Ribbon Club</span>
+    </div>
+    <div class="pillars">
+      <div class="pillar" style="background:#1e3a8a"><span>📖</span>Quality Education</div>
+      <div class="pillar" style="background:#15803d"><span>🤝</span>Skill Development</div>
+      <div class="pillar" style="background:#6b21a8"><span>🖥</span>Digital Learning</div>
+      <div class="pillar" style="background:#ea580c"><span>🔬</span>Scientific Temper</div>
+      <div class="pillar" style="background:#1d4ed8"><span>🤖</span>Robotics &amp; Innovation</div>
+      <div class="pillar" style="background:#b91c1c"><span>📚</span>E-Library for All</div>
+      <div class="pillar" style="background:#0f766e"><span>🌐</span>Language Skills</div>
+      <div class="pillar" style="background:#1e40af"><span>🏃</span>Sports &amp; Fitness</div>
+      <div class="pillar" style="background:#7e22ce"><span>👥</span>Character &amp; Leadership</div>
+      <div class="pillar" style="background:#4d7c0f"><span>🌱</span>Green &amp; Sustainable</div>
     </div>
   </div>
 </section>
@@ -301,13 +352,33 @@
 <section id="facilities">
   <div class="wrap">
     <div class="section-head">
-      <p class="eyebrow">Facilities</p>
-      <h2>What our campus offers</h2>
+      <p class="eyebrow">Features of Our School</p>
+      <h2>What our school offers</h2>
     </div>
+    <div class="feat-groups">
+      <div class="fg"><h3>Education</h3><ul>
+        <li>📘 School Education (Classes IX – X)</li>
+        <li>🎓 Higher Secondary (+2 Science, Arts &amp; Commerce)</li>
+        <li>📕 SIOS / Open School Education</li>
+        <li>⚙️ Vocational Education &amp; Skill Development</li>
+        <li>💡 Atal Tinkering Lab (ATL)</li></ul></div>
+      <div class="fg"><h3>Labs &amp; Digital Learning</h3><ul>
+        <li>🤖 Robotic Laboratory</li>
+        <li>🧪 Modern Scientific Laboratory</li>
+        <li>💬 Language Laboratory</li>
+        <li>💻 Digital E-Library</li>
+        <li>🖥 Smart Classrooms</li></ul></div>
+      <div class="fg"><h3>Student Growth</h3><ul>
+        <li>🧭 Career Guidance &amp; Counselling</li>
+        <li>🏅 Sports &amp; Physical Education</li>
+        <li>🎨 Art, Culture &amp; Innovation</li>
+        <li>🌿 Environmental Education</li></ul></div>
+    </div>
+    <h3 style="color:var(--green);margin:8px 0 14px;font-size:1.2rem">Campus Facilities</h3>
     <div class="cards">
       <div class="card"><div class="ic">📚</div><h3>Library</h3><p>A school library with 1,385 books for reading and reference.</p></div>
       <div class="card"><div class="ic">💻</div><h3>Computer Learning</h3><p>12 computers for digital literacy and computer classes.</p></div>
-      <div class="card"><div class="ic">🤖</div><h3>Robotics Classes</h3><p>Hands-on robotics and Arduino projects for Classes 6 to 10.</p></div>
+      <div class="card"><div class="ic">🤖</div><h3>Robotics Classes</h3><p>Hands-on robotics and Arduino projects in the robotic laboratory.</p></div>
       <div class="card"><div class="ic">🏠</div><h3>Residential Facility</h3><p>Hostel accommodation for students.</p></div>
       <div class="card"><div class="ic">🍲</div><h3>Mid-Day Meal</h3><p>Nutritious mid-day meals for eligible students.</p></div>
       <div class="card"><div class="ic">💧</div><h3>Drinking Water</h3><p>Safe drinking water through hand pumps on campus.</p></div>
@@ -453,7 +524,7 @@ const GALLERY = [
 
 // Staff list
 const STAFF = [
-  { name: "Ampolu Ravi Kumar", designation: "Principal-cum-Headmaster", subject: "Administration" },
+  { name: "Ampolu Ravi Kumar", designation: "Principal-cum-Headmaster", subject: "M.Sc., B.Ed., M.A. (Education), M.Sc. (Psychology)" },
   { name: "[Teacher name]", designation: "[Designation]", subject: "[Subject]" },
   { name: "[Teacher name]", designation: "[Designation]", subject: "[Subject]" },
 ];
@@ -487,6 +558,8 @@ const lb = document.getElementById("lightbox");
 function showLB(){ const g = GALLERY[lbIndex]; document.getElementById("lb-img").src = g.src; document.getElementById("lb-img").alt = g.caption; document.getElementById("lb-cap").textContent = g.caption; }
 function openLB(i){ lbIndex = i; showLB(); lb.classList.add("open"); }
 function closeLB(){ lb.classList.remove("open"); }
+function openPrincipal(){ document.getElementById("lb-img").src = "images/principal.jpg"; document.getElementById("lb-img").alt = "Ampolu Ravi Kumar, Principal-cum-Headmaster"; document.getElementById("lb-cap").textContent = "Ampolu Ravi Kumar, Principal-cum-Headmaster"; lb.classList.add("open"); }
+function openBanner(){ document.getElementById("lb-img").src = "images/pm-shri-banner.jpg"; document.getElementById("lb-img").alt = "PM SHRI School for Excellence banner"; document.getElementById("lb-cap").textContent = "PM SHRI School for Excellence"; lb.classList.add("open"); }
 function stepLB(d){ lbIndex = (lbIndex + d + GALLERY.length) % GALLERY.length; showLB(); }
 lb.addEventListener("click", e => { if (e.target === lb) closeLB(); });
 document.addEventListener("keydown", e => { if (!lb.classList.contains("open")) return; if (e.key === "Escape") closeLB(); if (e.key === "ArrowLeft") stepLB(-1); if (e.key === "ArrowRight") stepLB(1); });
