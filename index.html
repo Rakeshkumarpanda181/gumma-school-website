@@ -297,7 +297,7 @@
     <div class="message">
       <p class="eyebrow">From the Principal's Desk</p>
       <h3>Message from the Principal-cum-Headmaster</h3>
-      <img class="principal-photo" src="images/principal.jpg" alt="Ampolu Ravi Kumar, Principal-cum-Headmaster" onclick="openPrincipal()">
+      <img class="principal-photo" src="images/principal.jpg?v=2" alt="Ampolu Ravi Kumar, Principal-cum-Headmaster" onclick="openPrincipal()">
       <blockquote>“Our school has been a centre of learning for this community for more than sixty years. With the support of parents, teachers and the PM SHRI programme, we are committed to giving every student a safe, caring and modern place to learn and grow. I welcome you to our school.”</blockquote>
       <p class="sig">Ampolu Ravi Kumar<small>M.Sc., B.Ed., M.A. (Education), M.Sc. (Psychology)</small><small>Principal-cum-Headmaster</small></p>
       <div class="values">
@@ -560,7 +560,7 @@ const lb = document.getElementById("lightbox");
 function showLB(){ const g = GALLERY[lbIndex]; document.getElementById("lb-img").src = g.src; document.getElementById("lb-img").alt = g.caption; document.getElementById("lb-cap").textContent = g.caption; }
 function openLB(i){ lbIndex = i; showLB(); lb.classList.add("open"); }
 function closeLB(){ lb.classList.remove("open"); }
-function openPrincipal(){ document.getElementById("lb-img").src = "images/principal.jpg"; document.getElementById("lb-img").alt = "Ampolu Ravi Kumar, Principal-cum-Headmaster"; document.getElementById("lb-cap").textContent = "Ampolu Ravi Kumar, Principal-cum-Headmaster"; lb.classList.add("open"); }
+function openPrincipal(){ document.getElementById("lb-img").src = "images/principal.jpg?v=2"; document.getElementById("lb-img").alt = "Ampolu Ravi Kumar, Principal-cum-Headmaster"; document.getElementById("lb-cap").textContent = "Ampolu Ravi Kumar, Principal-cum-Headmaster"; lb.classList.add("open"); }
 function openBanner(){ document.getElementById("lb-img").src = "images/pm-shri-banner.jpg?v=2"; document.getElementById("lb-img").alt = "PM SHRI School for Excellence banner"; document.getElementById("lb-cap").textContent = "PM SHRI School for Excellence"; lb.classList.add("open"); }
 function stepLB(d){ lbIndex = (lbIndex + d + GALLERY.length) % GALLERY.length; showLB(); }
 lb.addEventListener("click", e => { if (e.target === lb) closeLB(); });
