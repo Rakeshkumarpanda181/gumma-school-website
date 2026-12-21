@@ -240,6 +240,13 @@
   .notice-meta .imp{color:#b42318;font-weight:800;letter-spacing:.06em}
   .notice-subject{background:var(--saffron-soft);border-left:4px solid var(--saffron);padding:10px 14px;border-radius:6px;margin-bottom:14px;font-size:.95rem}
   .notice-text p{margin-bottom:10px;font-size:.95rem}
+  .notice-table{width:100%;border-collapse:collapse;margin:6px 0 14px;font-size:.92rem;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .notice-table th{background:var(--brand);color:#fff;padding:10px;text-align:center;font-size:.85rem}
+  .notice-table td{padding:10px;text-align:center;border-bottom:1px solid var(--line)}
+  .notice-table tr:nth-child(even) td{background:var(--green-soft)}
+  .notice-table td:first-child{font-weight:700;white-space:nowrap}
+  .table-scroll{overflow-x:auto}
+  @media (max-width:600px){.notice-table{font-size:.8rem}.notice-table th,.notice-table td{padding:7px 5px}}
   .notice-sign{margin-top:18px;text-align:right;font-size:.92rem}
   .modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
   .btn-sm{border:0;cursor:pointer;padding:9px 16px;border-radius:8px;font-weight:600;font-size:.9rem;font-family:inherit}
@@ -623,7 +630,7 @@
 
 <div class="modal" id="notice-modal" role="dialog" aria-modal="true" aria-labelledby="nm-title">
   <div class="modal-box">
-    <div class="modal-top"><strong id="nm-title">📢 Important Notice</strong><button class="modal-close" aria-label="Close" onclick="closeNotice()">×</button></div>
+    <div class="modal-top"><strong id="nm-title">📢 School Notice</strong><button class="modal-close" aria-label="Close" onclick="closeNotice()">×</button></div>
     <div class="modal-body" id="nm-body"></div>
   </div>
 </div>
@@ -669,6 +676,40 @@ The following instructions are hereby issued for strict compliance:
 
 All concerned are directed to take note of the above instructions and ensure strict compliance.`,
     signedBy: "*By Order of the Headmaster-cum-Principal*\n\n*A. Ravi Kumar*\nPrincipal-cum-Headmaster\nPM SHRI Government Higher Secondary School, Gumma\nGajapati, Odisha"
+  },
+  {
+    date: "2026-12-21",
+    heading: "NOTICE",
+    title: "Class XII (Arts) Internal Examination 2026 — 22.12.2026 to 24.12.2026 (two shifts daily)",
+    text: "Internal Examination 2026 for Class XII (Arts) from 22/12/2026 to 24/12/2026 on the school premises, in two shifts each day. See the full timetable.",
+    tag: "Exam", isNew: true,
+    subject: "Internal Examination 2026 – Class XII (Arts)",
+    body: `All students of *Class XII (Arts)* are informed that the *Internal Examination 2026* will be held from *22/12/2026 to 24/12/2026* on the school premises. Exams will be held in *two shifts* each day, as per the timetable below.`,
+    table: {
+      head: ["Date", "Day", "Morning Shift<br>(10:20 AM – 11:05 AM)", "Afternoon Shift<br>(12:00 PM – 12:45 PM)"],
+      rows: [
+        ["22/12/2026", "Tuesday",   "MIL (Odia)", "History"],
+        ["23/12/2026", "Wednesday", "English",    "Political Science"],
+        ["24/12/2026", "Thursday",  "Economics",  "Optional Odia"]
+      ]
+    },
+    signedBy: "*Principal-cum-Headmaster*\nPM SHRI Government Higher Secondary School, Gumma"
+  },
+  {
+    date: "2026-12-21",
+    heading: "IMPORTANT INSTRUCTION TO ALL CONCERNED TEACHERS",
+    title: "PRAYAS Special Classes for Class X to be held daily from 21.12.2026 — instruction to all concerned teachers",
+    text: "All concerned subject teachers must conduct the PRAYAS Special Classes for Class X daily as per the approved weekly timetable, with immediate effect from 21.12.2026.",
+    tag: "Teachers", isNew: true,
+    subject: "Strict Compliance with the Scheduled PRAYAS Special Classes for Class X with Immediate Effect.",
+    body: `All the concerned subject teachers are hereby instructed to conduct the *PRAYAS Special Classes for Class X* regularly on a daily basis, strictly as per the approved weekly timetable and schedule, with immediate effect, i.e., *from today onwards (21.12.2026)*.
+
+All teachers assigned to the respective subjects must ensure that the scheduled classes are conducted without fail, maintain punctuality, and provide effective academic guidance and examination-oriented preparation to the students for the forthcoming Annual HSC Board Examination.
+
+No scheduled class shall be cancelled or left unattended without prior permission from the undersigned.
+
+*Strict compliance is expected from all concerned teachers.*`,
+    signedBy: "*Principal-cum-Headmaster*\nPM SHRI Government Higher Secondary School, Gumma"
   },
   { date: "2026-12-21", title: "Our school website is now live", text: "Our school now has its own website. Notices and events will be posted here.", tag: "General" },
 ];
@@ -730,9 +771,10 @@ function openNotice(i){
   const n = NOTICES[i];
   document.getElementById("nm-body").innerHTML = `
     <div class="letterhead"><h3>PM SHRI Government Higher Secondary School, Gumma</h3><p>Gumma Block, Gajapati, Odisha</p></div>
-    <div class="notice-meta"><span class="imp">IMPORTANT NOTICE</span><span><b>Date:</b> ${dmy(n.date)}</span></div>
+    <div class="notice-meta"><span class="imp">${esc(n.heading || "IMPORTANT NOTICE")}</span><span><b>Date:</b> ${dmy(n.date)}</span></div>
     ${n.subject ? `<div class="notice-subject"><b>Subject:</b> ${fmt(n.subject)}</div>` : `<h4 style="margin-bottom:10px">${esc(n.title)}</h4>`}
     <div class="notice-text">${paras(n.body || n.text)}</div>
+    ${n.table ? `<div class="table-scroll"><table class="notice-table"><thead><tr>${n.table.head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${n.table.rows.map(row => `<tr>${row.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : ""}
     ${n.signedBy ? `<div class="notice-sign">${paras(n.signedBy)}</div>` : ""}
     <div class="modal-actions">
       <button class="btn-sm btn-print" onclick="shareNotice(${i})">🔗 Share</button>
