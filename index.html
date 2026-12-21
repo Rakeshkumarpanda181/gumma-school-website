@@ -265,8 +265,17 @@
   @keyframes rise{from{opacity:0;transform:translateY(20px)}}
   .btn{transition:transform .2s,box-shadow .2s,background .2s}
   .btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.2)}
-  .pillar,.level{transition:transform .2s}
-  .pillar:hover,.level:hover{transform:translateY(-4px)}
+  /* pop-to-front on hover */
+  .level,.pillar,.chip,.card,.fg,.stat,.gallery figure{transition:transform .35s cubic-bezier(.2,1.4,.4,1),box-shadow .35s,opacity .3s,filter .3s;position:relative}
+  @media (hover:hover){
+    .level:hover,.pillar:hover{transform:scale(1.14) translateY(-6px);z-index:5;box-shadow:0 22px 45px rgba(0,0,0,.35),0 0 0 3px rgba(255,255,255,.85),0 0 30px 4px rgba(232,134,42,.55)}
+    .chip:hover{transform:scale(1.15);z-index:5;box-shadow:0 10px 24px rgba(0,0,0,.25)}
+    .card:hover,.fg:hover{transform:scale(1.07) translateY(-6px);z-index:5;box-shadow:0 22px 45px var(--shadow),0 0 0 2px var(--saffron)}
+    .stat:hover{transform:scale(1.12);z-index:5}
+    .gallery figure:hover{transform:scale(1.06);z-index:5;box-shadow:0 22px 45px rgba(0,0,0,.4)}
+    .levels:hover .level:not(:hover),.pillars:hover .pillar:not(:hover),.cards:hover .card:not(:hover),.feat-groups:hover .fg:not(:hover),.gallery:hover figure:not(:hover){opacity:.55;transform:scale(.96);filter:saturate(.7)}
+    .chips:hover .chip:not(:hover){opacity:.6}
+  }
 
   /* hover preview pop-up */
   .peek{position:fixed;z-index:110;width:min(340px,90vw);background:var(--card);color:var(--ink);border:1px solid var(--line);border-top:4px solid var(--saffron);border-radius:12px;box-shadow:0 18px 40px rgba(0,0,0,.25);padding:14px 16px;pointer-events:none;opacity:0;transform:translateY(8px) scale(.96);transition:opacity .18s,transform .18s}
@@ -282,16 +291,12 @@
   /* stronger pop on hover */
   .notice{transition:background .2s,transform .2s;cursor:pointer}
   .notice:hover{background:var(--green-soft);transform:translateX(6px)}
-  .card:hover,.fg:hover{transform:translateY(-6px) scale(1.02);box-shadow:0 16px 32px var(--shadow)}
   .fg{transition:transform .2s,box-shadow .2s}
   .chip{transition:transform .2s,background .2s}
-  .chip:hover{transform:scale(1.08);background:var(--saffron-soft)}
   .stat{transition:transform .2s}
-  .stat:hover{transform:scale(1.06)}
   .message .principal-photo{transition:transform .3s}
   .message .principal-photo:hover{transform:scale(1.06)}
   .gallery figure{transition:transform .25s,box-shadow .25s}
-  .gallery figure:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(0,0,0,.25);z-index:2}
   .ticker-track button{transition:transform .2s}
   .ticker-track button:hover{transform:scale(1.05)}
   .info-row{transition:background .2s}
@@ -985,7 +990,8 @@ tb.addEventListener("click", () => {
 // reveal-on-scroll animation
 const revealEls = document.querySelectorAll(".section-head, .card, .fg, .level, .pillar, .chip, .board, .gallery figure, .message, .about-text, .info, .map, .banner, table, .stat");
 if ("IntersectionObserver" in window) {
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .12 });
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { const t = e.target; t.classList.add("in"); io.unobserve(t);
+    setTimeout(() => { t.classList.remove("reveal", "in"); t.style.transitionDelay = ""; }, 1100); } }), { threshold: .12 });
   revealEls.forEach((el, k) => { el.classList.add("reveal"); el.style.transitionDelay = (k % 4) * 70 + "ms"; io.observe(el); });
 }
 
