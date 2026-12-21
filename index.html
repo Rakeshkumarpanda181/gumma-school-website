@@ -298,6 +298,25 @@
   .info-row:hover{background:var(--green-soft)}
   @media (hover:none){.peek{display:none}}
 
+  /* clickable boxes -> info pop-up */
+  .clickable{cursor:pointer;position:relative}
+  .clickable:focus-visible{outline:3px solid var(--saffron);outline-offset:3px}
+  .level.clickable::after,.pillar.clickable::after{content:"＋";position:absolute;top:8px;right:10px;font-size:.9rem;opacity:.75;transition:transform .25s}
+  .level.clickable:hover::after,.pillar.clickable:hover::after{transform:rotate(90deg);opacity:1}
+  .info-pop .modal-box{width:min(480px,100%);overflow:hidden;transform:scale(.6);opacity:0;transition:transform .35s cubic-bezier(.2,1.3,.4,1),opacity .2s}
+  .info-pop.open .modal-box{transform:none;opacity:1}
+  .ip-head{padding:28px 24px 22px;color:#fff;text-align:center;position:relative}
+  .ip-icon{font-size:3rem;display:block;margin-bottom:6px;animation:bob 2s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(-6px)}}
+  .ip-head h3{font-family:'Merriweather',serif;font-size:1.4rem}
+  .ip-head small{display:block;opacity:.9;margin-top:4px;font-size:.9rem}
+  .ip-head .modal-close{position:absolute;top:10px;right:14px;color:#fff}
+  .ip-body{padding:20px 24px 24px}
+  .ip-body p{font-size:.97rem;margin-bottom:10px}
+  .ip-body ul{margin:4px 0 12px 18px;font-size:.93rem}
+  .ip-body li{margin-bottom:4px}
+  .ip-nav{display:flex;justify-content:space-between;gap:10px;margin-top:14px}
+
   /* back to top */
   .to-top{position:fixed;right:18px;bottom:18px;width:46px;height:46px;border-radius:50%;border:0;background:var(--saffron);color:#fff;font-size:1.3rem;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.25);opacity:0;transform:translateY(20px);pointer-events:none;transition:.3s;z-index:60}
   .to-top.show{opacity:1;transform:none;pointer-events:auto}
@@ -667,6 +686,14 @@
 <button class="to-top" id="to-top" aria-label="Back to top" onclick="window.scrollTo({top:0})">↑</button>
 <div class="toast" id="toast"></div>
 <div class="peek" id="peek" aria-hidden="true"></div>
+<div class="modal info-pop" id="info-pop" role="dialog" aria-modal="true" aria-labelledby="ip-title">
+  <div class="modal-box">
+    <div class="ip-head" id="ip-head"><button class="modal-close" aria-label="Close" onclick="closeInfo()">×</button><span class="ip-icon" id="ip-icon"></span><h3 id="ip-title"></h3><small id="ip-sub"></small></div>
+    <div class="ip-body"><div id="ip-text"></div>
+      <div class="ip-nav"><button class="btn-sm btn-print" onclick="stepInfo(-1)">‹ Previous</button><button class="btn-sm btn-ok" onclick="closeInfo()">Close</button><button class="btn-sm btn-print" onclick="stepInfo(1)">Next ›</button></div>
+    </div>
+  </div>
+</div>
 
 <script>
 /* ============================================================
@@ -885,6 +912,64 @@ document.addEventListener("mouseover", e => {
   if (el) showPeek(el); else peek.classList.remove("show");
 });
 addEventListener("scroll", () => { peek.classList.remove("show"); peekFor = null; }, { passive: true });
+
+// ---- details shown when a class level, club or tile is clicked ----
+const INFO = {
+  "Balavatika": { icon: "🧸", text: `<p>The pre-primary (foundational) stage before Class I.</p><ul><li>Play-based and activity-based learning</li><li>Early reading, writing and number readiness</li><li>Songs, stories, drawing and games</li><li>Helps young children settle happily into school</li></ul>` },
+  "Primary": { icon: "✏️", text: `<p>Classes I – V build a strong foundation.</p><ul><li>Reading and writing in Odia, with English</li><li>Mathematics and environmental studies</li><li>Art, games and joyful activities</li></ul>` },
+  "Upper Primary": { icon: "📐", text: `<p>Classes VI – VIII widen learning across subjects.</p><ul><li>Languages, mathematics, science and social science</li><li>Hands-on robotics and computer learning</li><li>Clubs, sports and co-curricular activities</li></ul>` },
+  "Secondary": { icon: "🎯", text: `<p>Classes IX – X under the Board of Secondary Education (BSE), Odisha.</p><ul><li>Preparation for the Annual HSC Board Examination</li><li>PRAYAS special classes for Class X</li><li>Labs, smart classrooms and career guidance</li></ul>` },
+  "+2 Arts": { icon: "🎓", text: `<p>Higher secondary (Intermediate) Arts stream, Classes XI – XII, under CHSE Odisha.</p><p><b>Subjects include:</b></p><ul><li>English and MIL (Odia)</li><li>History and Political Science</li><li>Economics and Optional Odia</li></ul>` },
+
+  "Legal Literacy Club": { icon: "⚖️", text: `<p>Helps students understand their rights, duties and basic laws, and builds awareness of the Constitution and good citizenship.</p>` },
+  "Eco Club": { icon: "🌳", text: `<p>Students care for the campus and environment through tree planting, cleanliness drives, saving water and reducing plastic.</p>` },
+  "Energy Club": { icon: "⚡", text: `<p>Encourages saving electricity and learning about clean and renewable energy such as solar power.</p>` },
+  "Science Club": { icon: "🔬", text: `<p>Experiments, science projects, models and exhibitions that build curiosity and scientific temper.</p>` },
+  "Math Club": { icon: "➗", text: `<p>Puzzles, quizzes, games and activities that make mathematics fun and strengthen problem-solving.</p>` },
+  "Junior Red Cross": { icon: "➕", text: `<p>Teaches first aid, health, hygiene and the spirit of service to others.</p>` },
+  "Bharat Scouts & Guides": { icon: "⚜️", text: `<p>Builds discipline, leadership, teamwork and community service through scouting and guiding activities.</p>` },
+  "New India Literacy Programme (NILEP)": { icon: "📖", text: `<p>A national adult literacy programme. Students and teachers help adults in the community learn to read, write and count.</p>` },
+  "Red Ribbon Club": { icon: "🎗️", text: `<p>Spreads awareness among young people about health, HIV/AIDS prevention, blood donation and healthy living.</p>` },
+
+  "Quality Education": { icon: "📖", text: `<p>Strong basics, caring teachers and learning that helps every child reach their potential.</p>` },
+  "Skill Development": { icon: "🤝", text: `<p>Vocational education and practical skills that prepare students for work and life.</p>` },
+  "Digital Learning": { icon: "🖥", text: `<p>Smart classrooms, computers and digital resources that make lessons interactive.</p>` },
+  "Scientific Temper": { icon: "🔬", text: `<p>Modern science lab and Atal Tinkering Lab where students question, experiment and innovate.</p>` },
+  "Robotics & Innovation": { icon: "🤖", text: `<p>The robotic laboratory gives students hands-on experience with robots, sensors and Arduino projects.</p>` },
+  "E-Library for All": { icon: "📚", text: `<p>A school library and digital e-library open to every student for reading and reference.</p>` },
+  "Language Skills": { icon: "🌐", text: `<p>A language laboratory to improve speaking, listening, reading and writing skills.</p>` },
+  "Sports & Fitness": { icon: "🏃", text: `<p>Games, sports and physical education for health, fitness and team spirit.</p>` },
+  "Character & Leadership": { icon: "👥", text: `<p>Values, discipline and leadership through clubs, scouting, assemblies and responsibilities.</p>` },
+  "Green & Sustainable": { icon: "🌱", text: `<p>A clean, green campus and environmental education for a sustainable future.</p>` }
+};
+const boxes = [...document.querySelectorAll(".level, .chip, .pillar")];
+const keyOf = el => (el.querySelector("b") ? el.querySelector("b").textContent : el.textContent.replace(/^[^A-Za-z+]+/, "")).trim();
+const ip = document.getElementById("info-pop");
+let ipIndex = 0, ipFrom = null;
+function openInfo(k){
+  ipIndex = k; const el = boxes[k], key = keyOf(el), d = INFO[key] || { icon: "⭐", text: "" };
+  const bg = getComputedStyle(el).backgroundColor;
+  const head = document.getElementById("ip-head");
+  head.style.background = el.classList.contains("chip") ? "linear-gradient(135deg,#0f5132,#e8862a)" : bg;
+  document.getElementById("ip-icon").textContent = d.icon;
+  document.getElementById("ip-title").textContent = key;
+  const sub = el.querySelector("span:not(.ip-icon)");
+  document.getElementById("ip-sub").textContent = el.classList.contains("level") && sub ? sub.textContent : "";
+  document.getElementById("ip-text").innerHTML = d.text;
+  if (!ip.classList.contains("open")) { ipFrom = el; ip.classList.add("open"); document.body.style.overflow = "hidden"; ip.querySelector(".modal-close").focus(); }
+}
+function closeInfo(){ ip.classList.remove("open"); document.body.style.overflow = ""; if (ipFrom) ipFrom.focus(); }
+function stepInfo(d){ openInfo((ipIndex + d + boxes.length) % boxes.length); }
+boxes.forEach((el, k) => {
+  el.classList.add("clickable"); el.tabIndex = 0; el.setAttribute("role", "button");
+  el.addEventListener("click", () => openInfo(k));
+  el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openInfo(k); } });
+});
+ip.addEventListener("click", e => { if (e.target === ip) closeInfo(); });
+document.addEventListener("keydown", e => {
+  if (!ip.classList.contains("open")) return;
+  if (e.key === "Escape") closeInfo(); if (e.key === "ArrowRight") stepInfo(1); if (e.key === "ArrowLeft") stepInfo(-1);
+});
 
 // dark / light theme
 const tb = document.getElementById("theme-btn");
