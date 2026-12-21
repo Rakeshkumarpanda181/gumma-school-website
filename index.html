@@ -1,6 +1,11 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>
+  (function(){var t;try{t=localStorage.getItem('theme')}catch(e){}
+  if(!t){t=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}
+  document.documentElement.setAttribute('data-theme',t);document.documentElement.classList.add('js')})();
+</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PM SHRI School for Excellence | PM SHRI Government Higher Secondary School, Gumma</title>
@@ -12,8 +17,16 @@
     --green:#0f5132; --green-2:#146c43; --green-soft:#e8f3ec;
     --saffron:#e8862a; --saffron-soft:#fdf1e4;
     --ink:#1d2421; --muted:#5b6560; --line:#dfe6e2; --bg:#fbfaf6; --white:#fff;
+    --card:#fff; --brand:#0f5132; --quote:#38423e; --shadow:rgba(15,81,50,.12);
     --radius:14px;
   }
+  [data-theme="dark"]{
+    --green:#7bd8a8; --green-2:#5cc893; --green-soft:#1a2b22;
+    --saffron:#f0a050; --saffron-soft:#2e2316;
+    --ink:#e4ece7; --muted:#a3b3aa; --line:#2a3830; --bg:#0d1411; --white:#16201b;
+    --card:#16201b; --quote:#cdd8d1; --shadow:rgba(0,0,0,.45);
+  }
+  body{transition:background .3s,color .3s}
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth}
   body{font-family:'Noto Sans',system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.65}
@@ -29,24 +42,24 @@
   .todo{background:#fff8d6;border:1px dashed #c9a400;border-radius:6px;padding:0 .35em;font-size:.92em;color:#6b5600}
 
   /* top strip */
-  .topbar{background:var(--green);color:#d8eadf;font-size:.82rem}
+  .topbar{background:var(--brand);color:#d8eadf;font-size:.82rem}
   .topbar .wrap{display:flex;flex-wrap:wrap;gap:.4rem 1.4rem;justify-content:space-between;padding:6px 0}
   .topbar a{color:#fff;text-decoration:none}
 
   /* header */
-  header{background:var(--white);border-bottom:3px solid var(--saffron);position:sticky;top:0;z-index:50}
+  header{background:var(--card);border-bottom:3px solid var(--saffron);position:sticky;top:0;z-index:50}
   header .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:12px 0}
   .brand{display:flex;align-items:center;gap:.8rem;text-decoration:none;color:inherit}
-  .emblem{width:52px;height:52px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-family:'Merriweather',serif;font-weight:900;font-size:1.05rem;border:3px solid var(--saffron);flex-shrink:0}
+  .emblem{width:52px;height:52px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-family:'Merriweather',serif;font-weight:900;font-size:1.05rem;border:3px solid var(--saffron);flex-shrink:0}
   .brand small{display:block;font-size:.72rem;color:var(--saffron);font-weight:700;letter-spacing:.1em;text-transform:uppercase}
   .brand strong{display:block;font-family:'Merriweather',serif;font-size:1rem;text-transform:uppercase;letter-spacing:.01em;color:var(--green);line-height:1.3}
   nav ul{display:flex;gap:.2rem;list-style:none}
   nav a{display:block;padding:8px 12px;border-radius:8px;text-decoration:none;color:var(--ink);font-weight:500;font-size:.93rem}
   nav a:hover{background:var(--green-soft);color:var(--green)}
-  .menu-btn{display:none;background:none;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:1.2rem;cursor:pointer}
+  .menu-btn{display:none;background:none;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:1.2rem;cursor:pointer}
   @media (max-width:900px){
     .menu-btn{display:block}
-    nav{position:absolute;top:100%;left:0;right:0;background:#fff;border-bottom:1px solid var(--line);display:none}
+    nav{position:absolute;top:100%;left:0;right:0;background:var(--card);border-bottom:1px solid var(--line);display:none}
     nav.open{display:block}
     nav ul{flex-direction:column;padding:8px 4%}
   }
@@ -59,7 +72,7 @@
   .hero .wrap{display:grid;grid-template-columns:1.3fr 1fr;gap:48px;align-items:center}
   .hero h1{font-size:clamp(2rem,4.4vw,3.1rem);margin:.4rem 0 1rem}
   .hero h1 span{color:#ffd29e;display:block}
-  .hero-sub{display:inline-block;background:#fff;color:var(--green);font-weight:700;text-transform:uppercase;letter-spacing:.03em;font-size:clamp(.85rem,1.6vw,1rem);padding:8px 16px;border-radius:8px;border-left:5px solid var(--saffron);margin-bottom:18px}
+  .hero-sub{display:inline-block;background:#fff;color:#0f5132;font-weight:700;text-transform:uppercase;letter-spacing:.03em;font-size:clamp(.85rem,1.6vw,1rem);padding:8px 16px;border-radius:8px;border-left:5px solid var(--saffron);margin-bottom:18px}
   .hero p.lead{font-size:1.08rem;color:#dcefe4;max-width:560px}
   .hero .tag{display:inline-block;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);padding:4px 12px;border-radius:999px;font-size:.82rem}
   .btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
@@ -77,7 +90,7 @@
 
   /* stats */
   .stats{margin-top:-40px;position:relative;z-index:2;padding:0}
-  .stats .grid{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border-radius:var(--radius);box-shadow:0 10px 30px rgba(15,81,50,.12);overflow:hidden}
+  .stats .grid{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-radius:var(--radius);box-shadow:0 10px 30px var(--shadow);overflow:hidden}
   .stat{padding:24px 20px;text-align:center;border-right:1px solid var(--line)}
   .stat:last-child{border-right:0}
   .stat b{display:block;font-family:'Merriweather',serif;font-size:1.8rem;color:var(--green)}
@@ -86,12 +99,12 @@
 
   /* banner */
   .banner-sec{padding:56px 0 0}
-  .banner{border-radius:var(--radius);overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.12);cursor:zoom-in;background:#fff}
+  .banner{border-radius:var(--radius);overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.12);cursor:zoom-in;background:var(--card)}
   .banner img{width:100%;height:auto}
   .tagline{text-align:center;margin-top:16px;font-family:'Merriweather',serif;font-size:1.2rem;color:#b42318;font-style:italic}
   .feat-groups{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:28px}
   @media (max-width:900px){.feat-groups{grid-template-columns:1fr}}
-  .fg{background:#fff;border:1px solid var(--line);border-top:4px solid var(--green-2);border-radius:var(--radius);padding:20px 22px}
+  .fg{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--green-2);border-radius:var(--radius);padding:20px 22px}
   .fg:nth-child(2){border-top-color:var(--saffron)}.fg:nth-child(3){border-top-color:#1e3a8a}
   .fg h3{font-family:'Noto Sans',sans-serif;font-size:1rem;color:var(--green);margin-bottom:10px}
   .fg ul{list-style:none}
@@ -106,12 +119,12 @@
   .two{display:grid;grid-template-columns:1.1fr 1fr;gap:40px;align-items:start}
   @media (max-width:900px){.two{grid-template-columns:1fr}}
   .about-text p+p{margin-top:1rem}
-  .message{background:#fff;border:1px solid var(--line);border-left:5px solid var(--saffron);border-radius:var(--radius);padding:28px}
+  .message{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--saffron);border-radius:var(--radius);padding:28px}
   .message h3{color:var(--green);font-size:1.15rem;margin-bottom:12px}
   .principal-photo{width:220px;max-width:70%;margin:0 auto 18px;border-radius:50%;box-shadow:0 8px 24px rgba(0,0,0,.15);cursor:zoom-in}
   .values{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
   .values span{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:6px 10px;border-radius:999px;color:#fff}
-  .message blockquote{font-style:italic;color:#38423e}
+  .message blockquote{font-style:italic;color:var(--quote)}
   .message .sig{margin-top:18px;font-weight:700}
   .message .sig small{display:block;font-weight:400;color:var(--muted)}
   .vision{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
@@ -120,9 +133,9 @@
   @media (max-width:600px){.vision{grid-template-columns:1fr}}
 
   /* cards */
-  .alt{background:#fff;border-block:1px solid var(--line)}
+  .alt{background:var(--card);border-block:1px solid var(--line)}
   .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
-  .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px;transition:transform .15s,box-shadow .15s}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;transition:transform .15s,box-shadow .15s}
   .card:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(0,0,0,.06)}
   .alt .card{background:var(--bg)}
   .card .ic{width:44px;height:44px;border-radius:10px;background:var(--saffron-soft);display:grid;place-items:center;font-size:1.35rem;margin-bottom:12px}
@@ -134,27 +147,27 @@
   .level b{font-family:'Merriweather',serif;font-size:1.2rem;display:block}
   .level span{font-size:.88rem;opacity:.92}
   .chips{display:flex;flex-wrap:wrap;gap:10px}
-  .chip{background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:500;font-size:.92rem}
+  .chip{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:500;font-size:.92rem}
   .chip::before{content:"★ ";color:var(--saffron)}
 
   /* notices */
   .notice-layout{display:grid;grid-template-columns:1.2fr 1fr;gap:28px}
   @media (max-width:900px){.notice-layout{grid-template-columns:1fr}}
-  .board{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
-  .board-head{background:var(--green);color:#fff;padding:14px 20px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+  .board{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  .board-head{background:var(--brand);color:#fff;padding:14px 20px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
   .board-head span{font-size:.8rem;font-weight:500;opacity:.85}
   .notice{display:flex;gap:16px;padding:16px 20px;border-bottom:1px solid var(--line)}
   .notice:last-child{border-bottom:0}
   .date{flex-shrink:0;width:58px;text-align:center;background:var(--saffron-soft);border-radius:8px;padding:6px 0;line-height:1.15}
   .date b{display:block;font-size:1.3rem;color:var(--saffron)}
-  .date small{font-size:.72rem;text-transform:uppercase;color:#8a5a22;font-weight:600}
+  .date small{font-size:.72rem;text-transform:uppercase;color:var(--saffron);font-weight:600}
   .notice h4{font-size:.98rem;margin-bottom:2px}
   .notice p{font-size:.88rem;color:var(--muted)}
   .badge{display:inline-block;font-size:.7rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--green-soft);color:var(--green);margin-left:6px;vertical-align:middle}
   .badge.new{background:#fde2e1;color:#b42318}
   .about-photo{border-radius:var(--radius);overflow:hidden;margin-top:24px;box-shadow:0 8px 24px rgba(0,0,0,.1)}
   .about-photo img{width:100%;aspect-ratio:2.17/1;object-fit:cover}
-  .about-photo figcaption{background:#fff;padding:8px 14px;font-size:.82rem;color:var(--muted)}
+  .about-photo figcaption{background:var(--card);padding:8px 14px;font-size:.82rem;color:var(--muted)}
   .gallery{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:200px;gap:12px}
   .gallery figure{position:relative;border-radius:10px;overflow:hidden;cursor:zoom-in;background:var(--green-soft)}
   .gallery figure.wide{grid-column:span 2}
@@ -174,7 +187,7 @@
   .ph img{width:100%;height:100%;object-fit:cover}
 
   /* staff */
-  table{width:100%;border-collapse:collapse;background:#fff;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line)}
+  table{width:100%;border-collapse:collapse;background:var(--card);border-radius:var(--radius);overflow:hidden;border:1px solid var(--line)}
   th,td{padding:12px 16px;text-align:left;border-bottom:1px solid var(--line);font-size:.94rem}
   th{background:var(--green-soft);color:var(--green);font-weight:700}
   tr:last-child td{border-bottom:0}
@@ -184,13 +197,110 @@
   /* contact */
   .contact-grid{display:grid;grid-template-columns:1fr 1.2fr;gap:28px}
   @media (max-width:900px){.contact-grid{grid-template-columns:1fr}}
-  .info{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:26px}
+  .info{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px}
   .info-row{display:flex;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
   .info-row:last-child{border-bottom:0}
   .info-row .ic{font-size:1.25rem;width:28px;flex-shrink:0}
   .info-row b{display:block;font-size:.82rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
   .map{border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);min-height:340px}
   .map iframe{width:100%;height:100%;min-height:340px;border:0}
+
+  /* header tools */
+  .tools{display:flex;align-items:center;gap:8px}
+  .theme-btn{background:var(--green-soft);border:1px solid var(--line);color:var(--ink);width:42px;height:42px;border-radius:50%;cursor:pointer;font-size:1.15rem;display:grid;place-items:center;transition:transform .3s}
+  .theme-btn:hover{transform:rotate(25deg)}
+
+  /* headline ticker */
+  .ticker{background:linear-gradient(90deg,#7a1d12,#b42318);color:#fff;display:flex;align-items:stretch;overflow:hidden;font-size:.92rem;position:relative;z-index:40}
+  .ticker-label{flex-shrink:0;background:#facc15;color:#5b1408;font-weight:800;letter-spacing:.06em;padding:9px 16px;display:flex;align-items:center;gap:6px;text-transform:uppercase;font-size:.8rem;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%);padding-right:26px}
+  .ticker-label i{width:8px;height:8px;border-radius:50%;background:#b42318;animation:blink 1s infinite}
+  @keyframes blink{50%{opacity:.2}}
+  .ticker-viewport{overflow:hidden;flex:1;display:flex;align-items:center;mask-image:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+  .ticker-track{display:flex;gap:48px;white-space:nowrap;padding-left:24px;animation:scroll var(--dur,40s) linear infinite;will-change:transform}
+  .ticker:hover .ticker-track{animation-play-state:paused}
+  .ticker-track button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:9px 0}
+  .ticker-track button:hover span{text-decoration:underline}
+  .ticker-track b{background:rgba(255,255,255,.18);border-radius:4px;padding:1px 7px;font-size:.76rem}
+  @keyframes scroll{to{transform:translateX(-50%)}}
+  @media (prefers-reduced-motion:reduce){.ticker-track{animation:none;overflow-x:auto}}
+
+  /* notice modal */
+  .modal{position:fixed;inset:0;background:rgba(5,15,10,.65);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:120;opacity:0;pointer-events:none;transition:opacity .25s}
+  .modal.open{opacity:1;pointer-events:auto}
+  .modal-box{background:var(--card);color:var(--ink);width:min(720px,100%);max-height:88vh;overflow:auto;border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.4);transform:translateY(24px) scale(.97);transition:transform .3s cubic-bezier(.2,.9,.3,1.2)}
+  .modal.open .modal-box{transform:none}
+  .modal-top{position:sticky;top:0;background:linear-gradient(90deg,#7a1d12,#b42318);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+  .modal-top strong{letter-spacing:.08em;text-transform:uppercase;font-size:.85rem}
+  .modal-close{all:unset;cursor:pointer;font-size:1.6rem;line-height:1;padding:0 6px}
+  .modal-body{padding:24px 26px 28px}
+  .letterhead{text-align:center;border-bottom:2px solid var(--saffron);padding-bottom:12px;margin-bottom:16px}
+  .letterhead h3{font-family:'Merriweather',serif;color:var(--green);font-size:1.05rem;text-transform:uppercase}
+  .letterhead p{color:var(--muted);font-size:.88rem}
+  .notice-meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:.9rem;margin-bottom:12px}
+  .notice-meta .imp{color:#b42318;font-weight:800;letter-spacing:.06em}
+  .notice-subject{background:var(--saffron-soft);border-left:4px solid var(--saffron);padding:10px 14px;border-radius:6px;margin-bottom:14px;font-size:.95rem}
+  .notice-text p{margin-bottom:10px;font-size:.95rem}
+  .notice-sign{margin-top:18px;text-align:right;font-size:.92rem}
+  .modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+  .btn-sm{border:0;cursor:pointer;padding:9px 16px;border-radius:8px;font-weight:600;font-size:.9rem;font-family:inherit}
+  .btn-print{background:var(--green-soft);color:var(--green)}
+  .btn-ok{background:var(--saffron);color:#fff}
+  .read-more{all:unset;cursor:pointer;color:var(--saffron);font-weight:700;font-size:.86rem;margin-top:4px;display:inline-block}
+  .read-more:hover{text-decoration:underline}
+  .notice.highlight{background:linear-gradient(90deg,var(--saffron-soft),transparent)}
+
+  /* reveal on scroll */
+  .js .reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+  .js .reveal.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){.js .reveal{opacity:1;transform:none;transition:none}}
+  .hero h1,.hero .tag,.hero-sub,.hero p.lead,.hero .btns,.hero-card{animation:rise .8s ease both}
+  .hero h1{animation-delay:.1s}.hero-sub{animation-delay:.2s}.hero p.lead{animation-delay:.3s}.hero .btns{animation-delay:.4s}.hero-card{animation-delay:.35s}
+  @keyframes rise{from{opacity:0;transform:translateY(20px)}}
+  .btn{transition:transform .2s,box-shadow .2s,background .2s}
+  .btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(0,0,0,.2)}
+  .pillar,.level{transition:transform .2s}
+  .pillar:hover,.level:hover{transform:translateY(-4px)}
+
+  /* back to top */
+  .to-top{position:fixed;right:18px;bottom:18px;width:46px;height:46px;border-radius:50%;border:0;background:var(--saffron);color:#fff;font-size:1.3rem;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.25);opacity:0;transform:translateY(20px);pointer-events:none;transition:.3s;z-index:60}
+  .to-top.show{opacity:1;transform:none;pointer-events:auto}
+
+  /* toast */
+  .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);background:#111;color:#fff;padding:10px 18px;border-radius:999px;font-size:.9rem;opacity:0;transition:.3s;z-index:130;pointer-events:none}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* mobile polish */
+  @media (max-width:600px){
+    section{padding:52px 0}
+    .topbar .wrap{justify-content:center;text-align:center;font-size:.76rem}
+    .topbar .wrap span:first-child{display:none}
+    header .wrap{padding:8px 0}
+    .emblem{width:42px;height:42px;font-size:.85rem}
+    .brand small{display:none}
+    .brand strong{font-size:.8rem}
+    .theme-btn,.menu-btn{width:40px;height:40px;padding:0}
+    .hero{padding:54px 0 70px}
+    .hero h1{font-size:2rem}
+    .hero p.lead{font-size:.98rem}
+    .btns .btn{flex:1;text-align:center;padding:12px 8px;font-size:.92rem;white-space:nowrap}
+    .hero-card{padding:18px}
+    .hero-card dl{font-size:.88rem;gap:8px 12px}
+    .stat{padding:16px 10px}.stat b{font-size:1.35rem}
+    .ticker{font-size:.85rem}
+    .ticker-label{padding:8px 20px 8px 10px;font-size:.7rem}
+    .modal-body{padding:18px}
+    .notice{padding:14px}
+    .message{padding:20px}
+    .tagline{font-size:1rem}
+    footer .bottom{justify-content:center;text-align:center}
+  }
+  @media print{
+    body *{visibility:hidden}
+    .modal,.modal *{visibility:visible}
+    .modal{position:absolute;inset:0;background:#fff;backdrop-filter:none}
+    .modal-box{box-shadow:none;max-height:none;transform:none}
+    .modal-top,.modal-actions{display:none}
+  }
 
   footer{background:#0b3b25;color:#b9d9c7;padding:40px 0 24px;font-size:.9rem}
   footer .cols{display:grid;grid-template-columns:2fr 1fr 1fr;gap:28px;margin-bottom:24px}
@@ -221,7 +331,10 @@
         <strong>PM SHRI Government Higher Secondary School, Gumma</strong>
       </div>
     </a>
-    <button class="menu-btn" aria-label="Open menu" onclick="document.querySelector('nav').classList.toggle('open')">☰</button>
+    <div class="tools" style="order:3">
+      <button class="theme-btn" id="theme-btn" aria-label="Switch dark / light theme" title="Dark / Light theme">🌙</button>
+      <button class="menu-btn" aria-label="Open menu" onclick="document.querySelector('nav').classList.toggle('open')">☰</button>
+    </div>
     <nav>
       <ul>
         <li><a href="#about">About</a></li>
@@ -235,6 +348,11 @@
     </nav>
   </div>
 </header>
+
+<div class="ticker" role="region" aria-label="Latest notices">
+  <div class="ticker-label"><i></i>Latest News</div>
+  <div class="ticker-viewport"><div class="ticker-track" id="ticker-track"></div></div>
+</div>
 
 <section class="hero" id="home">
   <div class="wrap">
@@ -503,15 +621,56 @@
   </div>
 </footer>
 
+<div class="modal" id="notice-modal" role="dialog" aria-modal="true" aria-labelledby="nm-title">
+  <div class="modal-box">
+    <div class="modal-top"><strong id="nm-title">📢 Important Notice</strong><button class="modal-close" aria-label="Close" onclick="closeNotice()">×</button></div>
+    <div class="modal-body" id="nm-body"></div>
+  </div>
+</div>
+<button class="to-top" id="to-top" aria-label="Back to top" onclick="window.scrollTo({top:0})">↑</button>
+<div class="toast" id="toast"></div>
+
 <script>
 /* ============================================================
    EDIT THE SCHOOL'S CONTENT HERE — no other code needs changing
    ============================================================ */
 
 // Notices: newest first. Set isNew:true to show a red "NEW" badge.
+// HOW TO ADD A NOTICE: copy one { ... } block, paste it at the TOP of the list and change the text.
+//   date      : "YYYY-MM-DD"
+//   title     : short headline (shown in the scrolling "Latest News" bar)
+//   text      : one-line summary (shown on the notice board)
+//   tag       : Holiday / Exam / Notice / Event / General
+//   isNew     : true shows a red NEW badge
+//   popup     : true opens the full notice automatically when someone visits (until popupUntil)
+//   popupUntil: "YYYY-MM-DD" — last day the popup should appear
+//   subject, body, signedBy : full notice text. In body, put *stars* around words to make them bold,
+//                             and leave an empty line between paragraphs (same style as WhatsApp).
 const NOTICES = [
-  { date: "2026-12-21", title: "School website launched", text: "Our school now has its own website. Notices and events will be posted here.", tag: "General", isNew: true },
-  { date: "2027-01-01", title: "[Add notice title]", text: "[Add notice details — e.g. holiday, exam schedule, PTM, admission]", tag: "Notice" },
+  {
+    date: "2026-12-21",
+    title: "Christmas Holidays from 22.12.2026 to 31.12.2026 — Classes I to X suspended; Classes XI & XII continue",
+    text: "Christmas Holidays (with Visitor's Holiday on 22.12.2026) from 22.12.2026 to 31.12.2026. Classes I–X suspended; Classes XI and XII continue as per timetable.",
+    tag: "Holiday", isNew: true, popup: true, popupUntil: "2026-12-31",
+    subject: "Declaration of Christmas Holidays from 22.12.2026 to 31.12.2026 and suspension of classes for Classes I to X – Reg.",
+    body: `In pursuance of the Office Order No. 7387 dated 21.12.2026 issued by the District Education Officer, Gajapati, regarding prefixing of Visitor's Holiday with Christmas Holidays, it is hereby notified to all concerned that the scheduled Christmas Holidays from *23.12.2026 to 31.12.2026* shall be prefixed with one Visitor's Holiday on *22.12.2026*, as the said Visitor's Holiday has not been availed during the current calendar year.
+
+Accordingly, the Christmas Holidays shall be observed from *22nd December 2026 to 31st December 2026*.
+
+The following instructions are hereby issued for strict compliance:
+
+1. *Classes I to X:* All regular classes for students of Classes I to X shall remain suspended from 22.12.2026 to 31.12.2026 on account of the Christmas Holidays.
+
+2. *Classes XI and XII:* Higher Secondary classes (Classes XI and XII) shall continue as per their prescribed timetable and academic schedule. The students and concerned teachers must attend classes accordingly.
+
+3. *Government and Official Duties:* All teaching and non-teaching staff are hereby instructed that, during the above holiday period, if any Government duty, Census-related duty, official training, emergency work or any other urgent Government assignment is entrusted to them by the Government or competent higher authorities, they must attend and discharge the assigned responsibilities without fail, as per the instructions issued from time to time.
+
+4. *Communication and Availability:* All staff members must remain in regular contact with the Headmaster/competent higher authorities and remain available for any official communication or instructions regarding Government work or other urgent official assignments during the holiday period.
+
+All concerned are directed to take note of the above instructions and ensure strict compliance.`,
+    signedBy: "*By Order of the Headmaster-cum-Principal*\n\n*A. Ravi Kumar*\nPrincipal-cum-Headmaster\nPM SHRI Government Higher Secondary School, Gumma\nGajapati, Odisha"
+  },
+  { date: "2026-12-21", title: "Our school website is now live", text: "Our school now has its own website. Notices and events will be posted here.", tag: "General" },
 ];
 
 // Photos: put image files in the "images" folder, then list them here.
@@ -545,13 +704,67 @@ const ACHIEVEMENTS = [
 const M = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
-document.getElementById("notice-list").innerHTML = NOTICES.map(n => {
+const fmt = t => esc(t).replace(/\*([^*\n]+)\*/g, "<b>$1</b>");
+const paras = t => String(t || "").split(/\n\s*\n/).map(p => `<p>${fmt(p).replace(/\n/g, "<br>")}</p>`).join("");
+const dmy = iso => { const [y, m, d] = iso.split("-"); return `${d}.${m}.${y}`; };
+
+document.getElementById("notice-list").innerHTML = NOTICES.map((n, i) => {
   const d = new Date(n.date + "T00:00:00");
-  return `<div class="notice">
+  return `<div class="notice${n.isNew ? " highlight" : ""}" id="notice-${i}">
     <div class="date"><b>${d.getDate()}</b><small>${M[d.getMonth()]} ${String(d.getFullYear()).slice(2)}</small></div>
     <div><h4>${esc(n.title)}${n.isNew ? '<span class="badge new">NEW</span>' : ''}<span class="badge">${esc(n.tag || "Notice")}</span></h4>
-    <p>${esc(n.text)}</p></div></div>`;
+    <p>${esc(n.text)}</p>${n.body ? `<button class="read-more" onclick="openNotice(${i})">Read full notice →</button>` : ""}</div></div>`;
 }).join("");
+
+// scrolling headlines (duplicated so the loop is seamless)
+const tItems = NOTICES.map((n, i) =>
+  `<button onclick="${n.body ? `openNotice(${i})` : `location.hash='notices'`}"><b>${esc(n.tag || "Notice")}</b><span>${esc(n.title)}</span>${n.isNew ? " 🔴" : ""}</button>`).join("");
+const track = document.getElementById("ticker-track");
+track.innerHTML = tItems + tItems;
+track.style.setProperty("--dur", Math.max(25, NOTICES.reduce((a, n) => a + n.title.length, 0) / 3) + "s");
+
+// full notice popup
+const nm = document.getElementById("notice-modal");
+let lastFocus = null;
+function openNotice(i){
+  const n = NOTICES[i];
+  document.getElementById("nm-body").innerHTML = `
+    <div class="letterhead"><h3>PM SHRI Government Higher Secondary School, Gumma</h3><p>Gumma Block, Gajapati, Odisha</p></div>
+    <div class="notice-meta"><span class="imp">IMPORTANT NOTICE</span><span><b>Date:</b> ${dmy(n.date)}</span></div>
+    ${n.subject ? `<div class="notice-subject"><b>Subject:</b> ${fmt(n.subject)}</div>` : `<h4 style="margin-bottom:10px">${esc(n.title)}</h4>`}
+    <div class="notice-text">${paras(n.body || n.text)}</div>
+    ${n.signedBy ? `<div class="notice-sign">${paras(n.signedBy)}</div>` : ""}
+    <div class="modal-actions">
+      <button class="btn-sm btn-print" onclick="shareNotice(${i})">🔗 Share</button>
+      <button class="btn-sm btn-print" onclick="window.print()">🖨 Print</button>
+      <button class="btn-sm btn-ok" onclick="closeNotice()">OK, got it</button>
+    </div>`;
+  lastFocus = document.activeElement;
+  nm.classList.add("open");
+  document.body.style.overflow = "hidden";
+  nm.querySelector(".modal-close").focus();
+}
+function closeNotice(){ nm.classList.remove("open"); document.body.style.overflow = ""; if (lastFocus) lastFocus.focus(); }
+nm.addEventListener("click", e => { if (e.target === nm) closeNotice(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && nm.classList.contains("open")) closeNotice(); });
+function toast(msg){ const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2200); }
+async function shareNotice(i){
+  const n = NOTICES[i], url = location.origin + location.pathname + "#notice-" + i;
+  try { if (navigator.share) { await navigator.share({ title: n.title, text: n.text, url }); return; } } catch (e) { return; }
+  try { await navigator.clipboard.writeText(n.title + " — " + url); toast("Link copied"); } catch (e) { toast(url); }
+}
+
+// auto popup for an important notice (once per visit)
+(function(){
+  const today = new Date().toISOString().slice(0, 10);
+  const i = NOTICES.findIndex(n => n.popup && n.body && (!n.popupUntil || today <= n.popupUntil));
+  if (i < 0) return;
+  let seen = false;
+  try { seen = sessionStorage.getItem("popup-" + i + "-" + NOTICES[i].date) === "1"; } catch (e) {}
+  if (seen) return;
+  setTimeout(() => { openNotice(i); try { sessionStorage.setItem("popup-" + i + "-" + NOTICES[i].date, "1"); } catch (e) {} }, 1200);
+})();
+if (/^#notice-\d+$/.test(location.hash)) { const i = +location.hash.slice(8); if (NOTICES[i] && NOTICES[i].body) setTimeout(() => openNotice(i), 400); }
 document.getElementById("notice-count").textContent = NOTICES.length + " notices";
 
 document.getElementById("gallery").innerHTML = GALLERY.map((g, i) =>
@@ -575,6 +788,28 @@ document.getElementById("staff-list").innerHTML = STAFF.map((s, i) =>
 document.getElementById("achievements").innerHTML = ACHIEVEMENTS.map(a =>
   `<div class="card"><div class="ic">${a.icon}</div><h3>${esc(a.title)}</h3><p>${esc(a.text)}</p></div>`
 ).join("");
+
+// dark / light theme
+const tb = document.getElementById("theme-btn");
+const setIcon = () => { const dark = document.documentElement.getAttribute("data-theme") === "dark"; tb.textContent = dark ? "☀️" : "🌙"; tb.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme"); };
+setIcon();
+tb.addEventListener("click", () => {
+  const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  try { localStorage.setItem("theme", next); } catch (e) {}
+  setIcon(); toast(next === "dark" ? "🌙 Dark theme on" : "☀️ Light theme on");
+});
+
+// reveal-on-scroll animation
+const revealEls = document.querySelectorAll(".section-head, .card, .fg, .level, .pillar, .chip, .board, .gallery figure, .message, .about-text, .info, .map, .banner, table, .stat");
+if ("IntersectionObserver" in window) {
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .12 });
+  revealEls.forEach((el, k) => { el.classList.add("reveal"); el.style.transitionDelay = (k % 4) * 70 + "ms"; io.observe(el); });
+}
+
+// back to top
+const tt = document.getElementById("to-top");
+addEventListener("scroll", () => tt.classList.toggle("show", scrollY > 600), { passive: true });
 
 document.getElementById("yr").textContent = new Date().getFullYear();
 document.querySelectorAll("nav a").forEach(a => a.addEventListener("click", () => document.querySelector("nav").classList.remove("open")));
