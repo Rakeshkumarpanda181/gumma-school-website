@@ -268,6 +268,36 @@
   .pillar,.level{transition:transform .2s}
   .pillar:hover,.level:hover{transform:translateY(-4px)}
 
+  /* hover preview pop-up */
+  .peek{position:fixed;z-index:110;width:min(340px,90vw);background:var(--card);color:var(--ink);border:1px solid var(--line);border-top:4px solid var(--saffron);border-radius:12px;box-shadow:0 18px 40px rgba(0,0,0,.25);padding:14px 16px;pointer-events:none;opacity:0;transform:translateY(8px) scale(.96);transition:opacity .18s,transform .18s}
+  .peek.show{opacity:1;transform:none}
+  .peek .pk-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:.78rem;color:var(--muted)}
+  .peek .pk-tag{background:#b42318;color:#fff;border-radius:999px;padding:2px 9px;font-weight:700;font-size:.72rem;text-transform:uppercase;letter-spacing:.04em}
+  .peek h5{font-size:.95rem;line-height:1.35;margin-bottom:6px;color:var(--green)}
+  .peek p{font-size:.85rem;color:var(--muted);line-height:1.5}
+  .peek .pk-cta{margin-top:8px;font-size:.8rem;font-weight:700;color:var(--saffron)}
+  .peek::before{content:"";position:absolute;top:-10px;left:var(--ax,30px);border:6px solid transparent;border-bottom-color:var(--saffron)}
+  .peek.above::before{top:auto;bottom:-12px;border-bottom-color:transparent;border-top-color:var(--card)}
+
+  /* stronger pop on hover */
+  .notice{transition:background .2s,transform .2s;cursor:pointer}
+  .notice:hover{background:var(--green-soft);transform:translateX(6px)}
+  .card:hover,.fg:hover{transform:translateY(-6px) scale(1.02);box-shadow:0 16px 32px var(--shadow)}
+  .fg{transition:transform .2s,box-shadow .2s}
+  .chip{transition:transform .2s,background .2s}
+  .chip:hover{transform:scale(1.08);background:var(--saffron-soft)}
+  .stat{transition:transform .2s}
+  .stat:hover{transform:scale(1.06)}
+  .message .principal-photo{transition:transform .3s}
+  .message .principal-photo:hover{transform:scale(1.06)}
+  .gallery figure{transition:transform .25s,box-shadow .25s}
+  .gallery figure:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(0,0,0,.25);z-index:2}
+  .ticker-track button{transition:transform .2s}
+  .ticker-track button:hover{transform:scale(1.05)}
+  .info-row{transition:background .2s}
+  .info-row:hover{background:var(--green-soft)}
+  @media (hover:none){.peek{display:none}}
+
   /* back to top */
   .to-top{position:fixed;right:18px;bottom:18px;width:46px;height:46px;border-radius:50%;border:0;background:var(--saffron);color:#fff;font-size:1.3rem;cursor:pointer;box-shadow:0 8px 20px rgba(0,0,0,.25);opacity:0;transform:translateY(20px);pointer-events:none;transition:.3s;z-index:60}
   .to-top.show{opacity:1;transform:none;pointer-events:auto}
@@ -636,6 +666,7 @@
 </div>
 <button class="to-top" id="to-top" aria-label="Back to top" onclick="window.scrollTo({top:0})">↑</button>
 <div class="toast" id="toast"></div>
+<div class="peek" id="peek" aria-hidden="true"></div>
 
 <script>
 /* ============================================================
@@ -751,7 +782,7 @@ const dmy = iso => { const [y, m, d] = iso.split("-"); return `${d}.${m}.${y}`; 
 
 document.getElementById("notice-list").innerHTML = NOTICES.map((n, i) => {
   const d = new Date(n.date + "T00:00:00");
-  return `<div class="notice${n.isNew ? " highlight" : ""}" id="notice-${i}">
+  return `<div class="notice${n.isNew ? " highlight" : ""}" id="notice-${i}" data-peek="${i}" ${n.body ? `onclick="if(!event.target.closest('button'))openNotice(${i})"` : ""}>
     <div class="date"><b>${d.getDate()}</b><small>${M[d.getMonth()]} ${String(d.getFullYear()).slice(2)}</small></div>
     <div><h4>${esc(n.title)}${n.isNew ? '<span class="badge new">NEW</span>' : ''}<span class="badge">${esc(n.tag || "Notice")}</span></h4>
     <p>${esc(n.text)}</p>${n.body ? `<button class="read-more" onclick="openNotice(${i})">Read full notice →</button>` : ""}</div></div>`;
@@ -759,7 +790,7 @@ document.getElementById("notice-list").innerHTML = NOTICES.map((n, i) => {
 
 // scrolling headlines (duplicated so the loop is seamless)
 const tItems = NOTICES.map((n, i) =>
-  `<button onclick="${n.body ? `openNotice(${i})` : `location.hash='notices'`}"><b>${esc(n.tag || "Notice")}</b><span>${esc(n.title)}</span>${n.isNew ? " 🔴" : ""}</button>`).join("");
+  `<button data-peek="${i}" onclick="${n.body ? `openNotice(${i})` : `location.hash='notices'`}"><b>${esc(n.tag || "Notice")}</b><span>${esc(n.title)}</span>${n.isNew ? " 🔴" : ""}</button>`).join("");
 const track = document.getElementById("ticker-track");
 track.innerHTML = tItems + tItems;
 track.style.setProperty("--dur", Math.max(25, NOTICES.reduce((a, n) => a + n.title.length, 0) / 3) + "s");
@@ -830,6 +861,30 @@ document.getElementById("staff-list").innerHTML = STAFF.map((s, i) =>
 document.getElementById("achievements").innerHTML = ACHIEVEMENTS.map(a =>
   `<div class="card"><div class="ic">${a.icon}</div><h3>${esc(a.title)}</h3><p>${esc(a.text)}</p></div>`
 ).join("");
+
+// hover preview pop-up for notices
+const peek = document.getElementById("peek");
+let peekFor = null;
+function showPeek(el){
+  const n = NOTICES[+el.dataset.peek]; if (!n) return;
+  peek.innerHTML = `<div class="pk-top"><span class="pk-tag">${esc(n.tag || "Notice")}</span><span>📅 ${dmy(n.date)}</span></div>
+    <h5>${esc(n.title)}</h5><p>${esc(n.text)}</p>${n.body ? '<div class="pk-cta">👆 Click to read the full notice</div>' : ""}`;
+  const b = el.getBoundingClientRect(), w = peek.offsetWidth || 340, h = peek.offsetHeight;
+  let x = Math.min(Math.max(10, b.left), innerWidth - w - 10);
+  let y = b.bottom + 12, above = false;
+  if (y + h > innerHeight - 10) { y = b.top - h - 12; above = true; }
+  peek.style.left = x + "px"; peek.style.top = y + "px";
+  peek.style.setProperty("--ax", Math.min(w - 24, Math.max(14, b.left - x + 20)) + "px");
+  peek.classList.toggle("above", above);
+  peek.classList.add("show");
+}
+document.addEventListener("mouseover", e => {
+  const el = e.target.closest("[data-peek]");
+  if (el === peekFor) return;
+  peekFor = el;
+  if (el) showPeek(el); else peek.classList.remove("show");
+});
+addEventListener("scroll", () => { peek.classList.remove("show"); peekFor = null; }, { passive: true });
 
 // dark / light theme
 const tb = document.getElementById("theme-btn");
