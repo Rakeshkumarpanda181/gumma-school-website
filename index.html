@@ -205,6 +205,10 @@
   .map{border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);min-height:340px}
   .map iframe{width:100%;height:100%;min-height:340px;border:0}
 
+  nav a.nav-login{background:var(--saffron);color:#fff;font-weight:700;margin-left:6px;white-space:nowrap}
+  @media (min-width:901px) and (max-width:1240px){nav a{padding:8px 9px}}
+  nav a.nav-login:hover{background:var(--green);color:#fff}
+  @media (max-width:900px){nav a.nav-login{margin:6px 0 4px;text-align:center}}
   /* header tools */
   .tools{display:flex;align-items:center;gap:8px}
   .theme-btn{background:var(--green-soft);border:1px solid var(--line);color:var(--ink);width:42px;height:42px;border-radius:50%;cursor:pointer;font-size:1.15rem;display:grid;place-items:center;transition:transform .3s}
@@ -379,7 +383,7 @@
 <div class="topbar">
   <div class="wrap">
     <span>UDISE Code: <b>21200207205</b> &nbsp;|&nbsp; Gumma Block, Gajapati, Odisha</span>
-    <span>📞 <a href="tel:+919861087664">098610 87664</a> &nbsp;|&nbsp; ✉ <span class="todo">school email</span></span>
+    <span>📞 <a href="tel:+919861087664">098610 87664</a> &nbsp;|&nbsp; ✉ <span class="todo">school email</span> &nbsp;|&nbsp; <a href="admin.html" style="font-weight:700">🔐 Staff Login</a></span>
   </div>
 </div>
 
@@ -405,6 +409,7 @@
         <li><a href="#gallery-section">Gallery</a></li>
         <li><a href="#staff">Staff</a></li>
         <li><a href="#contact">Contact</a></li>
+        <li><a href="admin.html" class="nav-login">🔐 Staff Login</a></li>
       </ul>
     </nav>
   </div>
