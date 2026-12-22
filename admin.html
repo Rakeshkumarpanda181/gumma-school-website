@@ -74,10 +74,11 @@
 
   <!-- login -->
   <section id="v-login" class="hidden"><div class="card login">
-    <h2>🔐 Staff Login</h2><p class="sub">For school staff who update the website.</p>
+    <h2 id="l-title">🔐 Staff Login</h2><p class="sub" id="l-sub">For school staff who update the website.</p>
     <form id="login-form">
       <label>Username</label><input id="l-email" autocomplete="username" autocapitalize="off" required>
       <label>Password</label><input type="password" id="l-pass" autocomplete="current-password" required>
+      <div id="l-pass2-wrap" class="hidden"><label>Type the password again</label><input type="password" id="l-pass2" autocomplete="new-password"></div>
       <br><br><button class="btn full" id="l-btn">Login</button>
     </form>
     <p class="sub" style="margin-top:12px">Forgot password? Ask the website administrator to reset your login.</p>
@@ -196,21 +197,34 @@ const db = {
   reorder: (t, ids) => api("reorder", { table: t, ids })
 };
 
+let firstUser = false;
 if (!C.api) show("setup");
-else if (token) enter(); else show("login");
+else if (token) enter(); else { show("login"); checkFirst(); }
+async function checkFirst(){
+  try {
+    const j = await fetch(C.api, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "status" }) }).then(r => r.json());
+    if (j.ok && j.needsFirstUser) {
+      firstUser = true;
+      $("l-title").textContent = "🆕 Create the first admin login";
+      $("l-sub").textContent = "No login exists yet. Choose a username and a strong password (at least 8 characters). Keep them safe.";
+      $("l-pass2-wrap").classList.remove("hidden"); $("l-pass").autocomplete = "new-password"; $("l-btn").textContent = "Create login";
+    }
+  } catch (e) {}
+}
 
 /* ---------- auth ---------- */
 $("login-form").onsubmit = async e => {
   e.preventDefault(); $("l-btn").disabled = true; $("l-btn").textContent = "Logging in…"; $("l-msg").innerHTML = "";
   try {
-    const res = await fetch(C.api, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "login", username: $("l-email").value.trim(), password: $("l-pass").value }) });
+    if (firstUser && $("l-pass").value !== $("l-pass2").value) throw new Error("The two passwords do not match");
+    const res = await fetch(C.api, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: firstUser ? "createFirstUser" : "login", username: $("l-email").value.trim(), password: $("l-pass").value }) });
     const j = await res.json();
     if (!j.ok) throw new Error(j.error);
     token = j.token; user = j.username;
     try { sessionStorage.setItem("adm_token", token); sessionStorage.setItem("adm_user", user); } catch (e) {}
     $("l-pass").value = ""; enter();
   } catch (err) { $("l-msg").innerHTML = `<div class="msg err">Login failed: ${esc(err.message)}</div>`; }
-  $("l-btn").disabled = false; $("l-btn").textContent = "Login";
+  $("l-btn").disabled = false; $("l-btn").textContent = firstUser ? "Create login" : "Login";
 };
 function enter(){ $("who").textContent = "Logged in as " + user; show("app"); showTab("notices"); }
 async function logout(){ try { await api("logout"); } catch (e) {} forgetSession(); show("login"); }

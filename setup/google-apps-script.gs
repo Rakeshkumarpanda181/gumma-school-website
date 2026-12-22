@@ -1,15 +1,12 @@
 /**
  * PM SHRI Govt. Higher Secondary School, Gumma — Website backend (Google Sheets + Drive)
  *
- * ONE-TIME SETUP (about 10 minutes):
- *  1. Change FIRST_USERNAME and FIRST_PASSWORD below.
- *  2. Choose "setup" in the toolbar function list and press ▶ Run. Allow the permissions.
- *  3. Deploy → New deployment → type "Web app" → Execute as: Me → Who has access: Anyone → Deploy.
- *  4. Copy the Web app URL (ends with /exec) and put it in config.js on the website.
- *  After setup you can change the password from the website's Staff Login page.
+ * ONE-TIME SETUP:
+ *  1. Choose "setup" in the toolbar function list and press ▶ Run. Allow the permissions.
+ *  2. Deploy → New deployment → type "Web app" → Execute as: Me → Who has access: Anyone → Deploy.
+ *  3. Copy the Web app URL (ends with /exec) and put it in config.js on the website.
+ *  4. Open the website's Staff Login page: the first time, it asks you to create the first login.
  */
-const FIRST_USERNAME = "admin";
-const FIRST_PASSWORD = "CHANGE-ME-NOW";
 
 const TABLES = {
   notices: ["id","date","tag","heading","title","summary","subject","body","signed_by","attachment_url","table_data","is_new","popup","popup_until","visible","created_at","updated_at","updated_by"],
@@ -199,7 +196,6 @@ function setup() {
     SEED.gallery.forEach(function (r) { saveRow_("gallery", r, "setup"); });
     SEED.staff.forEach(function (r) { saveRow_("staff", r, "setup"); });
   }
-  if (readTable_("users").length === 0) addUser_(FIRST_USERNAME, FIRST_PASSWORD);
   Logger.log("✅ Setup done. Sheet: " + ss.getUrl());
   Logger.log("Now: Deploy → New deployment → Web app → Execute as: Me → Who has access: Anyone");
 }
@@ -216,6 +212,16 @@ function doPost(e) {
   try { req = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false, error: "Bad request" }); }
   try {
     if (req.action === "login") return out_(login_(req.username, req.password));
+    if (req.action === "status") return out_({ ok: true, needsFirstUser: readTable_("users").length === 0 });
+    if (req.action === "createFirstUser") {
+      const lock0 = LockService.getScriptLock(); lock0.waitLock(20000);
+      try {
+        if (readTable_("users").length > 0) return out_({ ok: false, error: "A login already exists. Please log in." });
+        if (!req.username || !req.password || String(req.password).length < 8) return out_({ ok: false, error: "Username and a password of at least 8 characters are needed" });
+        addUser_(req.username, req.password);
+      } finally { lock0.releaseLock(); }
+      return out_(login_(req.username, req.password));
+    }
     const user = checkToken_(req.token);
     if (!user) return out_({ ok: false, error: "Session expired. Please log in again.", auth: false });
     const lock = LockService.getScriptLock(); lock.waitLock(20000);
