@@ -367,6 +367,14 @@
     .modal-top,.modal-actions{display:none}
   }
 
+  /* designer credit box */
+  .credit{display:inline-block;padding:2px;border-radius:12px;background:linear-gradient(90deg,#f3d27a,#9b1c31,#7fa3e8,#f3d27a,#9b1c31,#f3d27a);background-size:300% 100%;animation:flowb 3s linear infinite,glow 2s ease-in-out infinite}
+  .credit-in{display:block;background:#111d3d;border-radius:10px;padding:9px 16px;color:#dfe6f4;font-size:.86rem}
+  .credit-in b{color:#f3d27a;animation:blinkname 1.6s ease-in-out infinite}
+  @keyframes flowb{to{background-position:300% 0}}
+  @keyframes glow{0%,100%{box-shadow:0 0 6px rgba(243,210,122,.35)}50%{box-shadow:0 0 22px 4px rgba(243,210,122,.75)}}
+  @keyframes blinkname{0%,100%{opacity:1;text-shadow:0 0 10px rgba(243,210,122,.9)}50%{opacity:.55;text-shadow:none}}
+  @media (prefers-reduced-motion:reduce){.credit,.credit-in b{animation:none}}
   footer{background:#111d3d;color:#c6d1e8;padding:40px 0 24px;font-size:.9rem}
   footer .cols{display:grid;grid-template-columns:2fr 1fr 1fr;gap:28px;margin-bottom:24px}
   footer h4{color:#fff;margin-bottom:10px;font-family:'Noto Sans',sans-serif}
@@ -682,7 +690,7 @@
     </div>
     <div class="bottom">
       <span>© <span id="yr"></span> PM SHRI Government Higher Secondary School, Gumma</span>
-      <span>Website designed &amp; developed by <b style="color:#f3d27a">Rakesh Kumar Panda &amp; K Tirupathi Rao</b></span>
+      <span class="credit"><span class="credit-in">✨ Website designed &amp; developed by <b>Rakesh Kumar Panda &amp; K Tirupathi Rao</b> ✨</span></span>
       <span><a href="admin.html" style="color:#f3d27a">🔐 Staff Login</a></span>
     </div>
   </div>
