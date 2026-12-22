@@ -14,17 +14,17 @@
 <link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700;900&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
-    --green:#0f5132; --green-2:#146c43; --green-soft:#e8f3ec;
-    --saffron:#e8862a; --saffron-soft:#fdf1e4;
-    --ink:#1d2421; --muted:#5b6560; --line:#dfe6e2; --bg:#fbfaf6; --white:#fff;
-    --card:#fff; --brand:#0f5132; --quote:#38423e; --shadow:rgba(15,81,50,.12);
+    --green:#1b2f5e; --green-2:#2a4a8c; --green-soft:#e8eef8;
+    --saffron:#9b1c31; --saffron-soft:#f8e9ec;
+    --ink:#1c2230; --muted:#5a6274; --line:#dde3ee; --bg:#f8f9fc; --white:#fff;
+    --card:#fff; --brand:#1b2f5e; --quote:#3a4152; --shadow:rgba(27,47,94,.12);
     --radius:14px;
   }
   [data-theme="dark"]{
-    --green:#7bd8a8; --green-2:#5cc893; --green-soft:#1a2b22;
-    --saffron:#f0a050; --saffron-soft:#2e2316;
-    --ink:#e4ece7; --muted:#a3b3aa; --line:#2a3830; --bg:#0d1411; --white:#16201b;
-    --card:#16201b; --quote:#cdd8d1; --shadow:rgba(0,0,0,.45);
+    --green:#a8c1f5; --green-2:#86a6ec; --green-soft:#1b2438;
+    --saffron:#e88a9a; --saffron-soft:#33202a;
+    --ink:#e6eaf2; --muted:#a5aec2; --line:#2a3348; --bg:#0c111c; --white:#161d2c;
+    --card:#161d2c; --quote:#cfd6e4; --shadow:rgba(0,0,0,.45);
   }
   body{transition:background .3s,color .3s}
   *{box-sizing:border-box;margin:0;padding:0}
@@ -42,7 +42,7 @@
   .todo{background:#fff8d6;border:1px dashed #c9a400;border-radius:6px;padding:0 .35em;font-size:.92em;color:#6b5600}
 
   /* top strip */
-  .topbar{background:var(--brand);color:#d8eadf;font-size:.82rem}
+  .topbar{background:var(--brand);color:#d8e0f0;font-size:.82rem}
   .topbar .wrap{display:flex;flex-wrap:wrap;gap:.4rem 1.4rem;justify-content:space-between;padding:6px 0}
   .topbar a{color:#fff;text-decoration:none}
 
@@ -66,25 +66,25 @@
 
   /* hero */
   .hero{background:
-      linear-gradient(120deg,rgba(11,59,37,.93) 0%,rgba(15,81,50,.78) 55%,rgba(15,81,50,.45) 100%),
+      linear-gradient(120deg,rgba(16,28,60,.93) 0%,rgba(27,47,94,.78) 55%,rgba(27,47,94,.45) 100%),
       url('images/main-building.jpg') center/cover no-repeat;
     color:#fff;padding:90px 0 80px}
   .hero .wrap{display:grid;grid-template-columns:1.3fr 1fr;gap:48px;align-items:center}
   .hero h1{font-size:clamp(2rem,4.4vw,3.1rem);margin:.4rem 0 1rem}
-  .hero h1 span{color:#ffd29e;display:block}
-  .hero-sub{display:inline-block;background:#fff;color:#0f5132;font-weight:700;text-transform:uppercase;letter-spacing:.03em;font-size:clamp(.85rem,1.6vw,1rem);padding:8px 16px;border-radius:8px;border-left:5px solid var(--saffron);margin-bottom:18px}
-  .hero p.lead{font-size:1.08rem;color:#dcefe4;max-width:560px}
+  .hero h1 span{color:#f3d27a;display:block}
+  .hero-sub{display:inline-block;background:#fff;color:#1b2f5e;font-weight:700;text-transform:uppercase;letter-spacing:.03em;font-size:clamp(.85rem,1.6vw,1rem);padding:8px 16px;border-radius:8px;border-left:5px solid var(--saffron);margin-bottom:18px}
+  .hero p.lead{font-size:1.08rem;color:#dfe6f4;max-width:560px}
   .hero .tag{display:inline-block;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);padding:4px 12px;border-radius:999px;font-size:.82rem}
   .btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
   .btn{display:inline-block;padding:12px 22px;border-radius:10px;text-decoration:none;font-weight:600}
   .btn-primary{background:var(--saffron);color:#fff}
-  .btn-primary:hover{background:#d4741c}
+  .btn-primary:hover{background:#7f1527}
   .btn-ghost{border:1.5px solid rgba(255,255,255,.6);color:#fff}
   .btn-ghost:hover{background:rgba(255,255,255,.1)}
   .hero-card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);border-radius:var(--radius);padding:26px}
-  .hero-card h3{font-size:1.05rem;margin-bottom:14px;color:#ffd29e}
+  .hero-card h3{font-size:1.05rem;margin-bottom:14px;color:#f3d27a}
   .hero-card dl{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;font-size:.94rem}
-  .hero-card dt{color:#b9d9c7}
+  .hero-card dt{color:#c6d1e8}
   .hero-card dd{font-weight:600}
   @media (max-width:900px){.hero .wrap{grid-template-columns:1fr}}
 
@@ -143,7 +143,7 @@
   .card p{font-size:.92rem;color:var(--muted)}
   .levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:40px}
   .level{border-radius:var(--radius);padding:20px;color:#fff}
-  .level:nth-child(1){background:#c2410c}.level:nth-child(2){background:#2f855a}.level:nth-child(3){background:#146c43}.level:nth-child(4){background:#0f5132}.level:nth-child(5){background:#b8651b}
+  .level:nth-child(1){background:#9b1c31}.level:nth-child(2){background:#2563eb}.level:nth-child(3){background:#4338ca}.level:nth-child(4){background:#1b2f5e}.level:nth-child(5){background:#6d28d9}
   .level b{font-family:'Merriweather',serif;font-size:1.2rem;display:block}
   .level span{font-size:.88rem;opacity:.92}
   .chips{display:flex;flex-wrap:wrap;gap:10px}
@@ -183,7 +183,7 @@
   .lb-btn{position:absolute;background:rgba(255,255,255,.15);border:0;color:#fff;font-size:1.8rem;width:48px;height:48px;border-radius:50%;cursor:pointer}
   .lb-btn:hover{background:rgba(255,255,255,.3)}
   .lb-close{top:16px;right:16px}.lb-prev{left:16px;top:50%}.lb-next{right:16px;top:50%}
-  .ph{aspect-ratio:4/3;border-radius:10px;background:linear-gradient(135deg,var(--green-soft),var(--saffron-soft));display:grid;place-items:center;text-align:center;font-size:.84rem;color:var(--muted);padding:10px;border:1px dashed #b9cfc2;overflow:hidden}
+  .ph{aspect-ratio:4/3;border-radius:10px;background:linear-gradient(135deg,var(--green-soft),var(--saffron-soft));display:grid;place-items:center;text-align:center;font-size:.84rem;color:var(--muted);padding:10px;border:1px dashed #bccae3;overflow:hidden}
   .ph img{width:100%;height:100%;object-fit:cover}
 
   /* staff */
@@ -225,7 +225,7 @@
   @media (prefers-reduced-motion:reduce){.ticker-track{animation:none;overflow-x:auto}}
 
   /* notice modal */
-  .modal{position:fixed;inset:0;background:rgba(5,15,10,.65);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:120;opacity:0;pointer-events:none;transition:opacity .25s}
+  .modal{position:fixed;inset:0;background:rgba(5,10,25,.65);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:16px;z-index:120;opacity:0;pointer-events:none;transition:opacity .25s}
   .modal.open{opacity:1;pointer-events:auto}
   .modal-box{background:var(--card);color:var(--ink);width:min(720px,100%);max-height:88vh;overflow:auto;border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.4);transform:translateY(24px) scale(.97);transition:transform .3s cubic-bezier(.2,.9,.3,1.2)}
   .modal.open .modal-box{transform:none}
@@ -268,7 +268,7 @@
   /* pop-to-front on hover */
   .level,.pillar,.chip,.card,.fg,.stat,.gallery figure{transition:transform .35s cubic-bezier(.2,1.4,.4,1),box-shadow .35s,opacity .3s,filter .3s;position:relative}
   @media (hover:hover){
-    .level:hover,.pillar:hover{transform:scale(1.14) translateY(-6px);z-index:5;box-shadow:0 22px 45px rgba(0,0,0,.35),0 0 0 3px rgba(255,255,255,.85),0 0 30px 4px rgba(232,134,42,.55)}
+    .level:hover,.pillar:hover{transform:scale(1.14) translateY(-6px);z-index:5;box-shadow:0 22px 45px rgba(0,0,0,.35),0 0 0 3px rgba(255,255,255,.85),0 0 30px 4px rgba(212,160,23,.6)}
     .chip:hover{transform:scale(1.15);z-index:5;box-shadow:0 10px 24px rgba(0,0,0,.25)}
     .card:hover,.fg:hover{transform:scale(1.07) translateY(-6px);z-index:5;box-shadow:0 22px 45px var(--shadow),0 0 0 2px var(--saffron)}
     .stat:hover{transform:scale(1.12);z-index:5}
@@ -363,10 +363,10 @@
     .modal-top,.modal-actions{display:none}
   }
 
-  footer{background:#0b3b25;color:#b9d9c7;padding:40px 0 24px;font-size:.9rem}
+  footer{background:#111d3d;color:#c6d1e8;padding:40px 0 24px;font-size:.9rem}
   footer .cols{display:grid;grid-template-columns:2fr 1fr 1fr;gap:28px;margin-bottom:24px}
   footer h4{color:#fff;margin-bottom:10px;font-family:'Noto Sans',sans-serif}
-  footer a{color:#b9d9c7;text-decoration:none}
+  footer a{color:#c6d1e8;text-decoration:none}
   footer a:hover{color:#fff}
   footer ul{list-style:none}
   footer li{margin-bottom:6px}
@@ -481,10 +481,10 @@
       <p class="sig">Ampolu Ravi Kumar<small>M.Sc., B.Ed., M.A. (Education), M.Sc. (Psychology)</small><small>Principal-cum-Headmaster</small></p>
       <div class="values">
         <span style="background:#1e3a8a">Quality Education</span>
-        <span style="background:#15803d">Innovation</span>
+        <span style="background:#0e7490">Innovation</span>
         <span style="background:#b91c1c">Integrity</span>
-        <span style="background:#ea580c">Inclusivity</span>
-        <span style="background:#0f5132">Excellence</span>
+        <span style="background:#be123c">Inclusivity</span>
+        <span style="background:#1b2f5e">Excellence</span>
       </div>
     </div>
   </div>
@@ -518,15 +518,15 @@
     </div>
     <div class="pillars">
       <div class="pillar" style="background:#1e3a8a"><span>📖</span>Quality Education</div>
-      <div class="pillar" style="background:#15803d"><span>🤝</span>Skill Development</div>
+      <div class="pillar" style="background:#0e7490"><span>🤝</span>Skill Development</div>
       <div class="pillar" style="background:#6b21a8"><span>🖥</span>Digital Learning</div>
-      <div class="pillar" style="background:#ea580c"><span>🔬</span>Scientific Temper</div>
+      <div class="pillar" style="background:#be123c"><span>🔬</span>Scientific Temper</div>
       <div class="pillar" style="background:#1d4ed8"><span>🤖</span>Robotics &amp; Innovation</div>
       <div class="pillar" style="background:#b91c1c"><span>📚</span>E-Library for All</div>
-      <div class="pillar" style="background:#0f766e"><span>🌐</span>Language Skills</div>
+      <div class="pillar" style="background:#0369a1"><span>🌐</span>Language Skills</div>
       <div class="pillar" style="background:#1e40af"><span>🏃</span>Sports &amp; Fitness</div>
       <div class="pillar" style="background:#7e22ce"><span>👥</span>Character &amp; Leadership</div>
-      <div class="pillar" style="background:#4d7c0f"><span>🌱</span>Green &amp; Sustainable</div>
+      <div class="pillar" style="background:#92400e"><span>🌱</span>Green &amp; Sustainable</div>
     </div>
   </div>
 </section>
@@ -677,7 +677,7 @@
     </div>
     <div class="bottom">
       <span>© <span id="yr"></span> PM SHRI Government Higher Secondary School, Gumma</span>
-      <span><a href="admin.html" style="color:#ffd29e">🔐 Staff Login</a></span>
+      <span><a href="admin.html" style="color:#f3d27a">🔐 Staff Login</a></span>
     </div>
   </div>
 </footer>
@@ -962,7 +962,7 @@ function openInfo(k){
   ipIndex = k; const el = boxes[k], key = keyOf(el), d = INFO[key] || { icon: "⭐", text: "" };
   const bg = getComputedStyle(el).backgroundColor;
   const head = document.getElementById("ip-head");
-  head.style.background = el.classList.contains("chip") ? "linear-gradient(135deg,#0f5132,#e8862a)" : bg;
+  head.style.background = el.classList.contains("chip") ? "linear-gradient(135deg,#1b2f5e,#9b1c31)" : bg;
   document.getElementById("ip-icon").textContent = d.icon;
   document.getElementById("ip-title").textContent = key;
   const sub = el.querySelector("span:not(.ip-icon)");
