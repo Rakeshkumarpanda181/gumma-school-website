@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 Disallow: /gumma-school-website/admin.html
-Sitemap: https://rakeshkumarpanda181.github.io/gumma-school-website/sitemap.xml
+Sitemap: https://pmshrischoolgumma.in/sitemap.xml
