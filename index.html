@@ -545,6 +545,25 @@
   .card,.info,.fg{transition:transform .25s,box-shadow .25s,border-color .25s}
   .card:hover,.fg:hover{transform:translateY(-3px);box-shadow:0 14px 30px var(--shadow)}
   ::selection{background:#c9a13b55}
+
+  /* PM SHRI flipping badge */
+  .emblem{width:54px;height:54px;padding:0;background:none;border:0;border-radius:50%;perspective:500px;position:relative;box-shadow:none;font-family:inherit}
+  .emblem::before{content:"";position:absolute;inset:-5px;border-radius:50%;background:conic-gradient(from 0deg,#f59e0b,#dc2626,#7c3aed,#f59e0b);animation:ringSpin 6s linear infinite;opacity:.9}
+  .emblem::after{content:"";position:absolute;inset:-5px;border-radius:50%;box-shadow:0 0 0 0 rgba(245,158,11,.55);animation:glow 3s ease-out infinite}
+  .coin{position:absolute;inset:0;transform-style:preserve-3d;animation:coinFlip 6s cubic-bezier(.6,0,.3,1) infinite}
+  .face{position:absolute;inset:0;border-radius:50%;display:grid;place-items:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:2px solid #fff;box-shadow:0 4px 12px rgba(20,37,75,.25)}
+  .face.f1{background:#fff}
+  .face.f1 img{width:88%;height:auto;margin-top:2px}
+  .face.f2{background:radial-gradient(circle at 30% 25%,#34559c,#14254b 72%);transform:rotateY(180deg);align-content:center;gap:0;line-height:1}
+  .face.f2 b{display:block;text-align:center;font-family:'Merriweather',Georgia,serif;font-weight:900;color:#fbbf24;letter-spacing:.02em}
+  .face.f2 b:first-child{font-size:.7rem;color:#fff}
+  .face.f2 b:last-child{font-size:.82rem}
+  @keyframes coinFlip{0%,42%{transform:rotateY(0)}50%,92%{transform:rotateY(180deg)}100%{transform:rotateY(360deg)}}
+  @keyframes ringSpin{to{transform:rotate(360deg)}}
+  @keyframes glow{0%{box-shadow:0 0 0 0 rgba(245,158,11,.55)}70%,100%{box-shadow:0 0 0 10px rgba(245,158,11,0)}}
+  .brand:hover .emblem{transform:none}
+  @media (max-width:640px){.emblem{width:46px;height:46px}.face.f2 b:first-child{font-size:.6rem}.face.f2 b:last-child{font-size:.7rem}}
+  @media (prefers-reduced-motion:reduce){.coin,.emblem::before,.emblem::after{animation:none}}
 </style>
 </head>
 <body>
@@ -559,7 +578,7 @@
 <header>
   <div class="wrap">
     <a href="#home" class="brand">
-      <div class="emblem">GHS</div>
+      <div class="emblem" aria-hidden="true"><div class="coin"><span class="face f1"><img src="images/pm-shri-symbol.webp" alt="" width="86" height="80"></span><span class="face f2"><b>PM</b><b>SHRI</b></span></div></div>
       <div>
         <small>Govt. of Odisha · School &amp; Mass Education Dept.</small>
         <strong>PM SHRI Government Higher Secondary School, Gumma</strong>
