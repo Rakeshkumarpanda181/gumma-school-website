@@ -216,7 +216,11 @@ function doGet(e) {
       const l = LockService.getScriptLock();
       try { l.waitLock(5000); const P = PropertiesService.getScriptProperties(); visits = (+P.getProperty("VISITS") || 0) + 1; P.setProperty("VISITS", String(visits)); } catch (err) {} finally { try { l.releaseLock(); } catch (e2) {} }
     } else visits = +PropertiesService.getScriptProperties().getProperty("VISITS") || 0;
-    const data = publicContent_(); data.visits = visits;
+    const cache = CacheService.getScriptCache();
+    let data = null;
+    try { const c = cache.get("content_v2"); if (c) data = JSON.parse(c); } catch (err) {}
+    if (!data) { data = publicContent_(); try { cache.put("content_v2", JSON.stringify(data), 600); } catch (err) {} }
+    data.visits = visits;
     return out_({ ok: true, data: data });
   }
   return out_({ ok: true, msg: "PM SHRI Gumma website backend is running." });
@@ -244,9 +248,9 @@ function doPost(e) {
     try {
       switch (req.action) {
         case "list":    return out_({ ok: true, data: readTable_(table_(req.table)) });
-        case "save":    return out_({ ok: true, data: saveRow_(table_(req.table), req.row, user) });
-        case "delete":  deleteRow_(table_(req.table), req.id); return out_({ ok: true });
-        case "reorder": reorder_(table_(req.table), req.ids); return out_({ ok: true });
+        case "save":    { const d = saveRow_(table_(req.table), req.row, user); clearContentCache_(); return out_({ ok: true, data: d }); }
+        case "delete":  deleteRow_(table_(req.table), req.id); clearContentCache_(); return out_({ ok: true });
+        case "reorder": reorder_(table_(req.table), req.ids); clearContentCache_(); return out_({ ok: true });
         case "upload":  return out_({ ok: true, data: upload_(req) });
         case "deleteFile": deleteFile_(req.url); return out_({ ok: true });
         case "logout":  CacheService.getScriptCache().remove("t_" + req.token); return out_({ ok: true });
@@ -312,10 +316,13 @@ function alumniSubmit_(req) {
   if (n > 20) return { ok: false, error: "Too many submissions right now. Please try again later." };
   c.put("alumni_rate", String(n + 1), 600);
   const lock = LockService.getScriptLock(); lock.waitLock(20000);
-  try { saveRow_("alumni", row, "public"); } finally { lock.releaseLock(); }
+  try { saveRow_("alumni", row, "public"); clearContentCache_(); } finally { lock.releaseLock(); }
   return { ok: true };
 }
-function sheet_(t) { return SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty("SHEET_ID")).getSheetByName(t) || ensureSheet_(t); }
+let SS_ = null;
+function ss_() { return SS_ || (SS_ = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty("SHEET_ID"))); }
+function sheet_(t) { return ss_().getSheetByName(t) || ensureSheet_(t); }
+function clearContentCache_() { try { CacheService.getScriptCache().remove("content_v2"); } catch (e) {} }
 function fromCell_(k, v) {
   if (BOOL.indexOf(k) >= 0) return v === true || String(v).toLowerCase() === "true";
   if (JSONF.indexOf(k) >= 0) { if (!v) return null; try { return JSON.parse(v); } catch (e) { return null; } }
@@ -349,12 +356,14 @@ function saveRow_(t, row, user) {
       const cur = sh.getRange(i + 1, 1, 1, cols.length).getValues()[0];
       const vals = cols.map(function (k, j) { return row.hasOwnProperty(k) ? toCell_(k, row[k]) : cur[j]; });
       sh.getRange(i + 1, 1, 1, cols.length).setNumberFormat("@").setValues([vals]);
-      return row;
+      const full = {}; cols.forEach(function (k, j) { full[k] = fromCell_(k, vals[j]); });
+      return full;
     }
   }
   row.id = row.id || Utilities.getUuid(); row.created_at = now;
   const o = {}; cols.forEach(function (k) { o[k] = toCell_(k, row[k]); }); appendRaw_(t, o);
-  return row;
+  const full = {}; cols.forEach(function (k) { full[k] = fromCell_(k, o[k]); });
+  return full;
 }
 function deleteRow_(t, id) { deleteWhere_(t, "id", id); }
 function deleteWhere_(t, col, val) {

@@ -2,178 +2,270 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1b2f5e">
-<title>Staff Login | PM SHRI Government Higher Secondary School, Gumma</title>
+<title>Staff Panel | PM SHRI Government Higher Secondary School, Gumma</title>
+<link rel="icon" href="icons/favicon-48.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root{--green:#1b2f5e;--green2:#2a4a8c;--soft:#e8eef8;--saffron:#9b1c31;--red:#b42318;--ink:#1c2230;--muted:#5a6274;--line:#dde3ee;--bg:#f6f7f4;--card:#fff}
+  :root{
+    --navy:#1b2f5e;--navy2:#2a4a8c;--navy-soft:#eef2fa;--maroon:#9b1c31;--maroon2:#7f1527;--gold:#f3d27a;
+    --ink:#111827;--ink2:#374151;--muted:#6b7280;--line:#e5e7eb;--bg:#f4f6fb;--card:#fff;
+    --green:#15803d;--green-soft:#dcfce7;--red:#b42318;--red-soft:#fee2e2;--amber:#b45309;--amber-soft:#fef3c7;
+    --r:14px;--sh:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);--sh2:0 12px 32px rgba(16,24,40,.16)
+  }
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
-  header{background:var(--green);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:10;border-bottom:3px solid var(--saffron)}
-  .logo{width:40px;height:40px;border-radius:50%;background:#fff;color:var(--green);display:grid;place-items:center;font-weight:800;font-size:.8rem;border:2px solid var(--saffron);flex-shrink:0}
-  header h1{font-size:.95rem;line-height:1.25}
-  header small{display:block;font-size:.72rem;opacity:.85;font-weight:400}
-  header .right{margin-left:auto;display:flex;gap:8px;align-items:center}
-  header a,header button{background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:8px;padding:8px 12px;font-size:.82rem;cursor:pointer;text-decoration:none;white-space:nowrap}
-  main{max-width:900px;margin:0 auto;padding:18px 14px 80px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
-  .card h2{font-size:1.1rem;color:var(--green);margin-bottom:8px}
-  .sub{color:var(--muted);font-size:.88rem;margin-bottom:10px}
-  label{display:block;font-size:.84rem;font-weight:600;margin:12px 0 4px}
-  label small{font-weight:400;color:var(--muted)}
-  input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:.97rem;font-family:inherit;background:#fff;color:var(--ink)}
-  textarea{min-height:110px;resize:vertical}
-  .row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:150px}
-  .btn{border:0;border-radius:10px;padding:10px 16px;font-size:.92rem;font-weight:600;cursor:pointer;background:var(--green);color:#fff;font-family:inherit}
-  .btn.alt{background:var(--soft);color:var(--green)}.btn.warn{background:var(--red)}.btn.orange{background:var(--saffron)}
-  .btn.sm{padding:6px 10px;font-size:.8rem}
-  .btn:disabled{opacity:.5;cursor:not-allowed}
-  .full{width:100%}
-  .tabs{display:flex;gap:6px;margin-bottom:14px;overflow-x:auto}
-  .tabs button{flex:1;background:var(--card);border:1px solid var(--line);padding:11px;border-radius:10px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:inherit;color:var(--ink)}
-  .tabs button.on{background:var(--green);color:#fff;border-color:var(--green)}
+  html,body{height:100%}
+  body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  button,input,select,textarea{font:inherit;color:inherit}
+  a{color:var(--navy2)}
   .hidden{display:none!important}
-  .item{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
-  .item:last-child{border-bottom:0}
-  .item .main{flex:1;min-width:0}
-  .item h4{font-size:.95rem;margin-bottom:2px}
-  .item p{font-size:.84rem;color:var(--muted)}
-  .item .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-  .tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.72rem;font-weight:700;background:var(--soft);color:var(--green);margin-right:4px}
-  .tag.red{background:#fee2e2;color:#991b1b}.tag.grey{background:#eee;color:#555}.tag.or{background:#f8e9ec;color:#7f1527}
-  .thumb{width:84px;height:62px;border-radius:8px;object-fit:cover;background:var(--soft);flex-shrink:0}
-  .check{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:.9rem}
-  .check input{width:auto}
-  .login{max-width:420px;margin:30px auto}
-  .msg{padding:10px 12px;border-radius:10px;font-size:.88rem;margin-top:10px}
-  .msg.err{background:#fee2e2;color:#991b1b}.msg.ok{background:#dcfce7;color:#166534}
-  .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 18px;border-radius:999px;font-size:.9rem;z-index:50;opacity:0;transition:.3s;pointer-events:none;max-width:90vw;text-align:center}
-  .toast.show{opacity:1}
-  .help{background:#fff8d6;border:1px solid #e9cf55;color:#5c4a00;border-radius:10px;padding:10px 12px;font-size:.84rem;margin-top:10px}
-  .preview{border:1px dashed var(--line);border-radius:10px;padding:12px;margin-top:10px;background:var(--bg);font-size:.9rem}
+  .logo{width:42px;height:42px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;font-size:.85rem;border:3px solid var(--maroon);flex-shrink:0;letter-spacing:.02em}
+
+  /* ---------- login ---------- */
+  .auth{min-height:100%;display:grid;place-items:center;padding:24px;background:radial-gradient(1200px 600px at 10% -10%,#2a4a8c 0%,transparent 60%),radial-gradient(900px 500px at 110% 110%,#7f1527 0%,transparent 55%),#14254b}
+  .auth-card{width:min(420px,100%);background:#fff;border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.35);padding:32px 28px;animation:pop .45s cubic-bezier(.2,1.2,.4,1)}
+  @keyframes pop{from{opacity:0;transform:translateY(16px) scale(.97)}}
+  .auth-brand{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+  .auth-brand b{display:block;font-size:.95rem;color:var(--navy);line-height:1.25}
+  .auth-brand small{color:var(--muted);font-size:.78rem}
+  .auth h1{font-size:1.45rem;font-weight:800;letter-spacing:-.01em}
+  .auth p.lead{color:var(--muted);margin:4px 0 18px;font-size:.92rem}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:.82rem;font-weight:600;color:var(--ink2);margin-bottom:6px}
+  .field .hint{font-weight:400;color:var(--muted)}
+  .input,select.input,textarea.input{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:11px;background:#fff;outline:none;transition:border .15s,box-shadow .15s;font-size:.95rem}
+  .input:focus{border-color:var(--navy2);box-shadow:0 0 0 4px rgba(42,74,140,.14)}
+  textarea.input{min-height:110px;resize:vertical}
+  .pw{position:relative}
+  .pw button{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:none;cursor:pointer;color:var(--muted);font-size:.8rem;font-weight:600;padding:6px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:11px;padding:11px 18px;font-weight:600;font-size:.92rem;cursor:pointer;transition:background .15s,transform .1s,box-shadow .15s;white-space:nowrap;text-decoration:none}
+  .btn:active{transform:scale(.98)}
+  .btn:disabled{opacity:.6;cursor:not-allowed}
+  .btn-primary{background:var(--navy);color:#fff}.btn-primary:hover{background:var(--navy2)}
+  .btn-accent{background:var(--maroon);color:#fff;box-shadow:0 6px 16px rgba(155,28,49,.25)}.btn-accent:hover{background:var(--maroon2)}
+  .btn-ghost{background:var(--navy-soft);color:var(--navy)}.btn-ghost:hover{background:#e2e8f5}
+  .btn-danger{background:var(--red);color:#fff}
+  .btn-block{width:100%}
+  .icon-btn{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:#fff;display:inline-grid;place-items:center;cursor:pointer;font-size:.95rem;transition:background .15s,border-color .15s;text-decoration:none}
+  .icon-btn:hover{background:var(--navy-soft);border-color:#cdd6ea}
+  .icon-btn.danger:hover{background:var(--red-soft);border-color:#f5b5ae}
+  .icon-btn:disabled{opacity:.35;cursor:default}
+  .spin{width:16px;height:16px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;display:inline-block}
+  .spin.dark{border-color:rgba(27,47,94,.2);border-top-color:var(--navy)}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .alert{padding:10px 12px;border-radius:10px;font-size:.86rem;margin-top:12px}
+  .alert.err{background:var(--red-soft);color:#991b1b}.alert.ok{background:var(--green-soft);color:#166534}
+
+  /* ---------- app shell ---------- */
+  .app{display:grid;grid-template-columns:250px 1fr;min-height:100%}
+  .side{background:#14254b;color:#c9d3ea;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:18px 14px}
+  .side .brand{display:flex;gap:10px;align-items:center;padding:4px 6px 18px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:12px}
+  .side .brand b{color:#fff;font-size:.88rem;line-height:1.25;display:block}
+  .side .brand small{font-size:.72rem;color:#93a3c8}
+  .nav{display:flex;flex-direction:column;gap:2px;flex:1;overflow:auto}
+  .nav button{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;color:#c9d3ea;padding:10px 12px;border-radius:10px;cursor:pointer;text-align:left;font-weight:500;font-size:.92rem}
+  .nav button .ic{width:22px;text-align:center;font-size:1.05rem}
+  .nav button .count{margin-left:auto;background:rgba(255,255,255,.12);color:#fff;border-radius:999px;font-size:.72rem;padding:1px 8px;font-weight:700}
+  .nav button:hover{background:rgba(255,255,255,.07);color:#fff}
+  .nav button.on{background:#fff;color:var(--navy);font-weight:700}
+  .nav button.on .count{background:var(--navy-soft);color:var(--navy)}
+  .nav .sep{font-size:.68rem;text-transform:uppercase;letter-spacing:.12em;color:#7b8bb3;padding:14px 12px 6px}
+  .side .foot{border-top:1px solid rgba(255,255,255,.08);padding-top:12px;display:flex;flex-direction:column;gap:6px}
+  .side .user{display:flex;align-items:center;gap:10px;padding:6px 8px;font-size:.85rem}
+  .avatar{width:32px;height:32px;border-radius:50%;background:var(--maroon);color:#fff;display:grid;place-items:center;font-weight:700;font-size:.85rem;text-transform:uppercase;flex-shrink:0}
+  .side .foot a,.side .foot button{display:flex;align-items:center;gap:10px;border:0;background:none;color:#c9d3ea;padding:8px 10px;border-radius:9px;cursor:pointer;font-size:.86rem;text-decoration:none}
+  .side .foot a:hover,.side .foot button:hover{background:rgba(255,255,255,.07);color:#fff}
+
+  .main{min-width:0;padding:26px clamp(16px,3vw,36px) 90px}
+  .topbar{display:none}
+  .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+  .page-head h1{font-size:1.55rem;font-weight:800;letter-spacing:-.015em}
+  .page-head p{color:var(--muted);font-size:.9rem;margin-top:2px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
+  .panel-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .panel-head h2{font-size:1rem;font-weight:700}
+  .search{flex:1;min-width:180px;max-width:320px;margin-left:auto;position:relative}
+  .search input{width:100%;padding:9px 12px 9px 34px;border:1.5px solid var(--line);border-radius:10px;outline:none;font-size:.88rem;background:#fff}
+  .search input:focus{border-color:var(--navy2)}
+  .search::before{content:"🔍";position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:.8rem;opacity:.6}
+
+  /* list rows */
+  .rows{display:flex;flex-direction:column}
+  .row{display:flex;align-items:center;gap:14px;padding:13px 16px;border-bottom:1px solid var(--line);transition:background .15s}
+  .row:last-child{border-bottom:0}
+  .row:hover{background:#fafbfe}
+  .row .lead-ic{width:42px;height:42px;border-radius:11px;background:var(--navy-soft);display:grid;place-items:center;font-size:1.15rem;flex-shrink:0;font-weight:700;color:var(--navy)}
+  .row .thumb{width:64px;height:48px;border-radius:9px;object-fit:cover;background:var(--navy-soft);flex-shrink:0}
+  .row .body{flex:1;min-width:0}
+  .row .t{font-weight:600;font-size:.93rem;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .row .m{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px;font-size:.78rem;color:var(--muted)}
+  .row .acts{display:flex;gap:6px;flex-shrink:0}
+  .badge{display:inline-flex;align-items:center;gap:4px;padding:2px 9px;border-radius:999px;font-size:.72rem;font-weight:700;background:var(--navy-soft);color:var(--navy)}
+  .badge.red{background:var(--red-soft);color:#991b1b}.badge.green{background:var(--green-soft);color:#166534}.badge.amber{background:var(--amber-soft);color:#92400e}.badge.grey{background:#f1f2f4;color:#4b5563}
+  .empty-state{text-align:center;padding:44px 20px;color:var(--muted)}
+  .empty-state .big{font-size:2.4rem;margin-bottom:6px}
+  .empty-state b{display:block;color:var(--ink);margin-bottom:4px}
+  .skel{height:64px;margin:10px 16px;border-radius:10px;background:linear-gradient(90deg,#eef1f6 25%,#f6f8fb 50%,#eef1f6 75%);background-size:200% 100%;animation:sk 1.2s infinite}
+  @keyframes sk{to{background-position:-200% 0}}
+
+  /* dashboard */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--sh);cursor:pointer;transition:transform .15s,box-shadow .15s}
+  .stat:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
+  .stat .k{font-size:.8rem;color:var(--muted);font-weight:600;display:flex;align-items:center;gap:6px}
+  .stat .v{font-size:1.8rem;font-weight:800;margin-top:4px;color:var(--navy)}
+  .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+  .qa{display:flex;align-items:center;gap:12px;padding:16px;border-radius:var(--r);border:1.5px dashed #cdd6ea;background:#fff;cursor:pointer;text-align:left;transition:all .15s}
+  .qa:hover{border-style:solid;border-color:var(--navy2);background:var(--navy-soft)}
+  .qa .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:1.25rem;color:#fff;flex-shrink:0}
+  .qa b{display:block;font-size:.92rem}
+  .qa small{color:var(--muted);font-size:.78rem}
+  .grid2{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+  .tip{padding:16px;font-size:.88rem;color:var(--ink2)}
+  .tip li{margin:0 0 8px 18px}
+
+  /* gallery admin */
+  .drop{display:block;border:2px dashed #cdd6ea;border-radius:var(--r);padding:26px;text-align:center;background:#fff;cursor:pointer;transition:all .15s}
+  .drop:hover,.drop.over{border-color:var(--navy2);background:var(--navy-soft)}
+  .drop .big{font-size:2rem}
+  .drop b{display:block;margin-top:4px}
+  .drop small{color:var(--muted)}
+  .pend{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-top:14px}
+  .pend .p{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:6px}
+  .pend img{width:100%;height:110px;object-fit:cover;border-radius:8px}
+  .pend .input{padding:7px 9px;font-size:.82rem}
+  .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;padding:16px}
+  .pc{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+  .pc .img{position:relative}
+  .pc img{width:100%;height:140px;object-fit:cover;display:block;background:var(--navy-soft)}
+  .pc .flag{position:absolute;top:8px;left:8px}
+  .pc .b{padding:10px;display:flex;flex-direction:column;gap:6px}
+  .pc .b .input{padding:7px 9px;font-size:.82rem}
+  .pc .acts{display:flex;gap:6px;justify-content:space-between}
+
+  /* drawer */
+  .scrim{position:fixed;inset:0;background:rgba(10,18,40,.45);backdrop-filter:blur(2px);z-index:50;opacity:0;pointer-events:none;transition:opacity .2s}
+  .scrim.open{opacity:1;pointer-events:auto}
+  .drawer{position:fixed;top:0;right:0;height:100%;width:min(560px,100%);background:#fff;z-index:51;box-shadow:-20px 0 50px rgba(0,0,0,.2);transform:translateX(105%);transition:transform .28s cubic-bezier(.2,.9,.3,1);display:flex;flex-direction:column}
+  .drawer.open{transform:none}
+  .drawer header{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}
+  .drawer header h3{font-size:1.1rem;font-weight:700;flex:1}
+  .drawer .content{flex:1;overflow:auto;padding:20px}
+  .drawer footer{display:flex;gap:10px;padding:14px 20px;border-top:1px solid var(--line);background:#fafbfe}
+  .drawer footer .btn{flex:1}
+  .check{display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border:1.5px solid var(--line);border-radius:11px;cursor:pointer;margin-bottom:10px}
+  .check input{width:18px;height:18px;margin-top:2px;accent-color:var(--navy)}
+  .check b{display:block;font-size:.9rem}
+  .check small{color:var(--muted);font-size:.8rem}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .file-box{border:1.5px dashed var(--line);border-radius:11px;padding:12px;font-size:.86rem}
+  .file-box .cur{display:flex;align-items:center;gap:8px;margin-top:8px}
+  .preview{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--bg);font-size:.9rem}
   .preview p{margin-bottom:8px}
-  .uploads{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px}
-  .uploads .u{border:1px solid var(--line);border-radius:10px;padding:6px;background:#fff}
-  .uploads img{width:100%;height:100px;object-fit:cover;border-radius:6px}
-  .uploads input{margin-top:6px;font-size:.82rem;padding:6px}
-  .progress{height:6px;background:var(--soft);border-radius:4px;overflow:hidden;margin-top:8px}
-  .progress div{height:100%;background:var(--saffron);width:0;transition:width .3s}
+  .preview table{width:100%;border-collapse:collapse;font-size:.84rem;margin:8px 0}
+  .preview th,.preview td{border:1px solid var(--line);padding:5px;text-align:center}
+  .progress{height:5px;background:var(--navy-soft);border-radius:3px;overflow:hidden;margin-top:10px}
+  .progress div{height:100%;width:0;background:var(--maroon);transition:width .3s}
+
+  /* confirm + toast */
+  .dialog{position:fixed;inset:0;display:grid;place-items:center;z-index:60;padding:20px;pointer-events:none;opacity:0;transition:opacity .15s;background:rgba(10,18,40,.35)}
+  .dialog.open{pointer-events:auto;opacity:1}
+  .dialog .box{background:#fff;border-radius:18px;padding:22px;width:min(400px,100%);box-shadow:var(--sh2);transform:scale(.95);transition:transform .15s}
+  .dialog.open .box{transform:none}
+  .dialog h4{font-size:1.05rem;margin-bottom:6px}
+  .dialog p{color:var(--muted);font-size:.9rem;margin-bottom:18px}
+  .dialog .acts{display:flex;gap:10px;justify-content:flex-end}
+  .toasts{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:70;pointer-events:none;width:max-content;max-width:92vw}
+  .toast{background:#111827;color:#fff;padding:11px 18px;border-radius:12px;font-size:.88rem;box-shadow:var(--sh2);animation:tin .25s ease;display:flex;gap:8px;align-items:center}
+  .toast.ok{background:#14532d}.toast.err{background:#7f1d1d}
+  @keyframes tin{from{opacity:0;transform:translateY(10px)}}
+
+  /* mobile */
+  .bottom-nav{display:none}
+  @media (max-width:980px){
+    .app{grid-template-columns:1fr}
+    .side{position:fixed;left:0;top:0;width:270px;z-index:55;transform:translateX(-105%);transition:transform .25s}
+    .side.open{transform:none}
+    .topbar{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:40;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px 14px;margin:-18px -14px 16px}
+    .topbar b{font-size:.95rem;flex:1}
+    .main{padding:18px 14px 96px}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .quick{grid-template-columns:1fr 1fr}
+    .grid2{grid-template-columns:1fr}
+    .bottom-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);z-index:40;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+    .bottom-nav button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.68rem;font-weight:600;color:var(--muted);padding:4px 0;cursor:pointer}
+    .bottom-nav button span{font-size:1.25rem}
+    .bottom-nav button.on{color:var(--navy)}
+    .page-head h1{font-size:1.3rem}
+    .row{padding:12px}
+    .two{grid-template-columns:1fr}
+    .drawer{width:100%}
+  }
+  @media (max-width:520px){.row{flex-wrap:wrap}.row .acts{width:100%;justify-content:flex-end}.quick{grid-template-columns:1fr}.page-head .btn{width:100%}}
 </style>
 </head>
 <body>
-<header>
-  <div class="logo">GHS</div>
-  <div><h1>Website Admin</h1><small>PM SHRI Govt. Higher Secondary School, Gumma</small></div>
-  <div class="right"><a href="./" target="_blank" rel="noopener">🌐 View website</a><button id="logout-btn" class="hidden" onclick="logout()">Logout</button></div>
-</header>
 
-<main>
-  <!-- not configured -->
-  <section id="v-setup" class="hidden"><div class="card"><h2>⚙️ Not connected yet</h2><p class="sub">The website database is not connected yet. Paste the Google Apps Script Web app URL into <code>config.js</code>.</p></div></section>
-
-  <!-- login -->
-  <section id="v-login" class="hidden"><div class="card login">
-    <h2 id="l-title">🔐 Staff Login</h2><p class="sub" id="l-sub">For school staff who update the website.</p>
-    <form id="login-form">
-      <label>Username</label><input id="l-email" autocomplete="username" autocapitalize="off" required>
-      <label>Password</label><input type="password" id="l-pass" autocomplete="current-password" required>
-      <div id="l-pass2-wrap" class="hidden"><label>Type the password again</label><input type="password" id="l-pass2" autocomplete="new-password"></div>
-      <br><br><button class="btn full" id="l-btn">Login</button>
+<!-- ================= LOGIN ================= -->
+<div class="auth hidden" id="v-login">
+  <div class="auth-card">
+    <div class="auth-brand"><div class="logo">GHS</div><div><b>PM SHRI Govt. Higher Secondary School, Gumma</b><small>Website staff panel</small></div></div>
+    <h1 id="l-title">Welcome back 👋</h1>
+    <p class="lead" id="l-sub">Log in to update notices, photos and more.</p>
+    <form id="login-form" autocomplete="on">
+      <div class="field"><label for="l-user">Username</label><input class="input" id="l-user" autocomplete="username" autocapitalize="off" spellcheck="false" required></div>
+      <div class="field"><label for="l-pass">Password</label><div class="pw"><input class="input" type="password" id="l-pass" autocomplete="current-password" required><button type="button" onclick="togglePw('l-pass',this)">Show</button></div></div>
+      <div class="field hidden" id="l-pass2-wrap"><label for="l-pass2">Type the password again</label><input class="input" type="password" id="l-pass2" autocomplete="new-password"></div>
+      <button class="btn btn-accent btn-block" id="l-btn" type="submit">Log in</button>
     </form>
-    <p class="sub" style="margin-top:12px">Forgot password? Ask the website administrator to reset your login.</p>
     <div id="l-msg"></div>
-  </div></section>
+    <p style="margin-top:16px;font-size:.8rem;color:var(--muted);text-align:center">Forgot your password? Ask another staff member to reset your login.<br><a href="./">← Back to the school website</a></p>
+  </div>
+</div>
 
-  <!-- dashboard -->
-  <section id="v-app" class="hidden">
-    <p class="sub" id="who"></p>
-    <div class="tabs">
-      <button data-tab="notices" class="on">📢 Notices</button>
-      <button data-tab="gallery">🖼 Gallery</button>
-      <button data-tab="staff">👥 Staff</button>
-      <button data-tab="achievements">🏆 Results</button>
-      <button data-tab="events">📅 Calendar</button>
-      <button data-tab="videos">🎬 Videos</button>
-      <button data-tab="account">🔑 Logins</button>
-    </div>
+<div class="auth hidden" id="v-setup"><div class="auth-card"><h1>Not connected</h1><p class="lead">The website database is not connected yet. Add the Google Apps Script web app link to <code>config.js</code>.</p></div></div>
 
-    <!-- NOTICES -->
-    <div id="t-notices">
-      <button class="btn orange full" onclick="editNotice()">＋ Add new notice</button><br><br>
-      <div class="card" id="notice-form-card" style="display:none">
-        <h2 id="nf-title">New notice</h2>
-        <form id="notice-form">
-          <div class="row">
-            <div><label>Date *</label><input type="date" id="n-date" required></div>
-            <div><label>Type *</label><select id="n-tag"><option>Holiday</option><option>Exam</option><option>Notice</option><option>Teachers</option><option>Event</option><option>Admission</option><option>Result</option><option>General</option></select></div>
-          </div>
-          <label>Headline * <small>(shown in the scrolling "Latest News" bar)</small></label><input id="n-title" required maxlength="200" placeholder="e.g. School closed on 26.01.2027 for Republic Day celebrations">
-          <label>Short summary <small>(one or two lines for the notice board)</small></label><textarea id="n-summary" style="min-height:60px" maxlength="400"></textarea>
-          <label>Heading label</label><select id="n-heading"><option>IMPORTANT NOTICE</option><option>NOTICE</option><option>IMPORTANT INSTRUCTION TO ALL CONCERNED TEACHERS</option><option>CIRCULAR</option><option>ANNOUNCEMENT</option></select>
-          <label>Subject</label><input id="n-subject" placeholder="Subject: ...">
-          <label>Full notice text <small>(paste from WhatsApp — put *stars* around bold words, leave an empty line between paragraphs)</small></label><textarea id="n-body" style="min-height:200px"></textarea>
-          <label>Table <small>(optional — e.g. exam timetable. One row per line, cells separated by | . First line = column headings)</small></label>
-          <textarea id="n-table" style="min-height:90px;font-family:monospace;font-size:.85rem" placeholder="Date | Day | Morning | Afternoon&#10;22/12/2026 | Tuesday | MIL (Odia) | History"></textarea>
-          <label>Signed by</label><textarea id="n-sign" style="min-height:70px"></textarea>
-          <label>Attach scanned notice <small>(optional — PDF or photo, up to 10 MB)</small></label><input type="file" id="n-file" accept="application/pdf,image/*">
-          <p class="sub" id="n-file-cur"></p>
-          <label class="check"><input type="checkbox" id="n-new" checked> Show red <b>NEW</b> badge</label>
-          <label class="check"><input type="checkbox" id="n-popup"> Open as <b>pop-up</b> when people visit the website</label>
-          <div id="popup-until-wrap" class="hidden"><label>Show pop-up until</label><input type="date" id="n-until"></div>
-          <label class="check"><input type="checkbox" id="n-visible" checked> Show on website</label>
-          <div class="progress hidden" id="n-prog"><div></div></div>
-          <br><div class="row"><button class="btn" type="submit" id="n-save">💾 Save &amp; publish</button><button class="btn alt" type="button" onclick="previewNotice()">👁 Preview</button><button class="btn alt" type="button" onclick="closeNoticeForm()">Cancel</button></div>
-          <div id="n-preview"></div>
-        </form>
-      </div>
-      <div class="card"><h2>All notices</h2><div id="notice-list"><p class="sub">Loading…</p></div></div>
+<!-- ================= APP ================= -->
+<div class="app hidden" id="v-app">
+  <aside class="side" id="side">
+    <div class="brand"><div class="logo">GHS</div><div><b>PM SHRI Gumma</b><small>Staff panel</small></div></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="foot">
+      <div class="user"><div class="avatar" id="u-av">A</div><div><b id="u-name" style="color:#fff">admin</b><br><small style="color:#93a3c8">Staff</small></div></div>
+      <a href="./" target="_blank" rel="noopener">🌐 &nbsp;View website</a>
+      <button onclick="logout()">↩ &nbsp;Log out</button>
     </div>
+  </aside>
 
-    <!-- GALLERY -->
-    <div id="t-gallery" class="hidden">
-      <div class="card"><h2>Upload photos</h2>
-        <p class="sub">Choose one or more photos. They are made smaller automatically for fast loading.</p>
-        <input type="file" id="g-files" accept="image/*" multiple>
-        <div class="uploads" id="g-pending"></div>
-        <div class="progress hidden" id="g-prog"><div></div></div>
-        <br><button class="btn orange full hidden" id="g-upload" onclick="uploadPhotos()">⬆ Upload to gallery</button>
-        <div class="help">📌 Only upload photos the school has permission to publish. For photos showing students' faces, follow the school's consent rules.</div>
-      </div>
-      <div class="card"><h2>Gallery photos</h2><p class="sub">Use ▲ ▼ to change order. "Wide" photos take 2 columns, "Tall" take 2 rows.</p><div id="gallery-list"><p class="sub">Loading…</p></div></div>
-    </div>
+  <div class="main">
+    <div class="topbar"><button class="icon-btn" onclick="toggleSide(true)" aria-label="Menu">☰</button><b id="tb-title">Dashboard</b><a class="icon-btn" href="./" target="_blank" rel="noopener" aria-label="View website">🌐</a></div>
+    <div id="page"></div>
+  </div>
 
-    <!-- STAFF -->
-    <div id="t-staff" class="hidden">
-      <div class="card"><h2 id="sf-title">Add staff member</h2>
-        <form id="staff-form"><div class="row">
-          <div><label>Name *</label><input id="s-name" required></div>
-          <div><label>Designation</label><input id="s-desig" placeholder="e.g. TGT (Arts)"></div>
-          <div><label>Subject / Role</label><input id="s-subj" placeholder="e.g. English"></div></div>
-          <br><div class="row"><button class="btn" type="submit">💾 Save</button><button class="btn alt hidden" type="button" id="s-cancel" onclick="resetStaff()">Cancel edit</button></div>
-        </form></div>
-      <div class="card"><h2>Staff list</h2><div id="staff-list"><p class="sub">Loading…</p></div></div>
-    </div>
-    <div id="t-achievements" class="hidden"></div>
-    <div id="t-events" class="hidden"></div>
-    <div id="t-videos" class="hidden"></div>
-    <!-- ACCOUNT -->
-    <div id="t-account" class="hidden">
-      <div class="card"><h2>Change my password</h2>
-        <form id="pw-form"><label>Current password</label><input type="password" id="pw-old" required autocomplete="current-password">
-        <label>New password <small>(at least 8 characters)</small></label><input type="password" id="pw-new" required minlength="8" autocomplete="new-password">
-        <br><br><button class="btn">Change password</button></form></div>
-      <div class="card"><h2>Staff logins</h2><p class="sub">People who can update the website. To reset someone's forgotten password, remove their login and add it again.</p>
-        <div id="user-list"><p class="sub">Loading…</p></div>
-        <form id="user-form"><div class="row"><div><label>New username</label><input id="u-name" required autocapitalize="off"></div><div><label>Password <small>(8+ characters)</small></label><input id="u-pass" type="password" required minlength="8" autocomplete="new-password"></div></div>
-        <br><button class="btn orange">＋ Add login</button></form></div>
-    </div>
-  </section>
-</main>
-<div class="toast" id="toast"></div>
+  <nav class="bottom-nav" id="bnav">
+    <button data-p="home"><span>🏠</span>Home</button>
+    <button data-p="notices"><span>📢</span>Notices</button>
+    <button data-p="gallery"><span>🖼</span>Gallery</button>
+    <button data-p="events"><span>📅</span>Calendar</button>
+    <button type="button" onclick="toggleSide(true)"><span>☰</span>More</button>
+  </nav>
+</div>
+
+<div class="scrim" id="scrim" onclick="closeDrawer();toggleSide(false)"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dr-title">
+  <header><h3 id="dr-title">Add</h3><button class="icon-btn" onclick="closeDrawer()" aria-label="Close">✕</button></header>
+  <div class="content" id="dr-body"></div>
+  <footer id="dr-foot"></footer>
+</aside>
+<div class="dialog" id="dialog"><div class="box"><h4 id="dg-t"></h4><p id="dg-m"></p><div class="acts"><button class="btn btn-ghost" id="dg-no">Cancel</button><button class="btn btn-danger" id="dg-yes">Delete</button></div></div></div>
+<div class="toasts" id="toasts"></div>
 
 <script src="config.js?v=2"></script>
 <script>
+/* ============================ helpers ============================ */
 const C = window.SCHOOL_DB || {};
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -181,294 +273,363 @@ const fmt = t => esc(t).replace(/\*([^*\n]+)\*/g, "<b>$1</b>");
 const paras = t => String(t || "").split(/\n\s*\n/).map(p => `<p>${fmt(p).replace(/\n/g, "<br>")}</p>`).join("");
 const todayISO = () => { const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
 const dmy = iso => iso ? String(iso).split("-").reverse().join(".") : "";
-function toast(m){ const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2800); }
-function show(v){ ["setup","login","app"].forEach(x => $("v-"+x).classList.toggle("hidden", x !== v)); $("logout-btn").classList.toggle("hidden", v !== "app"); }
 const DEFAULT_SIGN = "*Principal-cum-Headmaster*\nPM SHRI Government Higher Secondary School, Gumma\nGajapati, Odisha";
+function toast(m, type = ""){ const t = document.createElement("div"); t.className = "toast " + type; t.innerHTML = (type === "ok" ? "✅ " : type === "err" ? "⚠️ " : "") + esc(m); $("toasts").appendChild(t); setTimeout(() => t.remove(), 3200); }
+function confirmBox(title, msg, yes = "Delete"){ return new Promise(res => { $("dg-t").textContent = title; $("dg-m").textContent = msg; $("dg-yes").textContent = yes; $("dialog").classList.add("open"); const done = v => { $("dialog").classList.remove("open"); $("dg-yes").onclick = $("dg-no").onclick = null; res(v); }; $("dg-yes").onclick = () => done(true); $("dg-no").onclick = () => done(false); }); }
+function togglePw(id, b){ const i = $(id); i.type = i.type === "password" ? "text" : "password"; b.textContent = i.type === "password" ? "Show" : "Hide"; }
+function busy(btn, on, label){ if (!btn) return; if (on) { btn.dataset.l = btn.innerHTML; btn.innerHTML = `<span class="spin"></span> ${label || "Saving…"}`; btn.disabled = true; } else { if (btn.dataset.l) btn.innerHTML = btn.dataset.l; btn.disabled = false; } }
 
-/* ---------- backend (Google Apps Script) ---------- */
+/* ============================ backend ============================ */
 let token = null, user = null;
 try { token = sessionStorage.getItem("adm_token"); user = sessionStorage.getItem("adm_user"); } catch (e) {}
+async function call(body){
+  const res = await fetch(C.api, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
+  return res.json();
+}
 async function api(action, payload = {}){
-  const res = await fetch(C.api, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action, token, ...payload }) });
-  const j = await res.json();
-  if (j.auth === false) { forgetSession(); show("login"); $("l-msg").innerHTML = `<div class="msg err">${esc(j.error)}</div>`; throw new Error(j.error); }
+  const j = await call({ action, token, ...payload });
+  if (j.auth === false) { forgetSession(); showLogin(); toast("Your session ended. Please log in again.", "err"); throw new Error(j.error); }
   if (!j.ok) throw new Error(j.error || "Something went wrong");
   return j.data;
 }
 function forgetSession(){ token = user = null; try { sessionStorage.removeItem("adm_token"); sessionStorage.removeItem("adm_user"); } catch (e) {} }
-const db = {
-  list: t => api("list", { table: t }),
-  save: (t, row) => api("save", { table: t, row }),
-  del: (t, id) => api("delete", { table: t, id }),
-  reorder: (t, ids) => api("reorder", { table: t, ids })
-};
+const toBase64 = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(f); });
+async function uploadFile(file){ return (await api("upload", { name: file.name, mime: file.type, data: await toBase64(file) })).url; }
+async function removeStored(url){ if (url && /googleusercontent\.com\/d\/|drive\.google\.com\/file\/d\//.test(url)) { try { await api("deleteFile", { url }); } catch (e) {} } }
+function shrinkImage(file, max = 1600, q = .82){
+  return new Promise((res, rej) => { const img = new Image(); img.onload = () => { const s = Math.min(1, max / Math.max(img.width, img.height)); const c = document.createElement("canvas"); c.width = Math.round(img.width*s); c.height = Math.round(img.height*s); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); c.toBlob(b => b ? res(new File([b], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" })) : rej(new Error("Could not read image")), "image/jpeg", q); URL.revokeObjectURL(img.src); }; img.onerror = () => rej(new Error("Not a valid image")); img.src = URL.createObjectURL(file); });
+}
+const imgSrc = s => /^https?:/.test(s) ? s : "./" + s;
 
+/* ============================ auth ============================ */
 let firstUser = false;
-if (!C.api) show("setup");
-else if (token) enter(); else { show("login"); checkFirst(); }
+function showLogin(){ ["v-app","v-setup"].forEach(v => $(v).classList.add("hidden")); $("v-login").classList.remove("hidden"); setTimeout(() => $("l-user").focus(), 50); }
 async function checkFirst(){
-  try {
-    const j = await fetch(C.api, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "status" }) }).then(r => r.json());
-    if (j.ok && j.needsFirstUser) {
-      firstUser = true;
-      $("l-title").textContent = "🆕 Create the first admin login";
-      $("l-sub").textContent = "No login exists yet. Choose a username and a strong password (at least 8 characters). Keep them safe.";
-      $("l-pass2-wrap").classList.remove("hidden"); $("l-pass").autocomplete = "new-password"; $("l-btn").textContent = "Create login";
-    }
+  try { const j = await call({ action: "status" });
+    if (j.ok && j.needsFirstUser) { firstUser = true; $("l-title").textContent = "Create the first login"; $("l-sub").textContent = "No login exists yet. Choose a username and a strong password (8+ characters)."; $("l-pass2-wrap").classList.remove("hidden"); $("l-pass").autocomplete = "new-password"; $("l-btn").textContent = "Create login"; }
   } catch (e) {}
 }
-
-/* ---------- auth ---------- */
 $("login-form").onsubmit = async e => {
-  e.preventDefault(); $("l-btn").disabled = true; $("l-btn").textContent = "Logging in…"; $("l-msg").innerHTML = "";
+  e.preventDefault(); $("l-msg").innerHTML = ""; const b = $("l-btn"); busy(b, true, firstUser ? "Creating…" : "Logging in…");
   try {
     if (firstUser && $("l-pass").value !== $("l-pass2").value) throw new Error("The two passwords do not match");
-    const res = await fetch(C.api, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: firstUser ? "createFirstUser" : "login", username: $("l-email").value.trim(), password: $("l-pass").value }) });
-    const j = await res.json();
+    const j = await call({ action: firstUser ? "createFirstUser" : "login", username: $("l-user").value.trim(), password: $("l-pass").value });
     if (!j.ok) throw new Error(j.error);
     token = j.token; user = j.username;
     try { sessionStorage.setItem("adm_token", token); sessionStorage.setItem("adm_user", user); } catch (e) {}
-    $("l-pass").value = ""; enter();
-  } catch (err) { $("l-msg").innerHTML = `<div class="msg err">Login failed: ${esc(err.message)}</div>`; }
-  $("l-btn").disabled = false; $("l-btn").textContent = firstUser ? "Create login" : "Login";
+    $("l-pass").value = ""; busy(b, false); enter(); return;
+  } catch (err) { $("l-msg").innerHTML = `<div class="alert err">${esc(err.message)}</div>`; }
+  busy(b, false);
 };
-function enter(){ $("who").textContent = "Logged in as " + user; show("app"); showTab("notices"); }
-async function logout(){ try { await api("logout"); } catch (e) {} forgetSession(); show("login"); }
+async function logout(){ try { await api("logout"); } catch (e) {} forgetSession(); location.hash = ""; location.reload(); }
 
-/* ---------- tabs ---------- */
-document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
-function showTab(t){
-  document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
-  ["notices","gallery","staff","account",...Object.keys(SCHEMAS)].forEach(x => $("t-"+x).classList.toggle("hidden", x !== t));
-  if (SCHEMAS[t]) return loadGeneric(t);
-  ({ notices: loadNotices, gallery: loadGallery, staff: loadStaff, account: loadUsers })[t]();
-}
-
-/* ---------- uploads ---------- */
-const toBase64 = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(f); });
-async function uploadFile(file){
-  const d = await api("upload", { name: file.name, mime: file.type, data: await toBase64(file) });
-  return d.url;
-}
-async function removeStored(url){ if (url && /googleusercontent\.com\/d\/|drive\.google\.com\/file\/d\//.test(url)) { try { await api("deleteFile", { url }); } catch (e) {} } }
-function shrinkImage(file, max = 1600, q = .82){
-  return new Promise((res, rej) => {
-    const img = new Image(); img.onload = () => {
-      const s = Math.min(1, max / Math.max(img.width, img.height));
-      const c = document.createElement("canvas"); c.width = Math.round(img.width*s); c.height = Math.round(img.height*s);
-      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-      c.toBlob(b => b ? res(new File([b], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" })) : rej(new Error("Could not read image")), "image/jpeg", q);
-      URL.revokeObjectURL(img.src);
-    }; img.onerror = () => rej(new Error("Not a valid image")); img.src = URL.createObjectURL(file);
-  });
-}
-const prog = (id, pct) => { const p = $(id); p.classList.toggle("hidden", pct == null); if (pct != null) p.firstElementChild.style.width = pct + "%"; };
-
-/* ---------- NOTICES ---------- */
-let notices = [], editingNotice = null;
-async function loadNotices(){
-  let data; try { data = await db.list("notices"); } catch (e) { $("notice-list").innerHTML = `<div class="msg err">${esc(e.message)}</div>`; return; }
-  data.sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.created_at).localeCompare(String(a.created_at)));
-  notices = data;
-  $("notice-list").innerHTML = data.length ? data.map(n => `<div class="item">
-    <div class="main"><h4>${esc(n.title)}</h4>
-      <p><span class="tag">${esc(n.tag)}</span>${n.is_new ? '<span class="tag red">NEW</span>' : ""}${n.popup ? `<span class="tag or">Pop-up${n.popup_until ? " till " + dmy(n.popup_until) : ""}</span>` : ""}${n.visible ? "" : '<span class="tag grey">Hidden</span>'}${n.attachment_url ? '<span class="tag">📎</span>' : ""} ${dmy(n.date)}</p></div>
-    <div class="acts"><button class="btn alt sm" onclick="editNotice('${n.id}')">✏️ Edit</button>
-      <button class="btn alt sm" onclick="toggleNotice('${n.id}')">${n.visible ? "🙈 Hide" : "👁 Show"}</button>
-      <button class="btn warn sm" onclick="deleteNotice('${n.id}')">🗑</button></div></div>`).join("") : '<p class="sub">No notices yet.</p>';
-}
-$("n-popup").onchange = () => $("popup-until-wrap").classList.toggle("hidden", !$("n-popup").checked);
-const tableToText = t => t && t.head ? [t.head.map(h => h.replace(/<br>/g, " ")).join(" | "), ...t.rows.map(r => r.join(" | "))].join("\n") : "";
-const textToTable = s => { const lines = s.split("\n").map(l => l.trim()).filter(Boolean); if (lines.length < 2) return null; const cells = l => l.split("|").map(c => c.trim()); return { head: cells(lines[0]).map(esc), rows: lines.slice(1).map(cells) }; };
-function editNotice(id){
-  editingNotice = notices.find(n => n.id === id) || null; const n = editingNotice || {};
-  $("nf-title").textContent = editingNotice ? "Edit notice" : "New notice";
-  $("n-date").value = n.date || todayISO(); $("n-tag").value = n.tag || "Notice"; $("n-title").value = n.title || "";
-  $("n-summary").value = n.summary || ""; $("n-heading").value = n.heading || "IMPORTANT NOTICE"; $("n-subject").value = n.subject || "";
-  $("n-body").value = n.body || ""; $("n-table").value = tableToText(n.table_data); $("n-sign").value = editingNotice ? (n.signed_by || "") : DEFAULT_SIGN;
-  $("n-file").value = ""; $("n-file-cur").innerHTML = n.attachment_url ? `Current attachment: <a href="${esc(n.attachment_url)}" target="_blank" rel="noopener">open</a> · <label class="check" style="display:inline-flex;margin:0"><input type="checkbox" id="n-remove-file"> remove</label>` : "";
-  $("n-new").checked = editingNotice ? !!n.is_new : true; $("n-popup").checked = !!n.popup; $("n-until").value = n.popup_until || "";
-  $("popup-until-wrap").classList.toggle("hidden", !n.popup); $("n-visible").checked = editingNotice ? !!n.visible : true;
-  $("n-preview").innerHTML = ""; $("notice-form-card").style.display = "block"; $("notice-form-card").scrollIntoView({ behavior: "smooth" });
-}
-function closeNoticeForm(){ $("notice-form-card").style.display = "none"; editingNotice = null; }
-function previewNotice(){
-  const t = textToTable($("n-table").value);
-  $("n-preview").innerHTML = `<div class="preview"><b>${esc($("n-heading").value)}</b> · Date: ${dmy($("n-date").value)}<br>${$("n-subject").value ? `<p><b>Subject:</b> ${fmt($("n-subject").value)}</p>` : ""}${paras($("n-body").value)}
-    ${t ? `<table style="width:100%;border-collapse:collapse;font-size:.85rem" border="1" cellpadding="4"><tr>${t.head.map(h => `<th>${h}</th>`).join("")}</tr>${t.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table>` : ""}
-    <div style="text-align:right;margin-top:8px">${paras($("n-sign").value)}</div></div>`;
-}
-$("notice-form").onsubmit = async e => {
-  e.preventDefault(); const btn = $("n-save"); btn.disabled = true;
-  try {
-    let attachment = editingNotice ? editingNotice.attachment_url : null;
-    const rm = $("n-remove-file"); if (rm && rm.checked) { await removeStored(attachment); attachment = null; }
-    const f = $("n-file").files[0];
-    if (f) {
-      if (f.size > 10 * 1024 * 1024) throw new Error("File is larger than 10 MB");
-      prog("n-prog", 40);
-      const up = f.type.startsWith("image/") ? await shrinkImage(f, 2000, .85) : f;
-      const url = await uploadFile(up); if (attachment) await removeStored(attachment); attachment = url; prog("n-prog", 90);
-    }
-    const row = {
-      date: $("n-date").value, tag: $("n-tag").value, title: $("n-title").value.trim(), summary: $("n-summary").value.trim() || null,
-      heading: $("n-heading").value, subject: $("n-subject").value.trim() || null, body: $("n-body").value.trim() || null,
-      table_data: textToTable($("n-table").value), signed_by: $("n-sign").value.trim() || null, attachment_url: attachment,
-      is_new: $("n-new").checked, popup: $("n-popup").checked, popup_until: $("n-popup").checked && $("n-until").value ? $("n-until").value : null,
-      visible: $("n-visible").checked
-    };
-    if (!row.summary && row.body) row.summary = row.body.replace(/\*/g, "").split("\n")[0].slice(0, 220);
-    if (editingNotice) row.id = editingNotice.id;
-    await db.save("notices", row);
-    toast("Notice saved — it is now on the website ✔"); closeNoticeForm(); loadNotices();
-  } catch (err) { toast("Error: " + (err.message || err)); }
-  btn.disabled = false; prog("n-prog", null);
-};
-async function toggleNotice(id){ const n = notices.find(x => x.id === id); try { await db.save("notices", { id, visible: !n.visible }); } catch (e) { return toast(e.message); } toast(n.visible ? "Hidden from website" : "Shown on website"); loadNotices(); }
-async function deleteNotice(id){ const n = notices.find(x => x.id === id); if (!confirm(`Delete this notice permanently?\n\n"${n.title}"`)) return; try { await db.del("notices", id); } catch (e) { return toast(e.message); } await removeStored(n.attachment_url); toast("Notice deleted"); loadNotices(); }
-
-/* ---------- GALLERY ---------- */
-let photos = [], pending = [];
-async function loadGallery(){
-  let data; try { data = await db.list("gallery"); } catch (e) { $("gallery-list").innerHTML = `<div class="msg err">${esc(e.message)}</div>`; return; }
-  data.sort((a, b) => (a.sort - b.sort) || String(a.created_at).localeCompare(String(b.created_at)));
-  photos = data;
-  setTimeout(() => { if (!$("album-list")) document.body.insertAdjacentHTML("beforeend", albumDatalist()); else $("album-list").outerHTML = albumDatalist(); });
-  $("gallery-list").innerHTML = data.length ? data.map((g, i) => `<div class="item">
-    <img class="thumb" src="${esc(/^https?:/.test(g.src) ? g.src : "./" + g.src)}" alt="">
-    <div class="main"><input value="${esc(g.caption || "")}" onchange="updPhoto('${g.id}',{caption:this.value})" placeholder="Caption">
-      <div class="row" style="margin-top:6px"><select onchange="updPhoto('${g.id}',{size:this.value})"><option value="" ${!g.size ? "selected" : ""}>Normal</option><option value="wide" ${g.size === "wide" ? "selected" : ""}>Wide</option><option value="tall" ${g.size === "tall" ? "selected" : ""}>Tall</option></select>
-      ${g.visible ? "" : '<span class="tag grey" style="flex:0">Hidden</span>'}</div>
-      <input style="margin-top:6px" list="album-list" value="${esc(g.album || "")}" onchange="updPhoto('${g.id}',{album:this.value.trim()})" placeholder="Album (optional)"></div>
-    <div class="acts" style="flex-direction:column"><div><button class="btn alt sm" ${i === 0 ? "disabled" : ""} onclick="movePhoto(${i},-1)">▲</button> <button class="btn alt sm" ${i === data.length - 1 ? "disabled" : ""} onclick="movePhoto(${i},1)">▼</button></div>
-      <button class="btn alt sm" onclick="updPhoto('${g.id}',{visible:${!g.visible}},true)">${g.visible ? "🙈 Hide" : "👁 Show"}</button>
-      <button class="btn warn sm" onclick="delPhoto('${g.id}')">🗑 Delete</button></div></div>`).join("") : '<p class="sub">No photos yet.</p>';
-}
-$("g-files").onchange = () => {
-  pending = [...$("g-files").files].filter(f => f.type.startsWith("image/"));
-  $("g-pending").innerHTML = pending.map((f, i) => `<div class="u"><img src="${URL.createObjectURL(f)}"><input id="cap-${i}" placeholder="Caption"><select id="size-${i}" style="margin-top:6px;font-size:.82rem;padding:6px"><option value="">Normal</option><option value="wide">Wide</option><option value="tall">Tall</option></select><input id="alb-${i}" list="album-list" placeholder="Album (e.g. Sports Day 2026)"></div>`).join("") + albumDatalist();
-  $("g-upload").classList.toggle("hidden", !pending.length);
-};
-async function uploadPhotos(){
-  const btn = $("g-upload"); btn.disabled = true;
-  const start = photos.length ? Math.max(...photos.map(p => p.sort || 0)) + 1 : 1;
-  try {
-    for (let i = 0; i < pending.length; i++) {
-      prog("g-prog", Math.round(i / pending.length * 100));
-      const url = await uploadFile(await shrinkImage(pending[i]));
-      await db.save("gallery", { src: url, caption: $("cap-" + i).value.trim(), size: $("size-" + i).value, album: $("alb-" + i).value.trim(), sort: start + i, visible: true });
-    }
-    toast(`${pending.length} photo(s) added to the website ✔`);
-    pending = []; $("g-files").value = ""; $("g-pending").innerHTML = ""; btn.classList.add("hidden");
-  } catch (err) { toast("Error: " + (err.message || err)); }
-  btn.disabled = false; prog("g-prog", null); loadGallery();
-}
-async function updPhoto(id, patch, reload){ try { await db.save("gallery", { id, ...patch }); } catch (e) { return toast(e.message); } toast("Saved ✔"); if (reload) loadGallery(); }
-async function movePhoto(i, d){
-  const ids = photos.map(p => p.id); [ids[i], ids[i + d]] = [ids[i + d], ids[i]];
-  try { await db.reorder("gallery", ids); } catch (e) { return toast(e.message); } loadGallery();
-}
-async function delPhoto(id){ const g = photos.find(x => x.id === id); if (!confirm("Delete this photo from the website?")) return; try { await db.del("gallery", id); } catch (e) { return toast(e.message); } await removeStored(g.src); toast("Photo deleted"); loadGallery(); }
-
-/* ---------- STAFF ---------- */
-let staff = [], editingStaff = null;
-async function loadStaff(){
-  let data; try { data = await db.list("staff"); } catch (e) { $("staff-list").innerHTML = `<div class="msg err">${esc(e.message)}</div>`; return; }
-  data.sort((a, b) => (a.sort - b.sort) || String(a.created_at).localeCompare(String(b.created_at)));
-  staff = data;
-  $("staff-list").innerHTML = data.length ? data.map((s, i) => `<div class="item"><div class="main"><h4>${i + 1}. ${esc(s.name)}</h4><p>${esc(s.designation || "")}${s.subject ? " · " + esc(s.subject) : ""}</p></div>
-    <div class="acts"><button class="btn alt sm" ${i === 0 ? "disabled" : ""} onclick="moveStaff(${i},-1)">▲</button><button class="btn alt sm" ${i === data.length - 1 ? "disabled" : ""} onclick="moveStaff(${i},1)">▼</button>
-    <button class="btn alt sm" onclick="editStaff('${s.id}')">✏️</button><button class="btn warn sm" onclick="delStaff('${s.id}')">🗑</button></div></div>`).join("") : '<p class="sub">No staff added yet.</p>';
-}
-function editStaff(id){ editingStaff = staff.find(s => s.id === id); $("s-name").value = editingStaff.name; $("s-desig").value = editingStaff.designation || ""; $("s-subj").value = editingStaff.subject || ""; $("sf-title").textContent = "Edit staff member"; $("s-cancel").classList.remove("hidden"); scrollTo({ top: 0, behavior: "smooth" }); }
-function resetStaff(){ editingStaff = null; $("staff-form").reset(); $("sf-title").textContent = "Add staff member"; $("s-cancel").classList.add("hidden"); }
-$("staff-form").onsubmit = async e => {
-  e.preventDefault();
-  const row = { name: $("s-name").value.trim(), designation: $("s-desig").value.trim(), subject: $("s-subj").value.trim() };
-  if (editingStaff) row.id = editingStaff.id; else row.sort = staff.length ? Math.max(...staff.map(s => s.sort || 0)) + 1 : 1;
-  try { await db.save("staff", row); } catch (e) { return toast(e.message); }
-  toast("Staff list updated ✔"); resetStaff(); loadStaff();
-};
-async function moveStaff(i, d){
-  const ids = staff.map(p => p.id); [ids[i], ids[i + d]] = [ids[i + d], ids[i]];
-  try { await db.reorder("staff", ids); } catch (e) { return toast(e.message); } loadStaff();
-}
-async function delStaff(id){ const s = staff.find(x => x.id === id); if (!confirm(`Remove ${s.name} from the staff list?`)) return; try { await db.del("staff", id); } catch (e) { return toast(e.message); } toast("Removed"); loadStaff(); }
-
-/* ---------- album suggestions ---------- */
-function albumDatalist(){ const a = [...new Set(photos.map(p => p.album).filter(Boolean)), "Independence Day", "Republic Day", "Sports Day", "Annual Day", "Science Exhibition", "Classroom", "Campus"]; return `<datalist id="album-list">${[...new Set(a)].map(x => `<option value="${esc(x)}">`).join("")}</datalist>`; }
-
-/* ---------- GENERIC SECTIONS (results, calendar, downloads, videos, student corner, alumni) ---------- */
+/* ============================ schemas ============================ */
+const NOTICE_TAGS = ["Holiday","Exam","Notice","Teachers","Event","Admission","Result","General"];
 const SCHEMAS = {
-  achievements: { title: "Results & achievements", add: "＋ Add result / achievement", flag: "visible", sortable: true,
-    fields: [{ k: "title", label: "Title *", req: 1, ph: "e.g. Class X Board Result 2026" }, { k: "detail", label: "Details", type: "textarea", ph: "e.g. 95% pass · School topper: ... (512 marks)" },
-             { k: "year", label: "Year" }, { k: "icon", label: "Icon", type: "select", opts: ["🏆","🎖","🥇","🌟","📚","🔬","⚽","🎨","🤖"] }, { k: "visible", label: "Show on website", type: "check", def: true }],
-    line: x => [x.icon + " " + x.title, [x.year, x.detail].filter(Boolean).join(" · ")] },
-  events: { title: "Academic calendar", add: "＋ Add exam / holiday / event", flag: "visible",
-    fields: [{ k: "date", label: "Date *", type: "date", req: 1 }, { k: "end_date", label: "End date (for multi-day)", type: "date" }, { k: "title", label: "Title *", req: 1, ph: "e.g. Half-yearly examination" },
-             { k: "type", label: "Type", type: "select", opts: ["Exam","Holiday","Event","PTM","Sports","Other"] }, { k: "detail", label: "Details", ph: "e.g. Classes VI–X" }, { k: "visible", label: "Show on website", type: "check", def: true }],
-    order: (a, b) => String(a.date).localeCompare(String(b.date)), line: x => [x.title, [x.type, dmy(x.date) + (x.end_date ? " – " + dmy(x.end_date) : ""), x.detail].filter(Boolean).join(" · ")] },
-  videos: { title: "Videos", add: "＋ Add YouTube video", flag: "visible", sortable: true,
-    fields: [{ k: "title", label: "Title *", req: 1, ph: "e.g. Republic Day 2027 celebration" }, { k: "youtube", label: "YouTube link *", req: 1, ph: "https://youtu.be/..." }, { k: "visible", label: "Show on website", type: "check", def: true }],
-    line: x => [x.title, x.youtube] }
+  notices: { label: "Notices", one: "notice", icon: "📢", flag: "visible",
+    desc: "Notices appear on the notice board and in the scrolling news bar.",
+    order: (a, b) => String(b.date).localeCompare(String(a.date)) || String(b.created_at).localeCompare(String(a.created_at)),
+    lead: x => ({ Holiday: "🏖", Exam: "📝", Teachers: "👩‍🏫", Event: "🎉", Admission: "🎒", Result: "🏆" }[x.tag] || "📢"),
+    title: x => x.title,
+    meta: x => [`<span class="badge">${esc(x.tag)}</span>`, x.is_new && '<span class="badge red">NEW</span>', x.popup && `<span class="badge amber">Pop-up${x.popup_until ? " till " + dmy(x.popup_until) : ""}</span>`, x.attachment_url && '<span class="badge grey">📎 File</span>', dmy(x.date)],
+    fields: [
+      { k: "title", label: "Headline", req: 1, ph: "e.g. School closed on 26.01.2027 for Republic Day", hint: "shown in the scrolling news bar" },
+      { row: [{ k: "date", label: "Date", type: "date", req: 1, def: "today" }, { k: "tag", label: "Type", type: "select", opts: NOTICE_TAGS, def: "Notice" }] },
+      { k: "summary", label: "Short summary", type: "textarea", small: 1, hint: "1–2 lines for the notice board" },
+      { k: "heading", label: "Heading label", type: "select", opts: ["IMPORTANT NOTICE","NOTICE","IMPORTANT INSTRUCTION TO ALL CONCERNED TEACHERS","CIRCULAR","ANNOUNCEMENT"] },
+      { k: "subject", label: "Subject", ph: "Subject of the notice" },
+      { k: "body", label: "Full notice", type: "textarea", big: 1, hint: "paste from WhatsApp; *stars* = bold; empty line = new paragraph" },
+      { k: "table_data", label: "Table", type: "table", hint: "optional: one row per line, cells separated by |, first line = headings" },
+      { k: "signed_by", label: "Signed by", type: "textarea", small: 1, def: DEFAULT_SIGN },
+      { k: "attachment_url", label: "Attach scanned notice", type: "file", accept: "application/pdf,image/*", hint: "PDF or photo, up to 10 MB" },
+      { k: "is_new", label: "Show red NEW badge", type: "check", def: true },
+      { k: "popup", label: "Open as pop-up for visitors", sub: "Use only for very important notices", type: "check" },
+      { k: "popup_until", label: "Show pop-up until", type: "date", showIf: "popup" },
+      { k: "visible", label: "Show on website", type: "check", def: true }],
+    preview: true },
+  events: { label: "Calendar", one: "event", icon: "📅", flag: "visible",
+    desc: "Exams, holidays, PTMs and events shown in the website calendar.",
+    order: (a, b) => String(a.date).localeCompare(String(b.date)),
+    lead: x => ({ Exam: "📝", Holiday: "🏖", Event: "🎉", PTM: "👪", Sports: "⚽" }[x.type] || "📌"),
+    title: x => x.title, meta: x => [`<span class="badge">${esc(x.type || "Other")}</span>`, dmy(x.date) + (x.end_date && x.end_date !== x.date ? " → " + dmy(x.end_date) : ""), esc(x.detail || "")],
+    fields: [{ k: "title", label: "Title", req: 1, ph: "e.g. Half-yearly examination" }, { row: [{ k: "date", label: "Start date", type: "date", req: 1, def: "today" }, { k: "end_date", label: "End date", type: "date", hint: "if more than one day" }] },
+      { k: "type", label: "Type", type: "select", opts: ["Exam","Holiday","Event","PTM","Sports","Other"] }, { k: "detail", label: "Details", ph: "e.g. Classes VI–X" }, { k: "visible", label: "Show on website", type: "check", def: true }] },
+  achievements: { label: "Results", one: "result", icon: "🏆", flag: "visible", sortable: true,
+    desc: "Board results, prizes and achievements shown under “Our pride”.",
+    lead: x => x.icon || "🏆", title: x => x.title, meta: x => [x.year && `<span class="badge">${esc(x.year)}</span>`, esc(x.detail || "")],
+    fields: [{ k: "title", label: "Title", req: 1, ph: "e.g. Class X Board Result 2026" }, { k: "detail", label: "Details", type: "textarea", small: 1, ph: "e.g. 95% pass · Topper: … (545/600)" },
+      { row: [{ k: "year", label: "Year", ph: "2026" }, { k: "icon", label: "Icon", type: "select", opts: ["🏆","🎖","🥇","🌟","📚","🔬","⚽","🎨","🤖"] }] }, { k: "visible", label: "Show on website", type: "check", def: true }] },
+  videos: { label: "Videos", one: "video", icon: "🎬", flag: "visible", sortable: true,
+    desc: "YouTube videos of school events. The Videos section appears on the website once you add one.",
+    lead: () => "🎬", title: x => x.title, meta: x => [esc(x.youtube)],
+    fields: [{ k: "title", label: "Title", req: 1, ph: "e.g. Republic Day 2027 celebration" }, { k: "youtube", label: "YouTube link", req: 1, ph: "https://youtu.be/…" }, { k: "visible", label: "Show on website", type: "check", def: true }] },
+  staff: { label: "Staff", one: "staff member", icon: "👥", sortable: true,
+    desc: "Teaching and non-teaching staff list on the website.",
+    lead: x => (String(x.name || "?").trim()[0] || "?").toUpperCase(), title: x => x.name, meta: x => [esc(x.designation || ""), esc(x.subject || "")],
+    fields: [{ k: "name", label: "Full name", req: 1 }, { row: [{ k: "designation", label: "Designation", ph: "e.g. TGT (Arts)" }, { k: "subject", label: "Subject / Role", ph: "e.g. English" }] }] }
 };
-const GEN = {};
-async function loadGeneric(t){
-  const S = SCHEMAS[t], box = $("t-" + t);
-  if (!box.innerHTML) box.innerHTML = `<button class="btn orange full" onclick="genEdit('${t}')">${S.add}</button><br><br><div class="card" id="gf-${t}" style="display:none"></div><div class="card"><h2>${S.title}</h2><div id="gl-${t}"><p class="sub">Loading…</p></div></div>`;
-  let data; try { data = await db.list(t); } catch (e) { $("gl-" + t).innerHTML = `<div class="msg err">${esc(e.message)}</div>`; return; }
-  data.sort(S.order || ((a, b) => (a.sort - b.sort) || String(a.created_at).localeCompare(String(b.created_at))));
-  GEN[t] = data;
-  $("gl-" + t).innerHTML = data.length ? data.map((x, i) => { const [h, p] = S.line(x); return `<div class="item">${x.image ? `<img class="thumb" src="${esc(x.image)}" alt="">` : ""}<div class="main"><h4>${esc(h)}</h4><p>${esc(p || "")} ${x[S.flag] ? "" : `<span class="tag ${S.flag === "approved" ? "or" : "grey"}">${S.flag === "approved" ? "Waiting for approval" : "Hidden"}</span>`}</p></div>
-    <div class="acts">${S.sortable ? `<button class="btn alt sm" ${i === 0 ? "disabled" : ""} onclick="genMove('${t}',${i},-1)">▲</button><button class="btn alt sm" ${i === data.length - 1 ? "disabled" : ""} onclick="genMove('${t}',${i},1)">▼</button>` : ""}
-    <button class="btn alt sm" onclick="genEdit('${t}','${x.id}')">✏️</button><button class="btn alt sm" onclick="genFlag('${t}','${x.id}')">${x[S.flag] ? (S.flagOff || "🙈 Hide") : (S.flagOn || "👁 Show")}</button><button class="btn warn sm" onclick="genDel('${t}','${x.id}')">🗑</button></div></div>`; }).join("")
-    : '<p class="sub">Nothing added yet.</p>';
-}
-function genEdit(t, id){
-  const S = SCHEMAS[t], x = (GEN[t] || []).find(r => r.id === id) || {}, f = $("gf-" + t);
-  f.innerHTML = `<h2>${id ? "Edit" : "Add"}</h2><form id="gform-${t}">` + S.fields.map(F => {
-    const v = x[F.k] !== undefined ? x[F.k] : (F.def === "today" ? todayISO() : (F.def ?? ""));
-    if (F.type === "check") return `<label class="check"><input type="checkbox" name="${F.k}" ${(id ? x[F.k] : F.def) ? "checked" : ""}> ${F.label}</label>`;
-    if (F.type === "textarea") return `<label>${F.label}</label><textarea name="${F.k}" placeholder="${esc(F.ph || "")}">${esc(v)}</textarea>`;
-    if (F.type === "select") return `<label>${F.label}</label><select name="${F.k}">${F.opts.map(o => `<option ${o === v ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
-    if (F.type === "file" || F.type === "image") return `<label>${F.label}</label><input type="file" name="${F.k}__file" accept="${F.type === "image" ? "image/*" : "application/pdf,image/*,.doc,.docx,.xls,.xlsx"}">${F.type === "file" ? `<input name="${F.k}" value="${esc(v)}" placeholder="…or paste a link (Google Drive, website)" style="margin-top:6px">` : `<input type="hidden" name="${F.k}" value="${esc(v)}">`}${v ? `<p class="sub">Current: <a href="${esc(v)}" target="_blank" rel="noopener">open</a></p>` : ""}`;
-    return `<label>${F.label}</label><input type="${F.type || "text"}" name="${F.k}" value="${esc(v)}" placeholder="${esc(F.ph || "")}" ${F.req ? "required" : ""}>`;
-  }).join("") + `<div class="progress hidden" id="gp-${t}"><div></div></div><br><div class="row"><button class="btn" type="submit">💾 Save</button><button class="btn alt" type="button" onclick="$('gf-${t}').style.display='none'">Cancel</button></div></form>`;
-  f.style.display = "block"; f.scrollIntoView({ behavior: "smooth" });
-  $("gform-" + t).onsubmit = async e => {
-    e.preventDefault(); const fm = e.target, btn = fm.querySelector("button[type=submit]"); btn.disabled = true;
-    try {
-      const row = id ? { id } : {};
-      for (const F of S.fields) {
-        if (F.type === "check") row[F.k] = fm[F.k].checked;
-        else if (F.type === "file" || F.type === "image") {
-          const file = fm[F.k + "__file"].files[0];
-          row[F.k] = fm[F.k].value.trim();
-          if (file) { if (file.size > 10 * 1024 * 1024) throw new Error("File is larger than 10 MB"); prog("gp-" + t, 40); row[F.k] = await uploadFile(file.type.startsWith("image/") ? await shrinkImage(file) : file); prog("gp-" + t, 90); }
-          if (F.type === "file" && !row[F.k]) throw new Error("Choose a file or paste a link");
-        } else row[F.k] = fm[F.k].value.trim();
-        if (F.req && !row[F.k]) throw new Error(F.label.replace(" *", "") + " is required");
-      }
-      if (S.sortable && !id) row.sort = (GEN[t] || []).reduce((a, r) => Math.max(a, r.sort || 0), 0) + 1;
-      await db.save(t, row);
-      toast("Saved — it is now on the website ✔"); f.style.display = "none"; loadGeneric(t);
-    } catch (err) { toast("Error: " + (err.message || err)); }
-    btn.disabled = false; prog("gp-" + t, null);
-  };
-}
-async function genFlag(t, id){ const S = SCHEMAS[t], x = GEN[t].find(r => r.id === id); try { await db.save(t, { id, [S.flag]: !x[S.flag] }); } catch (e) { return toast(e.message); } toast("Updated ✔"); loadGeneric(t); }
-async function genDel(t, id){ const x = GEN[t].find(r => r.id === id); if (!confirm("Delete this permanently?")) return; try { await db.del(t, id); } catch (e) { return toast(e.message); } for (const k of ["file_url", "image"]) if (x[k]) await removeStored(x[k]); toast("Deleted"); loadGeneric(t); }
-async function genMove(t, i, d){ const ids = GEN[t].map(r => r.id); [ids[i], ids[i + d]] = [ids[i + d], ids[i]]; try { await db.reorder(t, ids); } catch (e) { return toast(e.message); } loadGeneric(t); }
+const PAGES = [
+  { id: "home", label: "Dashboard", icon: "🏠" },
+  { sep: "Website content" },
+  { id: "notices", label: "Notices", icon: "📢" },
+  { id: "gallery", label: "Gallery", icon: "🖼" },
+  { id: "events", label: "Calendar", icon: "📅" },
+  { id: "achievements", label: "Results", icon: "🏆" },
+  { id: "videos", label: "Videos", icon: "🎬" },
+  { id: "staff", label: "Staff", icon: "👥" },
+  { sep: "Settings" },
+  { id: "account", label: "Logins & password", icon: "🔑" }];
+const DATA = {};
 
-/* ---------- LOGINS ---------- */
-async function loadUsers(){
-  let list; try { list = await api("users"); } catch (e) { $("user-list").innerHTML = `<div class="msg err">${esc(e.message)}</div>`; return; }
-  $("user-list").innerHTML = list.map(u => `<div class="item"><div class="main"><h4>👤 ${esc(u.username)}${u.username === user ? ' <span class="tag">you</span>' : ""}</h4></div>
-    ${u.username === user ? "" : `<div class="acts"><button class="btn warn sm" onclick="removeUser('${esc(u.username)}')">🗑 Remove</button></div>`}</div>`).join("");
+/* ============================ shell ============================ */
+let PAGE = "home";
+function enter(){
+  $("v-login").classList.add("hidden"); $("v-setup").classList.add("hidden"); $("v-app").classList.remove("hidden");
+  $("u-name").textContent = user; $("u-av").textContent = (user || "A")[0];
+  $("nav").innerHTML = PAGES.map(p => p.sep ? `<div class="sep">${p.sep}</div>` : `<button type="button" data-p="${p.id}"><span class="ic">${p.icon}</span>${p.label}<span class="count" id="cnt-${p.id}" hidden></span></button>`).join("");
+  document.querySelectorAll("[data-p]").forEach(b => b.onclick = () => go(b.dataset.p));
+  go(location.hash.slice(1) || "home");
+  ["notices", "gallery", "events", "staff"].forEach(t => load(t).catch(() => {}));
 }
-$("user-form").onsubmit = async e => { e.preventDefault(); try { await api("addUser", { username: $("u-name").value.trim(), password: $("u-pass").value }); } catch (err) { return toast(err.message); } $("user-form").reset(); toast("Login added ✔"); loadUsers(); };
-async function removeUser(u){ if (!confirm(`Remove the login "${u}"?`)) return; try { await api("removeUser", { username: u }); } catch (e) { return toast(e.message); } toast("Login removed"); loadUsers(); }
-$("pw-form").onsubmit = async e => { e.preventDefault(); try { const r = await fetch(C.api, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "changePassword", token, old: $("pw-old").value, new: $("pw-new").value }) }).then(r => r.json()); if (!r.ok) throw new Error(r.error); } catch (err) { return toast(err.message); } $("pw-form").reset(); toast("Password changed ✔"); };
+function toggleSide(on){ $("side").classList.toggle("open", on); $("scrim").classList.toggle("open", on || $("drawer").classList.contains("open")); }
+function go(p){
+  if (!PAGES.some(x => x.id === p)) p = "home";
+  PAGE = p; QUERY = ""; history.replaceState(null, "", "#" + p); toggleSide(false);
+  document.querySelectorAll("[data-p]").forEach(b => b.classList.toggle("on", b.dataset.p === p));
+  $("tb-title").textContent = PAGES.find(x => x.id === p).label;
+  window.scrollTo(0, 0);
+  if (p === "home") pageHome(); else if (p === "gallery") pageGallery(); else if (p === "account") pageAccount(); else pageList(p);
+}
+function setCount(t){ const el = $("cnt-" + t); if (el && DATA[t]) { el.hidden = false; el.textContent = DATA[t].length; } }
+const LOADING = {};
+function load(t, force){
+  if (DATA[t] && !force) return Promise.resolve(DATA[t]);
+  if (LOADING[t]) return LOADING[t];
+  return LOADING[t] = api("list", { table: t }).then(rows => {
+    const S = SCHEMAS[t]; rows.sort(S && S.order ? S.order : (a, b) => (a.sort - b.sort) || String(a.created_at).localeCompare(String(b.created_at)));
+    DATA[t] = rows; setCount(t); return rows;
+  }).finally(() => { delete LOADING[t]; });
+}
+function upsertLocal(t, row){ const a = DATA[t] || (DATA[t] = []); const i = a.findIndex(x => x.id === row.id); if (i >= 0) a[i] = { ...a[i], ...row }; else a.push(row); const S = SCHEMAS[t]; a.sort(S && S.order ? S.order : (x, y) => (x.sort - y.sort)); setCount(t); }
+const skeleton = n => Array.from({ length: n }, () => '<div class="skel"></div>').join("");
+
+/* ============================ dashboard ============================ */
+async function pageHome(){
+  const h = new Date().getHours(), greet = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+  $("page").innerHTML = `<div class="page-head"><div><h1>${greet}, ${esc(user)} 👋</h1><p>What would you like to update on the school website today?</p></div></div>
+    <div class="quick">
+      <button class="qa" onclick="go('notices');openForm('notices')"><span class="ic" style="background:#9b1c31">📢</span><span><b>Post a notice</b><small>Holiday, exam, circular</small></span></button>
+      <button class="qa" onclick="go('gallery')"><span class="ic" style="background:#2563eb">🖼</span><span><b>Upload photos</b><small>Add to the gallery</small></span></button>
+      <button class="qa" onclick="go('events');openForm('events')"><span class="ic" style="background:#0e7490">📅</span><span><b>Add to calendar</b><small>Exam, holiday, PTM</small></span></button>
+      <button class="qa" onclick="go('achievements');openForm('achievements')"><span class="ic" style="background:#b45309">🏆</span><span><b>Add a result</b><small>Board result, prize</small></span></button>
+    </div>
+    <div class="stats" id="stats">${["📢 Notices on website","🖼 Photos","📅 Upcoming events","👥 Staff"].map(k => `<div class="stat"><div class="k">${k}</div><div class="v"><span class="spin dark"></span></div></div>`).join("")}</div>
+    <div class="grid2">
+      <div class="panel"><div class="panel-head"><h2>Latest notices</h2><button class="btn btn-ghost" style="margin-left:auto;padding:7px 12px" onclick="go('notices')">View all →</button></div><div class="rows" id="home-notices">${skeleton(3)}</div></div>
+      <div class="panel"><div class="panel-head"><h2>💡 Tips</h2></div><ul class="tip">
+        <li>Changes appear on the website <b>immediately</b>. Visitors may need to refresh the page.</li>
+        <li>Use <b>Hide</b> instead of Delete to keep old notices as a record.</li>
+        <li>Turn on <b>Pop-up</b> only for very important notices, and set an end date.</li>
+        <li>Paste notices straight from WhatsApp, with <b>*stars*</b> for bold.</li>
+        <li>Give each teacher their own login in <b>Logins & password</b>.</li></ul></div>
+    </div>`;
+  try {
+    const [n, g, ev, st] = await Promise.all(["notices", "gallery", "events", "staff"].map(t => load(t)));
+    if (PAGE !== "home") return;
+    const t = todayISO(), vals = [n.filter(x => x.visible).length, g.filter(x => x.visible).length, ev.filter(x => (x.end_date || x.date) >= t).length, st.length], goTo = ["notices","gallery","events","staff"];
+    document.querySelectorAll("#stats .stat").forEach((el, i) => { el.querySelector(".v").textContent = vals[i]; el.onclick = () => go(goTo[i]); });
+    $("home-notices").innerHTML = n.slice(0, 5).map(x => rowHtml("notices", x, true)).join("") || emptyHtml("notices");
+  } catch (e) { toast(e.message, "err"); }
+}
+
+/* ============================ generic list page ============================ */
+function emptyHtml(t){ const S = SCHEMAS[t]; return `<div class="empty-state"><div class="big">${S.icon}</div><b>No ${S.label.toLowerCase()} yet</b>Click “Add ${S.one}” to create the first one.</div>`; }
+function rowHtml(t, x, compact){
+  const S = SCHEMAS[t], hidden = S.flag && !x[S.flag];
+  const lead = `<div class="lead-ic">${esc(S.lead(x))}</div>`;
+  const meta = S.meta(x).filter(Boolean).join(" <span style='opacity:.4'>·</span> ");
+  const list = DATA[t] || [], i = list.indexOf(x);
+  return `<div class="row" ${compact ? `onclick="go('${t}');openForm('${t}','${x.id}')" style="cursor:pointer"` : ""}>${lead}
+    <div class="body"><div class="t">${esc(S.title(x))}</div><div class="m">${hidden ? '<span class="badge grey">Hidden</span>' : ""}${meta}</div></div>
+    ${compact ? "" : `<div class="acts">${S.sortable ? `<button class="icon-btn" title="Move up" ${i <= 0 ? "disabled" : ""} onclick="move('${t}',${i},-1)">↑</button><button class="icon-btn" title="Move down" ${i >= list.length - 1 ? "disabled" : ""} onclick="move('${t}',${i},1)">↓</button>` : ""}
+      <button class="icon-btn" title="Edit" onclick="openForm('${t}','${x.id}')">✏️</button>
+      ${S.flag ? `<button class="icon-btn" title="${hidden ? "Show on website" : "Hide from website"}" onclick="flip('${t}','${x.id}')">${hidden ? "👁" : "🙈"}</button>` : ""}
+      <button class="icon-btn danger" title="Delete" onclick="del('${t}','${x.id}')">🗑</button></div>`}</div>`;
+}
+let QUERY = "";
+async function pageList(t){
+  const S = SCHEMAS[t];
+  $("page").innerHTML = `<div class="page-head"><div><h1>${S.icon} ${S.label}</h1><p>${S.desc}</p></div><button class="btn btn-accent" onclick="openForm('${t}')">＋ Add ${S.one}</button></div>
+    <div class="panel"><div class="panel-head"><h2 id="lst-h">All ${S.label.toLowerCase()}</h2><div class="search"><input id="q" placeholder="Search…"></div></div><div class="rows" id="lst">${skeleton(4)}</div></div>`;
+  $("q").oninput = e => { QUERY = e.target.value; drawList(t); };
+  try { await load(t); drawList(t); } catch (e) { if ($("lst")) $("lst").innerHTML = `<div class="alert err" style="margin:16px">${esc(e.message)}</div>`; }
+}
+function drawList(t){
+  if (PAGE !== t || !$("lst")) return;
+  const q = QUERY.trim().toLowerCase(), rows = (DATA[t] || []).filter(x => !q || JSON.stringify(x).toLowerCase().includes(q));
+  $("lst-h").textContent = `${rows.length} ${rows.length === 1 ? SCHEMAS[t].one : SCHEMAS[t].label.toLowerCase()}`;
+  $("lst").innerHTML = rows.map(x => rowHtml(t, x)).join("") || (q ? `<div class="empty-state"><b>No match</b>Try a different word.</div>` : emptyHtml(t));
+}
+async function flip(t, id){
+  const S = SCHEMAS[t], x = DATA[t].find(r => r.id === id), v = !x[S.flag];
+  x[S.flag] = v; drawList(t);
+  try { await api("save", { table: t, row: { id, [S.flag]: v } }); toast(v ? "Now visible on the website" : "Hidden from the website", "ok"); }
+  catch (e) { x[S.flag] = !v; drawList(t); toast(e.message, "err"); }
+}
+async function del(t, id){
+  const S = SCHEMAS[t], x = DATA[t].find(r => r.id === id);
+  if (!await confirmBox(`Delete this ${S.one}?`, `“${S.title(x)}” will be removed permanently. Tip: use Hide to keep it as a record.`)) return;
+  const keep = DATA[t].slice(); DATA[t] = DATA[t].filter(r => r.id !== id); drawList(t); setCount(t);
+  try { await api("delete", { table: t, id }); toast("Deleted", "ok"); for (const k of ["attachment_url", "image", "file_url"]) if (x[k]) removeStored(x[k]); }
+  catch (e) { DATA[t] = keep; drawList(t); setCount(t); toast(e.message, "err"); }
+}
+async function move(t, i, d){
+  const a = DATA[t]; [a[i], a[i + d]] = [a[i + d], a[i]]; a.forEach((r, k) => r.sort = k + 1); drawList(t);
+  try { await api("reorder", { table: t, ids: a.map(r => r.id) }); } catch (e) { toast(e.message, "err"); }
+}
+
+/* ============================ drawer form ============================ */
+const tableToText = v => v && v.head ? [v.head.map(h => String(h).replace(/<br>/g, " ")).join(" | "), ...v.rows.map(r => r.join(" | "))].join("\n") : "";
+const textToTable = s => { const l = String(s || "").split("\n").map(x => x.trim()).filter(Boolean); if (l.length < 2) return null; const c = x => x.split("|").map(y => y.trim()); return { head: c(l[0]).map(esc), rows: l.slice(1).map(c) }; };
+function fieldHtml(F, x, isNew){
+  if (F.row) return `<div class="two">${F.row.map(f => fieldHtml(f, x, isNew)).join("")}</div>`;
+  let v = x[F.k]; if (v === undefined || v === null || (isNew && v === "")) v = F.def === "today" ? todayISO() : (F.def ?? "");
+  const hint = F.hint ? ` <span class="hint">· ${F.hint}</span>` : "", req = F.req ? " *" : "", show = F.showIf ? ` data-showif="${F.showIf}"` : "";
+  if (F.type === "check") return `<label class="check"${show}><input type="checkbox" name="${F.k}" ${v === true ? "checked" : ""}><span><b>${F.label}</b>${F.sub ? `<small>${F.sub}</small>` : ""}</span></label>`;
+  let ctl;
+  if (F.type === "textarea") ctl = `<textarea class="input" name="${F.k}" placeholder="${esc(F.ph || "")}" style="min-height:${F.big ? 220 : F.small ? 76 : 110}px">${esc(v)}</textarea>`;
+  else if (F.type === "table") ctl = `<textarea class="input" name="${F.k}" style="min-height:90px;font-family:ui-monospace,monospace;font-size:.85rem" placeholder="Date | Day | Morning | Afternoon&#10;22/12/2026 | Tuesday | MIL (Odia) | History">${esc(tableToText(v))}</textarea>`;
+  else if (F.type === "select") ctl = `<select class="input" name="${F.k}">${F.opts.map(o => `<option ${o === v ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
+  else if (F.type === "file") ctl = `<div class="file-box"><input type="file" name="${F.k}__file" accept="${F.accept || "*/*"}">${v ? `<div class="cur">📎 <a href="${esc(v)}" target="_blank" rel="noopener">Current file</a><label style="margin-left:auto;font-size:.8rem"><input type="checkbox" name="${F.k}__remove"> Remove</label></div>` : ""}</div>`;
+  else ctl = `<input class="input" type="${F.type || "text"}" name="${F.k}" value="${esc(v)}" placeholder="${esc(F.ph || "")}">`;
+  return `<div class="field"${show}><label>${F.label}${req}${hint}</label>${ctl}</div>`;
+}
+const flatFields = S => S.fields.flatMap(F => F.row || [F]);
+function openForm(t, id){
+  const S = SCHEMAS[t], x = id ? (DATA[t] || []).find(r => r.id === id) || {} : {}, isNew = !id;
+  if (isNew) for (const F of flatFields(S)) if (F.type === "check" && F.def) x[F.k] = true;
+  $("dr-title").textContent = (isNew ? "Add " : "Edit ") + S.one;
+  $("dr-body").innerHTML = `<form id="dform" novalidate>${S.fields.map(F => fieldHtml(F, x, isNew)).join("")}<div class="progress hidden" id="dprog"><div></div></div><div id="dprev"></div></form>`;
+  $("dr-foot").innerHTML = `${S.preview ? `<button class="btn btn-ghost" type="button" onclick="previewNotice()">👁 Preview</button>` : ""}<button class="btn btn-ghost" type="button" onclick="closeDrawer()">Cancel</button><button class="btn btn-accent" id="dsave" type="button">${isNew ? "Publish" : "Save changes"}</button>`;
+  const fm = $("dform"), sync = () => fm.querySelectorAll("[data-showif]").forEach(el => el.classList.toggle("hidden", !fm[el.dataset.showif].checked));
+  fm.addEventListener("change", sync); sync();
+  $("dsave").onclick = () => saveForm(t, id); fm.onsubmit = e => { e.preventDefault(); saveForm(t, id); };
+  $("drawer").classList.add("open"); $("scrim").classList.add("open");
+  setTimeout(() => fm.querySelector("input:not([type=checkbox]):not([type=file]),textarea")?.focus(), 280);
+}
+function closeDrawer(){ $("drawer").classList.remove("open"); if (!$("side").classList.contains("open")) $("scrim").classList.remove("open"); }
+document.addEventListener("keydown", e => { if (e.key === "Escape") { closeDrawer(); toggleSide(false); } });
+function previewNotice(){
+  const f = $("dform"), t = textToTable(f.table_data.value);
+  $("dprev").innerHTML = `<div class="preview"><b>${esc(f.heading.value)}</b> · Date: ${dmy(f.date.value)}${f.subject.value ? `<p><b>Subject:</b> ${fmt(f.subject.value)}</p>` : ""}${paras(f.body.value)}
+    ${t ? `<table><tr>${t.head.map(h => `<th>${h}</th>`).join("")}</tr>${t.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table>` : ""}<div style="text-align:right">${paras(f.signed_by.value)}</div></div>`;
+  $("dprev").scrollIntoView({ behavior: "smooth" });
+}
+async function saveForm(t, id){
+  const S = SCHEMAS[t], f = $("dform"), btn = $("dsave"), old = id ? DATA[t].find(r => r.id === id) : null;
+  busy(btn, true, "Saving…");
+  try {
+    const row = id ? { id } : {};
+    for (const F of flatFields(S)) {
+      if (F.type === "check") row[F.k] = f[F.k].checked;
+      else if (F.type === "table") row[F.k] = textToTable(f[F.k].value);
+      else if (F.type === "file") {
+        let url = old ? old[F.k] || "" : "";
+        if (f[F.k + "__remove"] && f[F.k + "__remove"].checked) { removeStored(url); url = ""; }
+        const file = f[F.k + "__file"].files[0];
+        if (file) { if (file.size > 10 * 1024 * 1024) throw new Error("File is larger than 10 MB"); $("dprog").classList.remove("hidden"); $("dprog").firstElementChild.style.width = "50%"; const nu = await uploadFile(file.type.startsWith("image/") ? await shrinkImage(file, 2000, .85) : file); if (url) removeStored(url); url = nu; }
+        row[F.k] = url;
+      } else row[F.k] = f[F.k].value.trim();
+      if (F.req && !row[F.k]) throw new Error(F.label + " is required");
+    }
+    if (t === "notices") { if (!row.popup) row.popup_until = ""; if (!row.summary && row.body) row.summary = row.body.replace(/\*/g, "").split("\n")[0].slice(0, 220); }
+    if (S.sortable && !id) row.sort = (DATA[t] || []).reduce((a, r) => Math.max(a, r.sort || 0), 0) + 1;
+    const saved = await api("save", { table: t, row });
+    upsertLocal(t, saved && saved.id ? saved : row); closeDrawer(); drawList(t);
+    toast(id ? "Saved. The website is updated." : "Published. It's live on the website.", "ok");
+  } catch (e) { toast(e.message, "err"); }
+  busy(btn, false);
+}
+
+/* ============================ gallery ============================ */
+let pending = [];
+async function pageGallery(){
+  $("page").innerHTML = `<div class="page-head"><div><h1>🖼 Gallery</h1><p>Photos are resized automatically for fast loading. Only upload photos the school may publish.</p></div></div>
+    <label class="drop" id="drop"><input type="file" id="gfiles" accept="image/*" multiple hidden><div class="big">📤</div><b>Click to choose photos, or drag them here</b><small>You can select many at once</small></label>
+    <div id="pend-wrap" class="hidden"><div class="pend" id="pend"></div><div style="display:flex;gap:10px;margin-top:12px"><button class="btn btn-ghost" onclick="pending=[];drawPending()">Clear</button><button class="btn btn-accent" id="gup" style="flex:1" onclick="uploadPhotos()">⬆ Upload photos</button></div><div class="progress hidden" id="gprog"><div></div></div></div>
+    <div class="panel" style="margin-top:18px"><div class="panel-head"><h2 id="gh">Photos</h2><div class="search"><input id="gq" placeholder="Search captions or albums…"></div></div><div id="pgrid" class="pgrid">${skeleton(3)}</div></div>
+    <datalist id="albums"></datalist>`;
+  const d = $("drop"), add = files => { pending.push(...[...files].filter(f => f.type.startsWith("image/")).map(f => ({ f, url: URL.createObjectURL(f), cap: "", size: "", album: "" }))); drawPending(); };
+  $("gfiles").onchange = e => { add(e.target.files); e.target.value = ""; };
+  ["dragenter","dragover"].forEach(ev => d.addEventListener(ev, e => { e.preventDefault(); d.classList.add("over"); }));
+  ["dragleave","drop"].forEach(ev => d.addEventListener(ev, e => { e.preventDefault(); d.classList.remove("over"); }));
+  d.addEventListener("drop", e => add(e.dataTransfer.files));
+  $("gq").oninput = drawGallery;
+  try { await load("gallery"); drawGallery(); } catch (e) { if ($("pgrid")) $("pgrid").innerHTML = `<div class="alert err">${esc(e.message)}</div>`; }
+}
+function albumOptions(){ if (!$("albums")) return; const a = new Set(["Independence Day","Republic Day","Sports Day","Annual Day","Science Exhibition","Classroom","Campus", ...(DATA.gallery || []).map(p => p.album).filter(Boolean)]); $("albums").innerHTML = [...a].map(x => `<option value="${esc(x)}">`).join(""); }
+function drawPending(){
+  $("pend-wrap").classList.toggle("hidden", !pending.length); albumOptions();
+  $("pend").innerHTML = pending.map((p, i) => `<div class="p"><img src="${p.url}" alt=""><input class="input" placeholder="Caption" value="${esc(p.cap)}" oninput="pending[${i}].cap=this.value"><input class="input" list="albums" placeholder="Album (optional)" value="${esc(p.album)}" oninput="pending[${i}].album=this.value"><select class="input" onchange="pending[${i}].size=this.value"><option value="">Normal size</option><option value="wide" ${p.size === "wide" ? "selected" : ""}>Wide</option><option value="tall" ${p.size === "tall" ? "selected" : ""}>Tall</option></select><button class="btn btn-ghost" style="padding:6px" onclick="pending.splice(${i},1);drawPending()">Remove</button></div>`).join("");
+  $("gup").textContent = `⬆ Upload ${pending.length} photo${pending.length === 1 ? "" : "s"}`;
+}
+async function uploadPhotos(){
+  const btn = $("gup"), total = pending.length; busy(btn, true, "Uploading…"); $("gprog").classList.remove("hidden");
+  let sort = (DATA.gallery || []).reduce((a, r) => Math.max(a, r.sort || 0), 0), ok = 0;
+  try {
+    for (const p of pending.slice()) {
+      $("gprog").firstElementChild.style.width = Math.round(ok / total * 100) + "%";
+      btn.innerHTML = `<span class="spin"></span> Uploading ${ok + 1} of ${total}…`;
+      const url = await uploadFile(await shrinkImage(p.f));
+      const saved = await api("save", { table: "gallery", row: { src: url, caption: p.cap.trim(), size: p.size, album: p.album.trim(), sort: ++sort, visible: true } });
+      upsertLocal("gallery", saved); ok++; drawGallery();
+    }
+    toast(`${ok} photo${ok === 1 ? "" : "s"} added to the website`, "ok"); pending = [];
+  } catch (e) { toast(e.message, "err"); pending = pending.slice(ok); }
+  btn.dataset.l = ""; busy(btn, false); $("gprog").classList.add("hidden"); drawPending(); drawGallery();
+}
+function drawGallery(){
+  if (PAGE !== "gallery" || !$("pgrid")) return; albumOptions();
+  const q = ($("gq") ? $("gq").value : "").toLowerCase(), a = DATA.gallery || [], rows = a.filter(x => !q || (x.caption + " " + x.album).toLowerCase().includes(q));
+  $("gh").textContent = `${rows.length} photo${rows.length === 1 ? "" : "s"}`;
+  $("pgrid").innerHTML = rows.map(g => { const i = a.indexOf(g); return `<div class="pc"><div class="img"><img src="${esc(imgSrc(g.src))}" alt="" loading="lazy">${g.visible ? "" : '<span class="badge grey flag">Hidden</span>'}</div><div class="b">
+    <input class="input" value="${esc(g.caption || "")}" placeholder="Caption" onchange="patchPhoto('${g.id}',{caption:this.value.trim()})">
+    <div class="two" style="gap:6px"><input class="input" list="albums" value="${esc(g.album || "")}" placeholder="Album" onchange="patchPhoto('${g.id}',{album:this.value.trim()})"><select class="input" onchange="patchPhoto('${g.id}',{size:this.value})"><option value="" ${!g.size ? "selected" : ""}>Normal</option><option value="wide" ${g.size === "wide" ? "selected" : ""}>Wide</option><option value="tall" ${g.size === "tall" ? "selected" : ""}>Tall</option></select></div>
+    <div class="acts"><span><button class="icon-btn" title="Move earlier" ${i === 0 ? "disabled" : ""} onclick="movePhoto(${i},-1)">←</button> <button class="icon-btn" title="Move later" ${i === a.length - 1 ? "disabled" : ""} onclick="movePhoto(${i},1)">→</button></span>
+    <span><button class="icon-btn" title="${g.visible ? "Hide" : "Show"}" onclick="patchPhoto('${g.id}',{visible:${!g.visible}},true)">${g.visible ? "🙈" : "👁"}</button> <button class="icon-btn danger" title="Delete" onclick="delPhoto('${g.id}')">🗑</button></span></div></div></div>`; }).join("") || `<div class="empty-state" style="grid-column:1/-1"><div class="big">🖼</div><b>No photos yet</b>Upload your first photos above.</div>`;
+}
+async function patchPhoto(id, patch, redraw){
+  const x = DATA.gallery.find(r => r.id === id); Object.assign(x, patch); if (redraw) drawGallery();
+  try { await api("save", { table: "gallery", row: { id, ...patch } }); toast("Saved", "ok"); } catch (e) { toast(e.message, "err"); }
+}
+async function movePhoto(i, d){ const a = DATA.gallery; [a[i], a[i + d]] = [a[i + d], a[i]]; a.forEach((r, k) => r.sort = k + 1); drawGallery(); try { await api("reorder", { table: "gallery", ids: a.map(r => r.id) }); } catch (e) { toast(e.message, "err"); } }
+async function delPhoto(id){
+  const g = DATA.gallery.find(r => r.id === id);
+  if (!await confirmBox("Delete this photo?", "It will be removed from the website gallery.")) return;
+  DATA.gallery = DATA.gallery.filter(r => r.id !== id); drawGallery(); setCount("gallery");
+  try { await api("delete", { table: "gallery", id }); removeStored(g.src); toast("Photo deleted", "ok"); } catch (e) { DATA.gallery.push(g); drawGallery(); toast(e.message, "err"); }
+}
+
+/* ============================ account ============================ */
+async function pageAccount(){
+  $("page").innerHTML = `<div class="page-head"><div><h1>🔑 Logins & password</h1><p>Give every staff member their own login. Never share passwords on WhatsApp.</p></div></div>
+    <div class="grid2">
+      <div class="panel"><div class="panel-head"><h2>Staff logins</h2></div><div class="rows" id="ulist">${skeleton(2)}</div>
+        <form id="uform" style="padding:16px;border-top:1px solid var(--line)"><div class="two"><div class="field"><label>New username</label><input class="input" id="u-new" required autocapitalize="off" spellcheck="false"></div><div class="field"><label>Password <span class="hint">· 8+ characters</span></label><input class="input" id="u-pw" type="password" required minlength="8" autocomplete="new-password"></div></div><button class="btn btn-primary" id="u-btn">＋ Add login</button></form></div>
+      <div class="panel"><div class="panel-head"><h2>Change my password</h2></div>
+        <form id="pwform" style="padding:16px"><div class="field"><label>Current password</label><input class="input" type="password" id="pw-old" required autocomplete="current-password"></div><div class="field"><label>New password <span class="hint">· 8+ characters</span></label><input class="input" type="password" id="pw-new" required minlength="8" autocomplete="new-password"></div><button class="btn btn-primary" id="pw-btn">Change password</button></form>
+        <p class="tip" style="padding-top:0">Forgot a password? Another staff member can remove that login and add it again with a new password.</p></div>
+    </div>`;
+  const drawUsers = async () => { try { const l = await api("users"); if (!$("ulist")) return; $("ulist").innerHTML = l.map(u => `<div class="row"><div class="avatar">${esc(u.username[0])}</div><div class="body"><div class="t">${esc(u.username)} ${u.username === user ? '<span class="badge">you</span>' : ""}</div></div>${u.username === user ? "" : `<div class="acts"><button class="icon-btn danger" title="Remove login" onclick="removeUser('${esc(u.username)}')">🗑</button></div>`}</div>`).join(""); } catch (e) { if ($("ulist")) $("ulist").innerHTML = `<div class="alert err" style="margin:16px">${esc(e.message)}</div>`; } };
+  window.removeUser = async u => { if (!await confirmBox(`Remove login “${u}”?`, "This person will no longer be able to log in.", "Remove")) return; try { await api("removeUser", { username: u }); toast("Login removed", "ok"); drawUsers(); } catch (e) { toast(e.message, "err"); } };
+  $("uform").onsubmit = async e => { e.preventDefault(); const b = $("u-btn"); busy(b, true, "Adding…"); try { await api("addUser", { username: $("u-new").value.trim(), password: $("u-pw").value }); $("uform").reset(); toast("Login added", "ok"); drawUsers(); } catch (err) { toast(err.message, "err"); } busy(b, false); };
+  $("pwform").onsubmit = async e => { e.preventDefault(); const b = $("pw-btn"); busy(b, true); try { const j = await call({ action: "changePassword", token, old: $("pw-old").value, new: $("pw-new").value }); if (!j.ok) throw new Error(j.error); $("pwform").reset(); toast("Password changed", "ok"); } catch (err) { toast(err.message, "err"); } busy(b, false); };
+  drawUsers();
+}
+
+/* ============================ start ============================ */
+if (!C.api) $("v-setup").classList.remove("hidden");
+else if (token) enter(); else { showLogin(); checkFirst(); }
 </script>
 </body>
 </html>

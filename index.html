@@ -1290,23 +1290,29 @@ function loadDemo(){
   document.getElementById("alum-form")?.addEventListener("submit", e => { e.stopImmediatePropagation(); e.preventDefault(); document.getElementById("alum-msg").textContent = "✅ (Demo) In the real website this goes to Staff Login for approval."; }, true);
 }
 
+function applyLive(D){
+  NOTICES = (D.notices || []).map(x => ({ date: x.date, tag: x.tag, heading: x.heading, title: x.title, text: x.summary || "", subject: x.subject, body: x.body, signedBy: x.signed_by, attachment: x.attachment_url, table: x.table_data, isNew: x.is_new, popup: x.popup, popupUntil: x.popup_until }));
+  if ((D.gallery || []).length) GALLERY = D.gallery.map(x => ({ src: x.src, caption: x.caption || "", size: x.size || "", album: x.album || "" }));
+  if ((D.staff || []).length) STAFF = D.staff.map(x => ({ name: x.name, designation: x.designation || "", subject: x.subject || "" }));
+  ACHIEVEMENTS = D.achievements || []; EVENTS = D.events || []; DOWNLOADS = D.downloads || []; VIDEOS = D.videos || []; SHOWCASE = D.showcase || []; ALUMNI = D.alumni || [];
+  renderNotices(); renderGallery(); renderStaff(); renderAchievements(); renderCalendar(); renderDownloads(); renderVideos(); renderShowcase(); renderAlumni();
+  if (D.visits) document.getElementById("visits").textContent = " · 👁 " + Number(D.visits).toLocaleString("en-IN") + " visits";
+}
 async function loadLive(){
   if (DEMO) return loadDemo();
   const C = window.SCHOOL_DB || {};
   if (!C.api) return;
-  try {
+  // 1) show the last saved copy instantly (no waiting), 2) then refresh from the school database
+  let shown = false;
+  try { const c = JSON.parse(localStorage.getItem("school_content") || "null"); if (c) { applyLive(c); shown = true; } } catch (e) {}
+  const fresh = (async () => {
     let first = false; try { first = !sessionStorage.getItem("counted"); sessionStorage.setItem("counted", "1"); } catch (e) {}
     const res = await fetch(C.api + "?action=content" + (first ? "&count=1" : "") + "&t=" + Date.now());
     const j = await res.json(); if (!j.ok) throw new Error(j.error || "failed");
-    const { notices: n, gallery: g, staff: st } = j.data;
-    NOTICES = n.map(x => ({ date: x.date, tag: x.tag, heading: x.heading, title: x.title, text: x.summary || "", subject: x.subject, body: x.body, signedBy: x.signed_by, attachment: x.attachment_url, table: x.table_data, isNew: x.is_new, popup: x.popup, popupUntil: x.popup_until }));
-    if (g.length) GALLERY = g.map(x => ({ src: x.src, caption: x.caption || "", size: x.size || "", album: x.album || "" }));
-    if (st.length) STAFF = st.map(x => ({ name: x.name, designation: x.designation || "", subject: x.subject || "" }));
-    const D = j.data;
-    ACHIEVEMENTS = D.achievements || []; EVENTS = D.events || []; DOWNLOADS = D.downloads || []; VIDEOS = D.videos || []; SHOWCASE = D.showcase || []; ALUMNI = D.alumni || [];
-    renderNotices(); renderGallery(); renderStaff(); renderAchievements(); renderCalendar(); renderDownloads(); renderVideos(); renderShowcase(); renderAlumni();
-    if (D.visits) document.getElementById("visits").textContent = " · 👁 " + Number(D.visits).toLocaleString("en-IN") + " visits";
-  } catch (e) { console.warn("Live content not loaded, showing built-in content", e); }
+    applyLive(j.data);
+    try { localStorage.setItem("school_content", JSON.stringify(j.data)); } catch (e) {}
+  })().catch(e => console.warn("Live content not loaded", e));
+  if (!shown) await fresh;
 }
 loadLive().finally(() => { autoPopup(); openFromHash(); });
 
