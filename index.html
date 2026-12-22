@@ -810,7 +810,7 @@
         <div class="legend" id="cal-legend"></div>
       </div>
       <div><div class="ev-top"><h3 style="color:var(--green);font-size:1.1rem" id="ev-head">Upcoming</h3><span class="ev-btns"><button type="button" class="fchip" onclick="calJump(2027,0)">📅 2027 Calendar</button><button type="button" class="fchip" onclick="showHolidays(2027)">🏖 Holidays 2027</button></span></div><div class="ev-list" id="ev-list"></div>
-        <p class="cal-note">Holidays shown are the general holidays notified by the Govt. of Odisha for 2027. School exams, vacations and events are added by the school. Dates marked * depend on the moon.</p></div>
+        <p class="cal-note">2027 holidays as per the Directorate of Secondary Education, Odisha order No. 29251 dt. 18.11.2026 (<a href="docs/Holidays-Secondary-Schools-2027.pdf" target="_blank" rel="noopener">view order PDF</a>). Local / Visitor's holidays (2 days) are fixed by the school with DEO approval.</p></div>
     </div>
   </div>
 </section>
@@ -1183,42 +1183,7 @@ renderAchievements();
 
 // ---- academic calendar ----
 const EV_COLORS = { Exam: "#9b1c31", Holiday: "#0e7490", Event: "#6d28d9", PTM: "#b45309", Sports: "#2563eb", Other: "#475569" };
-const GOVT_HOLIDAYS = [
-  { date: "2027-01-14", title: "Makar Sankranti", type: "Holiday", detail: "Govt. holiday" },
-  { date: "2027-01-23", title: "Netaji Subhas Chandra Bose Jayanti", type: "Holiday", detail: "Govt. holiday" },
-  { date: "2027-01-26", title: "Republic Day", type: "Holiday", detail: "Govt. holiday" },
-  { date: "2027-02-11", title: "Basanta Panchami", type: "Holiday", detail: "Govt. holiday" },
-  { date: "2027-03-06", title: "Maha Shivaratri", type: "Holiday", detail: "Govt. holiday" },
-  { date: "2027-03-10", title: "Id-ul-Fitr *", type: "Holiday", detail: "Govt. holiday" },
-  { date: "2027-03-22", title: "Dola Purnima", type: "Holiday", detail: "Govt. holiday" },
-  { date: "2027-03-23", title: "Holi", type: "Holiday", detail: "Govt. holiday" },
-  { date: "2027-03-26", title: "Good Friday", type: "Holiday", detail: "Govt. holiday" },
-  { date: "2027-04-01", title: "Utkal Divas", type: "Holiday", detail: "Govt. holiday" },
-  { date: "2027-04-14", title: "Dr. B.R. Ambedkar Jayanti / Maha Vishuva Sankranti", type: "Holiday", detail: "Govt. holiday" },
-  { date: "2027-04-15", title: "Shree Rama Navami", type: "Holiday", detail: "Govt. holiday" },
-  { date: "2027-05-17", title: "Id-ul-Zuha (Bakrid) *", type: "Holiday", detail: "Govt. holiday" },
-  { date: "2027-05-20", title: "Buddha Purnima / Pandit Raghunath Murmu's Birthday", type: "Holiday", detail: "Govt. holiday" },
-  { date: "2027-06-04", title: "Sabitri Amabasya", type: "Holiday", detail: "Govt. holiday" },
-  { date: "2027-06-14", title: "Pahili Raja", type: "Holiday", detail: "Govt. holiday" },
-  { date: "2027-06-15", title: "Raja Sankranti", type: "Holiday", detail: "Govt. holiday" },
-  { date: "2027-06-16", title: "Muharram *", type: "Holiday", detail: "Govt. holiday" },
-  { date: "2027-07-05", title: "Rath Yatra", type: "Holiday", detail: "Govt. holiday" },
-  { date: "2027-08-15", title: "Independence Day", type: "Holiday", detail: "Govt. holiday" },
-  { date: "2027-08-17", title: "Jhulana Purnima", type: "Holiday", detail: "Govt. holiday" },
-  { date: "2027-08-24", title: "Janmashtami", type: "Holiday", detail: "Govt. holiday" },
-  { date: "2027-09-04", title: "Ganesh Puja", type: "Holiday", detail: "Govt. holiday" },
-  { date: "2027-09-05", title: "Nuakhai", type: "Holiday", detail: "Govt. holiday" },
-  { date: "2027-09-06", title: "Day following Nuakhai", type: "Holiday", detail: "Govt. holiday" },
-  { date: "2027-09-30", title: "Mahalaya", type: "Holiday", detail: "Govt. holiday" },
-  { date: "2027-10-02", title: "Gandhi Jayanti", type: "Holiday", detail: "Govt. holiday" },
-  { date: "2027-10-06", title: "Maha Saptami", type: "Holiday", detail: "Govt. holiday" },
-  { date: "2027-10-07", title: "Maha Ashtami", type: "Holiday", detail: "Govt. holiday" },
-  { date: "2027-10-08", title: "Maha Navami", type: "Holiday", detail: "Govt. holiday" },
-  { date: "2027-10-10", title: "Vijaya Dashami", type: "Holiday", detail: "Govt. holiday" },
-  { date: "2027-10-15", title: "Kumar Purnima", type: "Holiday", detail: "Govt. holiday" },
-  { date: "2027-10-29", title: "Diwali", type: "Holiday", detail: "Govt. holiday" },
-  { date: "2027-11-14", title: "Rahas Purnima", type: "Holiday", detail: "Govt. holiday" },
-  { date: "2027-12-25", title: "Christmas", type: "Holiday", detail: "Govt. holiday" }];
+const GOVT_HOLIDAYS = []; // 2027 school holidays are stored in the Calendar (Staff Login → Calendar), so staff can change them
 const ALL_EVENTS = () => { const seen = new Set(EVENTS.map(e => e.date + "|" + String(e.title).toLowerCase())); return [...EVENTS, ...GOVT_HOLIDAYS.filter(h => !seen.has(h.date + "|" + h.title.toLowerCase()))].sort((a, b) => a.date.localeCompare(b.date)); };
 let calY = new Date().getFullYear(), calM = new Date().getMonth();
 const isoOf = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
