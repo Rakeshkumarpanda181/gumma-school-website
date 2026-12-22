@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /gumma-school-website/admin.html
+Disallow: /admin.html
 Sitemap: https://pmshrischoolgumma.in/sitemap.xml
