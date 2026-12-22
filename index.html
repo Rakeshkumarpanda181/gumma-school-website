@@ -1509,7 +1509,7 @@ if (LANG === "or") applyLang("or");
 document.getElementById("lang-btn").addEventListener("click", () => { LANG = LANG === "or" ? "en" : "or"; try { localStorage.setItem("lang", LANG); } catch (e) {} applyLang(LANG); toast(LANG === "or" ? "ଓଡ଼ିଆ ଭାଷା" : "English"); });
 
 // installable app (works offline for already-visited pages)
-if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(r => r.update()).catch(() => {});
 
 document.getElementById("yr").textContent = new Date().getFullYear();
 document.querySelectorAll("nav a").forEach(a => a.addEventListener("click", () => { document.querySelector("nav").classList.remove("open"); document.querySelectorAll("nav li.more").forEach(m => m.classList.remove("open")); }));
