@@ -9,18 +9,20 @@
  */
 
 const TABLES = {
-  notices: ["id","date","tag","heading","title","summary","subject","body","signed_by","attachment_url","table_data","is_new","popup","popup_until","visible","created_at","updated_at","updated_by"],
+  notices: ["id","date","tag","heading","title","summary","subject","body","signed_by","attachment_url","table_data","is_new","popup","popup_until","visible","created_at","updated_at","updated_by","show_until"],
   gallery: ["id","src","caption","size","sort","visible","created_at","album"],
-  staff:   ["id","name","designation","subject","sort","created_at"],
-  users:   ["username","salt","hash","created_at"],
+  staff:   ["id","name","designation","subject","sort","created_at","photo"],
+  users:   ["username","salt","hash","created_at","email"],
   achievements: ["id","title","detail","year","icon","sort","visible","created_at"],
   events:  ["id","date","end_date","title","type","detail","visible","created_at"],
   downloads: ["id","title","category","file_url","date","visible","created_at"],
   videos:  ["id","title","youtube","date","sort","visible","created_at"],
   showcase: ["id","title","category","description","image","student","class_name","date","visible","created_at"],
-  alumni:  ["id","name","batch","occupation","place","message","approved","created_at"]
+  alumni:  ["id","name","batch","occupation","place","message","approved","created_at"],
+  settings: ["id","key","value","created_at"]
 };
-const CONTENT_TABLES = ["notices","gallery","staff","achievements","events","downloads","videos","showcase","alumni"];
+const CONTENT_TABLES = ["notices","gallery","staff","achievements","events","downloads","videos","showcase","alumni","settings"];
+const SCHOOL_EMAIL = "headmastergumma@gmail.com"; // gets password-reset codes for logins that have no email of their own
 const BOOL = ["is_new","popup","visible","approved"], JSONF = ["table_data"], INT = ["sort"];
 const SEED = {
  "notices": [
@@ -218,8 +220,8 @@ function doGet(e) {
     } else visits = +PropertiesService.getScriptProperties().getProperty("VISITS") || 0;
     const cache = CacheService.getScriptCache();
     let data = null;
-    try { const c = cache.get("content_v2"); if (c) data = JSON.parse(c); } catch (err) {}
-    if (!data) { data = publicContent_(); try { cache.put("content_v2", JSON.stringify(data), 600); } catch (err) {} }
+    try { const c = cache.get("content_v2_" + Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyyMMdd")); if (c) data = JSON.parse(c); } catch (err) {}
+    if (!data) { data = publicContent_(); try { cache.put("content_v2_" + Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyyMMdd"), JSON.stringify(data), 600); } catch (err) {} }
     data.visits = visits;
     return out_({ ok: true, data: data });
   }
@@ -233,6 +235,8 @@ function doPost(e) {
     if (req.action === "login") return out_(login_(req.username, req.password));
     if (req.action === "status") return out_({ ok: true, needsFirstUser: readTable_("users").length === 0 });
     if (req.action === "alumniSubmit") return out_(alumniSubmit_(req));
+    if (req.action === "forgotPassword") return out_(forgotPassword_(req.username));
+    if (req.action === "resetPassword") return out_(resetPassword_(req.username, req.code, req.password));
     if (req.action === "createFirstUser") {
       const lock0 = LockService.getScriptLock(); lock0.waitLock(20000);
       try {
@@ -255,10 +259,11 @@ function doPost(e) {
         case "deleteFile": deleteFile_(req.url); return out_({ ok: true });
         case "logout":  CacheService.getScriptCache().remove("t_" + req.token); return out_({ ok: true });
         case "changePassword": return out_(changePassword_(user, req.old, req.new));
-        case "users":   return out_({ ok: true, data: readTable_("users").map(function (u) { return { username: u.username, created_at: u.created_at }; }) });
+        case "users":   return out_({ ok: true, data: readTable_("users").map(function (u) { return { username: u.username, created_at: u.created_at, email: u.email || "" }; }) });
+        case "setEmail": setUserField_(req.username && req.username !== user ? req.username : user, "email", cleanEmail_(req.email)); return out_({ ok: true });
         case "addUser": if (!req.username || !req.password || String(req.password).length < 8) throw new Error("Username and a password of at least 8 characters are needed");
                         if (readTable_("users").some(function (u) { return u.username.toLowerCase() === String(req.username).toLowerCase(); })) throw new Error("That username already exists");
-                        addUser_(req.username, req.password); return out_({ ok: true });
+                        addUser_(req.username, req.password, cleanEmail_(req.email)); return out_({ ok: true });
         case "removeUser": if (req.username === user) throw new Error("You cannot remove yourself");
                         deleteWhere_("users", "username", req.username); return out_({ ok: true });
         default: return out_({ ok: false, error: "Unknown action" });
@@ -269,7 +274,45 @@ function doPost(e) {
 
 /* ------------------------------ auth ------------------------------ */
 function hash_(salt, pw) { return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, salt + "|" + pw, Utilities.Charset.UTF_8)); }
-function addUser_(username, pw) { const salt = Utilities.getUuid(); appendRaw_("users", { username: String(username).trim(), salt: salt, hash: hash_(salt, pw), created_at: new Date().toISOString() }); }
+function addUser_(username, pw, email) { const salt = Utilities.getUuid(); appendRaw_("users", { username: String(username).trim(), salt: salt, hash: hash_(salt, pw), created_at: new Date().toISOString(), email: email || "" }); }
+function cleanEmail_(e) { e = String(e || "").trim(); if (e && !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(e)) throw new Error("Please enter a valid email address"); return e; }
+function setUserField_(username, field, value) {
+  const sh = sheet_("users"), rows = sh.getDataRange().getValues(), h = rows[0], c = h.indexOf(field);
+  if (c < 0) throw new Error("Please run setup once in Apps Script to add the " + field + " column");
+  for (let i = 1; i < rows.length; i++) if (String(rows[i][h.indexOf("username")]).toLowerCase() === String(username).toLowerCase()) { sh.getRange(i + 1, c + 1).setNumberFormat("@").setValue(value); return; }
+  throw new Error("User not found");
+}
+function maskEmail_(e) { const p = String(e).split("@"); return p[0].slice(0, 2) + "•••@" + p[1]; }
+function forgotPassword_(username) {
+  const c = CacheService.getScriptCache(), name = String(username || "").trim().toLowerCase();
+  if (!name) return { ok: false, error: "Please enter your username" };
+  const rk = "resetrate_" + name, n = +(c.get(rk) || 0);
+  if (n >= 3) return { ok: false, error: "Too many requests. Please try again after an hour." };
+  c.put(rk, String(n + 1), 3600);
+  const u = readTable_("users").filter(function (x) { return x.username.toLowerCase() === name; })[0];
+  const generic = { ok: true, msg: "If this username exists, a 6-digit reset code has been sent to its registered email. The code works for 15 minutes." };
+  if (!u) { Utilities.sleep(800); return generic; }
+  const to = u.email || SCHOOL_EMAIL, code = String(Math.floor(100000 + Math.random() * 900000));
+  c.put("reset_" + name, JSON.stringify({ code: code, tries: 0 }), 900);
+  MailApp.sendEmail({ to: to, subject: "Password reset code – PM SHRI Gumma school website",
+    body: "Password reset code for staff login \"" + u.username + "\":\n\n    " + code + "\n\nThis code works for 15 minutes. If you did not ask to reset the password, ignore this email.\n\nPM SHRI Government Higher Secondary School, Gumma – website" });
+  generic.msg = "A 6-digit reset code has been sent to " + maskEmail_(to) + ". It works for 15 minutes.";
+  return generic;
+}
+function resetPassword_(username, code, pw) {
+  const c = CacheService.getScriptCache(), name = String(username || "").trim().toLowerCase(), k = "reset_" + name;
+  if (!pw || String(pw).length < 8) return { ok: false, error: "New password must be at least 8 characters" };
+  let r = null; try { r = JSON.parse(c.get(k) || "null"); } catch (e) {}
+  if (!r) return { ok: false, error: "The code has expired. Please ask for a new code." };
+  if (String(code || "").trim() !== r.code) {
+    r.tries++; if (r.tries >= 5) c.remove(k); else c.put(k, JSON.stringify(r), 900);
+    return { ok: false, error: r.tries >= 5 ? "Too many wrong codes. Please ask for a new code." : "Wrong code. Please check the email and try again." };
+  }
+  const salt = Utilities.getUuid();
+  setUserField_(name, "salt", salt); setUserField_(name, "hash", hash_(salt, pw));
+  c.remove(k); c.remove("fail_" + name);
+  return { ok: true };
+}
 function login_(username, pw) {
   const cache = CacheService.getScriptCache(), key = "fail_" + String(username).toLowerCase();
   const fails = +(cache.get(key) || 0);
@@ -322,7 +365,7 @@ function alumniSubmit_(req) {
 let SS_ = null;
 function ss_() { return SS_ || (SS_ = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty("SHEET_ID"))); }
 function sheet_(t) { return ss_().getSheetByName(t) || ensureSheet_(t); }
-function clearContentCache_() { try { CacheService.getScriptCache().remove("content_v2"); } catch (e) {} }
+function clearContentCache_() { try { CacheService.getScriptCache().remove("content_v2_" + Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyyMMdd")); } catch (e) {} }
 function fromCell_(k, v) {
   if (BOOL.indexOf(k) >= 0) return v === true || String(v).toLowerCase() === "true";
   if (JSONF.indexOf(k) >= 0) { if (!v) return null; try { return JSON.parse(v); } catch (e) { return null; } }
@@ -375,9 +418,11 @@ function reorder_(t, ids) {
   for (let i = 1; i < rows.length; i++) { const p = ids.indexOf(rows[i][ci]); if (p >= 0) sh.getRange(i + 1, cs + 1).setValue(String(p + 1)); }
 }
 function publicContent_() {
+  const today = Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyy-MM-dd");
+  const settings = {}; readTable_("settings").forEach(function (x) { if (x.key) settings[x.key] = x.value; });
   const bySort = function (a, b) { return (a.sort - b.sort) || String(a.created_at).localeCompare(String(b.created_at)); };
   return {
-    notices: readTable_("notices").filter(function (n) { return n.visible; }).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)) || String(b.created_at).localeCompare(String(a.created_at)); }),
+    notices: readTable_("notices").filter(function (n) { return n.visible && (!n.show_until || n.show_until >= today); }).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)) || String(b.created_at).localeCompare(String(a.created_at)); }),
     gallery: readTable_("gallery").filter(function (g) { return g.visible; }).sort(bySort),
     staff: readTable_("staff").sort(bySort),
     achievements: readTable_("achievements").filter(function (x) { return x.visible; }).sort(bySort),
@@ -385,6 +430,7 @@ function publicContent_() {
     downloads: readTable_("downloads").filter(function (x) { return x.visible; }).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); }),
     videos: readTable_("videos").filter(function (x) { return x.visible; }).sort(bySort),
     showcase: readTable_("showcase").filter(function (x) { return x.visible; }).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); }),
+    settings: settings,
     alumni: readTable_("alumni").filter(function (x) { return x.approved; }).map(function (x) { return { name: x.name, batch: x.batch, occupation: x.occupation, place: x.place, message: x.message }; })
   };
 }

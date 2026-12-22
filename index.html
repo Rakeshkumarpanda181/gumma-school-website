@@ -546,6 +546,23 @@
   .card:hover,.fg:hover{transform:translateY(-3px);box-shadow:0 14px 30px var(--shadow)}
   ::selection{background:#c9a13b55}
 
+
+  /* staff cards: continuous scroll */
+  .staff-marquee{overflow:hidden;position:relative;padding:8px 0 14px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+  .staff-track{display:flex;gap:18px;width:max-content;animation:staffScroll var(--dur,40s) linear infinite}
+  .staff-marquee:hover .staff-track,.staff-marquee:focus-within .staff-track{animation-play-state:paused}
+  @keyframes staffScroll{to{transform:translateX(-50%)}}
+  .sc{width:200px;flex-shrink:0;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 14px 16px;text-align:center;box-shadow:0 6px 18px var(--shadow);transition:transform .25s,box-shadow .25s}
+  .sc:hover{transform:translateY(-4px);box-shadow:0 14px 30px var(--shadow)}
+  .sc-ph{width:110px;height:110px;margin:0 auto 12px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:radial-gradient(circle at 30% 25%,#34559c,#14254b 72%);box-shadow:0 0 0 3px var(--card),0 0 0 5px #c9a13b}
+  .sc-ph img{width:100%;height:100%;object-fit:cover;object-position:center 20%}
+  .sc-ph span{color:#fbbf24;font-family:'Merriweather',Georgia,serif;font-weight:900;font-size:2rem}
+  .sc b{display:block;color:var(--green);font-size:.98rem;line-height:1.3}
+  .sc small{display:block;color:var(--saffron);font-weight:700;font-size:.78rem;margin-top:4px}
+  .sc i{display:block;font-style:normal;color:var(--muted);font-size:.76rem;margin-top:4px;line-height:1.35}
+  .staff-more{text-align:center;margin:10px 0 16px}
+  @media (prefers-reduced-motion:reduce){.staff-track{animation:none;flex-wrap:wrap;width:auto;justify-content:center}.staff-track [aria-hidden="true"]{display:none}}
+  @media (max-width:640px){.sc{width:170px}.sc-ph{width:92px;height:92px}}
   /* PM SHRI flipping badge */
   .emblem{width:54px;height:54px;padding:0;background:none;border:0;border-radius:50%;perspective:500px;position:relative;box-shadow:none;font-family:inherit}
   .emblem::before{content:"";position:absolute;inset:-5px;border-radius:50%;background:conic-gradient(from 0deg,#f59e0b,#dc2626,#7c3aed,#f59e0b);animation:ringSpin 6s linear infinite;opacity:.9}
@@ -680,7 +697,7 @@
         <div class="tl"><b>PM SHRI</b><span>Selected under the PM SHRI Scheme as a School for Excellence</span></div>
         <div class="tl"><b>TODAY</b><span>Balavatika to Class XII, Robotics Lab, Smart Classrooms and Digital e-Library</span></div>
       </div>
-      <figure class="about-photo"><img src="images/main-gate.jpg" alt="Main gate of PM SHRI Government Higher Secondary School, Gumma" loading="lazy"><figcaption>Main gate of the school</figcaption></figure>
+      <figure class="about-photo"><img id="gate-photo" src="images/main-gate.jpg" alt="Main gate of PM SHRI Government Higher Secondary School, Gumma" loading="lazy"><figcaption>Main Gate of the School</figcaption></figure>
     </div>
     <div class="message">
       <p class="eyebrow">From the Principal's Desk</p>
@@ -868,7 +885,9 @@
       <p class="eyebrow">Our Team</p>
       <h2>Teaching &amp; Non-Teaching Staff</h2>
     </div>
-    <div class="table-wrap">
+    <div class="staff-marquee" id="staff-marquee" aria-label="Our staff"><div class="staff-track" id="staff-track"></div></div>
+    <div class="staff-more"><button type="button" class="fchip" id="staff-toggle" onclick="toggleStaffTable()">📋 View full staff list</button></div>
+    <div class="table-wrap" id="staff-table" hidden>
       <table>
         <thead><tr><th>#</th><th>Name</th><th>Designation</th><th>Subject / Role</th></tr></thead>
         <tbody id="staff-list"></tbody>
@@ -1169,9 +1188,21 @@ function stepLB(d){ lbIndex = (lbIndex + d + GVIEW.length) % GVIEW.length; showL
 lb.addEventListener("click", e => { if (e.target === lb) closeLB(); });
 document.addEventListener("keydown", e => { if (!lb.classList.contains("open")) return; if (e.key === "Escape") closeLB(); if (e.key === "ArrowLeft") stepLB(-1); if (e.key === "ArrowRight") stepLB(1); });
 
-function renderStaff(){ document.getElementById("staff-list").innerHTML = STAFF.map((s, i) =>
-  `<tr><td>${i + 1}</td><td>${esc(s.name)}</td><td>${esc(s.designation)}</td><td>${esc(s.subject)}</td></tr>`
-).join(""); }
+function renderStaff(){
+  document.getElementById("staff-list").innerHTML = STAFF.map((s, i) =>
+    `<tr><td>${i + 1}</td><td>${esc(s.name)}</td><td>${esc(s.designation)}</td><td>${esc(s.subject)}</td></tr>`).join("");
+  const initials = n => String(n || "?").replace(/^(Mr|Mrs|Ms|Dr|Sri|Smt)\.?\s+/i, "").split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase();
+  const card = (s, dup) => `<div class="sc"${dup ? ' aria-hidden="true"' : ""}><div class="sc-ph">${s.photo ? `<img src="${esc(thumb(s.photo))}" alt="${dup ? "" : esc(s.name)}" loading="lazy" onerror="this.outerHTML='<span>${esc(initials(s.name))}</span>'">` : `<span>${esc(initials(s.name))}</span>`}</div><b>${esc(s.name)}</b><small>${esc(s.designation)}</small>${s.subject ? `<i>${esc(s.subject)}</i>` : ""}</div>`;
+  const one = STAFF.map(s => card(s)).join("");
+  const tr = document.getElementById("staff-track"), mq = document.getElementById("staff-marquee");
+  // repeat the list so the strip always fills the screen, then duplicate it for a seamless loop
+  const reps = Math.max(1, Math.ceil(8 / Math.max(1, STAFF.length)));
+  const base = Array(reps).fill(0).map((_, k) => k ? STAFF.map(s => card(s, true)).join("") : one).join("");
+  tr.innerHTML = base + base.replace(/<div class="sc">/g, '<div class="sc" aria-hidden="true">');
+  tr.style.setProperty("--dur", Math.max(20, STAFF.length * reps * 4) + "s");
+  mq.hidden = !STAFF.length;
+}
+function toggleStaffTable(){ const t = document.getElementById("staff-table"), b = document.getElementById("staff-toggle"); t.hidden = !t.hidden; b.textContent = t.hidden ? "📋 View full staff list" : "✕ Hide full list"; }
 renderStaff();
 
 function renderAchievements(){
@@ -1436,9 +1467,11 @@ function loadDemo(){
 }
 
 function applyLive(D){
-  NOTICES = (D.notices || []).map(x => ({ date: x.date, tag: x.tag, heading: x.heading, title: x.title, text: x.summary || "", subject: x.subject, body: x.body, signedBy: x.signed_by, attachment: x.attachment_url, table: x.table_data, isNew: x.is_new, popup: x.popup, popupUntil: x.popup_until }));
+  const _t = new Date(), today = _t.getFullYear() + "-" + String(_t.getMonth() + 1).padStart(2, "0") + "-" + String(_t.getDate()).padStart(2, "0");
+  NOTICES = (D.notices || []).filter(x => !x.show_until || x.show_until >= today).map(x => ({ date: x.date, tag: x.tag, heading: x.heading, title: x.title, text: x.summary || "", subject: x.subject, body: x.body, signedBy: x.signed_by, attachment: x.attachment_url, table: x.table_data, isNew: x.is_new, popup: x.popup, popupUntil: x.popup_until }));
+  const gate = D.settings && D.settings.main_gate_photo; document.getElementById("gate-photo").src = gate || "images/main-gate.jpg";
   if ((D.gallery || []).length) GALLERY = D.gallery.map(x => ({ src: x.src, caption: x.caption || "", size: x.size || "", album: x.album || "" }));
-  if ((D.staff || []).length) STAFF = D.staff.map(x => ({ name: x.name, designation: x.designation || "", subject: x.subject || "" }));
+  if ((D.staff || []).length) STAFF = D.staff.map(x => ({ name: x.name, designation: x.designation || "", subject: x.subject || "", photo: x.photo || "" }));
   ACHIEVEMENTS = D.achievements || []; EVENTS = D.events || []; DOWNLOADS = D.downloads || []; VIDEOS = D.videos || []; SHOWCASE = D.showcase || []; ALUMNI = D.alumni || [];
   renderNotices(); renderGallery(); renderStaff(); renderAchievements(); renderCalendar(); renderDownloads(); renderTT(); renderVideos(); renderShowcase(); renderAlumni();
   if (D.visits) document.getElementById("visits").textContent = " · 👁 " + Number(D.visits).toLocaleString("en-IN") + " visits";

@@ -56,6 +56,7 @@
   .spin{width:16px;height:16px;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;display:inline-block}
   .spin.dark{border-color:rgba(27,47,94,.2);border-top-color:var(--navy)}
   @keyframes sp{to{transform:rotate(360deg)}}
+  .linkbtn{border:0;background:none;color:var(--navy2);font-weight:600;font-size:.86rem;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
   .alert{padding:10px 12px;border-radius:10px;font-size:.86rem;margin-top:12px}
   .alert.err{background:var(--red-soft);color:#991b1b}.alert.ok{background:var(--green-soft);color:#166534}
 
@@ -211,7 +212,7 @@
 
 <!-- ================= LOGIN ================= -->
 <div class="auth hidden" id="v-login">
-  <div class="auth-card">
+  <div class="auth-card" id="login-card">
     <div class="auth-brand"><div class="logo"><img src="images/pm-shri-symbol.webp" alt="PM SHRI" style="width:78%"></div><div><b>PM SHRI Govt. Higher Secondary School, Gumma</b><small>Website staff panel</small></div></div>
     <h1 id="l-title">Welcome back 👋</h1>
     <p class="lead" id="l-sub">Log in to update notices, photos and more.</p>
@@ -222,7 +223,25 @@
       <button class="btn btn-accent btn-block" id="l-btn" type="submit">Log in</button>
     </form>
     <div id="l-msg"></div>
-    <p style="margin-top:16px;font-size:.8rem;color:var(--muted);text-align:center">Forgot your password? Ask another staff member to reset your login.<br><a href="./">← Back to the school website</a></p>
+    <p style="margin-top:14px;text-align:center"><button type="button" class="linkbtn" id="forgot-link" onclick="showForgot(true)">Forgot password?</button></p>
+    <p style="margin-top:6px;font-size:.8rem;color:var(--muted);text-align:center"><a href="./">← Back to the school website</a></p>
+  </div>
+  <div class="auth-card hidden" id="forgot-card">
+    <div class="auth-brand"><div class="logo"><img src="images/pm-shri-symbol.webp" alt="PM SHRI" style="width:78%"></div><div><b>PM SHRI Govt. Higher Secondary School, Gumma</b><small>Reset your password</small></div></div>
+    <h1>Forgot password 🔑</h1>
+    <p class="lead" id="f-lead">Enter your username. We'll email a 6-digit code to the email saved for your login (or to the school email if none is saved).</p>
+    <form id="forgot-form" autocomplete="off">
+      <div class="field"><label for="f-user">Username</label><input class="input" id="f-user" autocapitalize="off" spellcheck="false" required></div>
+      <button class="btn btn-accent btn-block" id="f-btn" type="submit">Send reset code</button>
+    </form>
+    <form id="reset-form" class="hidden" autocomplete="off">
+      <div class="field"><label for="r-code">6-digit code from the email</label><input class="input" id="r-code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required style="letter-spacing:.4em;font-size:1.2rem;text-align:center"></div>
+      <div class="field"><label for="r-pass">New password <span class="hint">· 8+ characters</span></label><div class="pw"><input class="input" type="password" id="r-pass" autocomplete="new-password" required minlength="8"><button type="button" onclick="togglePw('r-pass',this)">Show</button></div></div>
+      <button class="btn btn-accent btn-block" id="r-btn" type="submit">Set new password</button>
+      <p style="margin-top:10px;text-align:center"><button type="button" class="linkbtn" onclick="sendCode(true)">Send the code again</button></p>
+    </form>
+    <div id="f-msg"></div>
+    <p style="margin-top:14px;text-align:center"><button type="button" class="linkbtn" onclick="showForgot(false)">← Back to log in</button></p>
   </div>
 </div>
 
@@ -323,6 +342,26 @@ $("login-form").onsubmit = async e => {
 };
 async function logout(){ try { await api("logout"); } catch (e) {} forgetSession(); location.hash = ""; location.reload(); }
 
+
+/* ============================ forgot password ============================ */
+function showForgot(on){ $("login-card").classList.toggle("hidden", on); $("forgot-card").classList.toggle("hidden", !on); $("f-msg").innerHTML = ""; if (on) { $("f-user").value = $("l-user").value; $("forgot-form").classList.remove("hidden"); $("reset-form").classList.add("hidden"); setTimeout(() => $("f-user").focus(), 50); } }
+async function sendCode(again){
+  const b = again ? null : $("f-btn"); busy(b, true, "Sending…"); $("f-msg").innerHTML = "";
+  try { const j = await call({ action: "forgotPassword", username: $("f-user").value.trim() }); if (!j.ok) throw new Error(j.error);
+    $("f-msg").innerHTML = `<div class="alert ok">${esc(j.msg)}</div>`; $("forgot-form").classList.add("hidden"); $("reset-form").classList.remove("hidden"); $("r-code").focus();
+  } catch (e) { $("f-msg").innerHTML = `<div class="alert err">${esc(e.message)}</div>`; }
+  busy(b, false);
+}
+$("forgot-form").onsubmit = e => { e.preventDefault(); sendCode(); };
+$("reset-form").onsubmit = async e => {
+  e.preventDefault(); const b = $("r-btn"); busy(b, true, "Saving…");
+  try { const j = await call({ action: "resetPassword", username: $("f-user").value.trim(), code: $("r-code").value, password: $("r-pass").value }); if (!j.ok) throw new Error(j.error);
+    $("l-user").value = $("f-user").value.trim(); $("r-pass").value = ""; $("r-code").value = ""; showForgot(false);
+    $("l-msg").innerHTML = '<div class="alert ok">Password changed. Please log in with your new password.</div>'; $("l-pass").focus();
+  } catch (err) { $("f-msg").innerHTML = `<div class="alert err">${esc(err.message)}</div>`; }
+  busy(b, false);
+};
+
 /* ============================ schemas ============================ */
 const NOTICE_TAGS = ["Holiday","Exam","Notice","Teachers","Event","Admission","Result","General"];
 const SCHEMAS = {
@@ -331,7 +370,7 @@ const SCHEMAS = {
     order: (a, b) => String(b.date).localeCompare(String(a.date)) || String(b.created_at).localeCompare(String(a.created_at)),
     lead: x => ({ Holiday: "🏖", Exam: "📝", Teachers: "👩‍🏫", Event: "🎉", Admission: "🎒", Result: "🏆" }[x.tag] || "📢"),
     title: x => x.title,
-    meta: x => [`<span class="badge">${esc(x.tag)}</span>`, x.is_new && '<span class="badge red">NEW</span>', x.popup && `<span class="badge amber">Pop-up${x.popup_until ? " till " + dmy(x.popup_until) : ""}</span>`, x.attachment_url && '<span class="badge grey">📎 File</span>', dmy(x.date)],
+    meta: x => [`<span class="badge">${esc(x.tag)}</span>`, x.is_new && '<span class="badge red">NEW</span>', x.popup && `<span class="badge amber">Pop-up${x.popup_until ? " till " + dmy(x.popup_until) : ""}</span>`, x.attachment_url && '<span class="badge grey">📎 File</span>', x.show_until && (x.show_until < todayISO() ? '<span class="badge grey">Ended ' + dmy(x.show_until) + '</span>' : '<span class="badge green">Till ' + dmy(x.show_until) + '</span>'), dmy(x.date)],
     fields: [
       { k: "title", label: "Headline", req: 1, ph: "e.g. School closed on 26.01.2027 for Republic Day", hint: "shown in the scrolling news bar" },
       { row: [{ k: "date", label: "Date", type: "date", req: 1, def: "today" }, { k: "tag", label: "Type", type: "select", opts: NOTICE_TAGS, def: "Notice" }] },
@@ -345,6 +384,7 @@ const SCHEMAS = {
       { k: "is_new", label: "Show red NEW badge", type: "check", def: true },
       { k: "popup", label: "Open as pop-up for visitors", sub: "Use only for very important notices", type: "check" },
       { k: "popup_until", label: "Show pop-up until", type: "date", showIf: "popup" },
+      { k: "show_until", label: "Remove from website after", type: "date", hint: "optional – the notice hides itself automatically after this date" },
       { k: "visible", label: "Show on website", type: "check", def: true }],
     preview: true },
   events: { label: "Calendar", one: "event", icon: "📅", flag: "visible",
@@ -376,7 +416,8 @@ const SCHEMAS = {
   staff: { label: "Staff", one: "staff member", icon: "👥", sortable: true,
     desc: "Teaching and non-teaching staff list on the website.",
     lead: x => (String(x.name || "?").trim()[0] || "?").toUpperCase(), title: x => x.name, meta: x => [esc(x.designation || ""), esc(x.subject || "")],
-    fields: [{ k: "name", label: "Full name", req: 1 }, { row: [{ k: "designation", label: "Designation", ph: "e.g. TGT (Arts)" }, { k: "subject", label: "Subject / Role", ph: "e.g. English" }] }] }
+    img: x => x.photo,
+    fields: [{ k: "photo", label: "Photo", type: "file", accept: "image/*", hint: "passport-size photo, face clearly visible" }, { k: "name", label: "Full name", req: 1 }, { row: [{ k: "designation", label: "Designation", ph: "e.g. TGT (Arts)" }, { k: "subject", label: "Subject / Role", ph: "e.g. English" }] }] }
 };
 const PAGES = [
   { id: "home", label: "Dashboard", icon: "🏠" },
@@ -389,6 +430,7 @@ const PAGES = [
   { id: "videos", label: "Videos", icon: "🎬" },
   { id: "staff", label: "Staff", icon: "👥" },
   { sep: "Settings" },
+  { id: "photos", label: "Website photos", icon: "🏫" },
   { id: "account", label: "Logins & password", icon: "🔑" }];
 const DATA = {};
 
@@ -409,7 +451,7 @@ function go(p){
   document.querySelectorAll("[data-p]").forEach(b => b.classList.toggle("on", b.dataset.p === p));
   $("tb-title").textContent = PAGES.find(x => x.id === p).label;
   window.scrollTo(0, 0);
-  if (p === "home") pageHome(); else if (p === "gallery") pageGallery(); else if (p === "account") pageAccount(); else pageList(p);
+  if (p === "home") pageHome(); else if (p === "gallery") pageGallery(); else if (p === "account") pageAccount(); else if (p === "photos") pagePhotos(); else pageList(p);
 }
 function setCount(t){ const el = $("cnt-" + t); if (el && DATA[t]) { el.hidden = false; el.textContent = DATA[t].length; } }
 const LOADING = {};
@@ -457,7 +499,7 @@ async function pageHome(){
 function emptyHtml(t){ const S = SCHEMAS[t]; return `<div class="empty-state"><div class="big">${S.icon}</div><b>No ${S.label.toLowerCase()} yet</b>Click “Add ${S.one}” to create the first one.</div>`; }
 function rowHtml(t, x, compact){
   const S = SCHEMAS[t], hidden = S.flag && !x[S.flag];
-  const lead = `<div class="lead-ic">${esc(S.lead(x))}</div>`;
+  const pic = S.img && S.img(x), lead = pic ? `<img class="thumb" style="width:48px;height:48px;border-radius:50%" src="${esc(pic)}" alt="">` : `<div class="lead-ic">${esc(S.lead(x))}</div>`;
   const meta = S.meta(x).filter(Boolean).join(" <span style='opacity:.4'>·</span> ");
   const list = DATA[t] || [], i = list.indexOf(x);
   return `<div class="row" ${compact ? `onclick="go('${t}');openForm('${t}','${x.id}')" style="cursor:pointer"` : ""}>${lead}
@@ -491,7 +533,7 @@ async function del(t, id){
   const S = SCHEMAS[t], x = DATA[t].find(r => r.id === id);
   if (!await confirmBox(`Delete this ${S.one}?`, `“${S.title(x)}” will be removed permanently. Tip: use Hide to keep it as a record.`)) return;
   const keep = DATA[t].slice(); DATA[t] = DATA[t].filter(r => r.id !== id); drawList(t); setCount(t);
-  try { await api("delete", { table: t, id }); toast("Deleted", "ok"); for (const k of ["attachment_url", "image", "file_url"]) if (x[k]) removeStored(x[k]); }
+  try { await api("delete", { table: t, id }); toast("Deleted", "ok"); for (const k of ["attachment_url", "image", "file_url", "photo"]) if (x[k]) removeStored(x[k]); }
   catch (e) { DATA[t] = keep; drawList(t); setCount(t); toast(e.message, "err"); }
 }
 async function move(t, i, d){
@@ -548,7 +590,7 @@ async function saveForm(t, id){
         let url = old ? old[F.k] || "" : "";
         if (f[F.k + "__remove"] && f[F.k + "__remove"].checked) { removeStored(url); url = ""; }
         const file = f[F.k + "__file"].files[0];
-        if (file) { if (file.size > 10 * 1024 * 1024) throw new Error("File is larger than 10 MB"); $("dprog").classList.remove("hidden"); $("dprog").firstElementChild.style.width = "50%"; const nu = await uploadFile(file.type.startsWith("image/") ? await shrinkImage(file, 2000, .85) : file); if (url) removeStored(url); url = nu; }
+        if (file) { if (file.size > 10 * 1024 * 1024) throw new Error("File is larger than 10 MB"); $("dprog").classList.remove("hidden"); $("dprog").firstElementChild.style.width = "50%"; const nu = await uploadFile(file.type.startsWith("image/") ? await shrinkImage(file, t === "staff" ? 800 : 2000, .85) : file); if (url) removeStored(url); url = nu; }
         row[F.k] = url;
       } else row[F.k] = f[F.k].value.trim();
       if (F.req && !row[F.k]) throw new Error(F.label + " is required");
@@ -621,20 +663,47 @@ async function delPhoto(id){
   try { await api("delete", { table: "gallery", id }); removeStored(g.src); toast("Photo deleted", "ok"); } catch (e) { DATA.gallery.push(g); drawGallery(); toast(e.message, "err"); }
 }
 
+
+/* ============================ website photos ============================ */
+const SITE_PHOTOS = [{ key: "main_gate_photo", label: "Main Gate of the School", where: "About section of the home page", def: "images/main-gate.jpg" }];
+async function pagePhotos(){
+  $("page").innerHTML = `<div class="page-head"><div><h1>🏫 Website photos</h1><p>Replace the fixed photos on the website. The new photo shows in the same place, in the same size.</p></div></div><div id="ph-list">${skeleton(1)}</div>`;
+  let rows = []; try { rows = await api("list", { table: "settings" }); } catch (e) { $("ph-list").innerHTML = `<div class="alert err">${esc(e.message)}</div>`; return; }
+  const get = k => rows.find(r => r.key === k);
+  $("ph-list").innerHTML = SITE_PHOTOS.map(P => { const r = get(P.key), src = r && r.value ? r.value : P.def; return `<div class="panel" style="max-width:720px;margin-bottom:16px"><div class="panel-head"><h2>${P.label}</h2><span class="badge" style="margin-left:auto">${r && r.value ? "Custom photo" : "Original photo"}</span></div>
+    <div style="padding:16px"><img src="${esc(imgSrc(src))}" alt="" style="width:100%;aspect-ratio:2.17/1;object-fit:cover;border-radius:12px;background:var(--navy-soft)"><p style="color:var(--muted);font-size:.85rem;margin:10px 0 14px">Shown in: ${P.where}. Wide (landscape) photos look best.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><label class="btn btn-accent">📤 Upload new photo<input type="file" accept="image/*" hidden onchange="setSitePhoto('${P.key}',this)"></label>${r && r.value ? `<button class="btn btn-ghost" onclick="setSitePhoto('${P.key}',null)">↺ Use original photo</button>` : ""}</div></div></div>`; }).join("");
+  window.__ph = rows;
+}
+async function setSitePhoto(key, input){
+  const old = (window.__ph || []).find(r => r.key === key);
+  try {
+    let url = "";
+    if (input) { const f = input.files[0]; if (!f) return; toast("Uploading photo…"); url = await uploadFile(await shrinkImage(f, 2000, .85)); }
+    else if (!await confirmBox("Use the original photo?", "The uploaded photo will be removed from the website.", "Use original")) return;
+    await api("save", { table: "settings", row: old ? { id: old.id, value: url } : { key, value: url } });
+    if (old && old.value) removeStored(old.value);
+    toast(url ? "Photo replaced on the website" : "Original photo restored", "ok"); pagePhotos();
+  } catch (e) { toast(e.message, "err"); }
+}
+
 /* ============================ account ============================ */
 async function pageAccount(){
   $("page").innerHTML = `<div class="page-head"><div><h1>🔑 Logins & password</h1><p>Give every staff member their own login. Never share passwords on WhatsApp.</p></div></div>
     <div class="grid2">
       <div class="panel"><div class="panel-head"><h2>Staff logins</h2></div><div class="rows" id="ulist">${skeleton(2)}</div>
-        <form id="uform" style="padding:16px;border-top:1px solid var(--line)"><div class="two"><div class="field"><label>New username</label><input class="input" id="u-new" required autocapitalize="off" spellcheck="false"></div><div class="field"><label>Password <span class="hint">· 8+ characters</span></label><input class="input" id="u-pw" type="password" required minlength="8" autocomplete="new-password"></div></div><button class="btn btn-primary" id="u-btn">＋ Add login</button></form></div>
+        <form id="uform" style="padding:16px;border-top:1px solid var(--line)"><div class="two"><div class="field"><label>New username</label><input class="input" id="u-new" required autocapitalize="off" spellcheck="false"></div><div class="field"><label>Password <span class="hint">· 8+ characters</span></label><input class="input" id="u-pw" type="password" required minlength="8" autocomplete="new-password"></div></div><div class="field"><label>Email <span class="hint">· for "Forgot password" codes (optional)</span></label><input class="input" id="u-email" type="email" placeholder="teacher@gmail.com"></div><button class="btn btn-primary" id="u-btn">＋ Add login</button></form></div>
       <div class="panel"><div class="panel-head"><h2>Change my password</h2></div>
         <form id="pwform" style="padding:16px"><div class="field"><label>Current password</label><input class="input" type="password" id="pw-old" required autocomplete="current-password"></div><div class="field"><label>New password <span class="hint">· 8+ characters</span></label><input class="input" type="password" id="pw-new" required minlength="8" autocomplete="new-password"></div><button class="btn btn-primary" id="pw-btn">Change password</button></form>
-        <p class="tip" style="padding-top:0">Forgot a password? Another staff member can remove that login and add it again with a new password.</p></div>
+        <form id="mform" style="padding:0 16px 16px;border-top:1px solid var(--line);padding-top:16px"><div class="field"><label>My recovery email <span class="hint">· reset codes are sent here</span></label><input class="input" type="email" id="m-email" placeholder="you@gmail.com"></div><button class="btn btn-ghost" id="m-btn">Save email</button></form>
+        <p class="tip" style="padding-top:0">If a login has no email, “Forgot password” codes go to the school email (headmastergumma@gmail.com).</p></div>
     </div>`;
-  const drawUsers = async () => { try { const l = await api("users"); if (!$("ulist")) return; $("ulist").innerHTML = l.map(u => `<div class="row"><div class="avatar">${esc(u.username[0])}</div><div class="body"><div class="t">${esc(u.username)} ${u.username === user ? '<span class="badge">you</span>' : ""}</div></div>${u.username === user ? "" : `<div class="acts"><button class="icon-btn danger" title="Remove login" onclick="removeUser('${esc(u.username)}')">🗑</button></div>`}</div>`).join(""); } catch (e) { if ($("ulist")) $("ulist").innerHTML = `<div class="alert err" style="margin:16px">${esc(e.message)}</div>`; } };
+  const drawUsers = async () => { try { const l = await api("users"); if (!$("ulist")) return; const me = l.find(u => u.username === user); if (me && $("m-email") && !$("m-email").value) $("m-email").value = me.email || "";
+      $("ulist").innerHTML = l.map(u => `<div class="row"><div class="avatar">${esc(u.username[0])}</div><div class="body"><div class="t">${esc(u.username)} ${u.username === user ? '<span class="badge">you</span>' : ""}</div><div class="m">${u.email ? "✉ " + esc(u.email) : "No email – codes go to the school email"}</div></div>${u.username === user ? "" : `<div class="acts"><button class="icon-btn danger" title="Remove login" onclick="removeUser('${esc(u.username)}')">🗑</button></div>`}</div>`).join(""); } catch (e) { if ($("ulist")) $("ulist").innerHTML = `<div class="alert err" style="margin:16px">${esc(e.message)}</div>`; } };
   window.removeUser = async u => { if (!await confirmBox(`Remove login “${u}”?`, "This person will no longer be able to log in.", "Remove")) return; try { await api("removeUser", { username: u }); toast("Login removed", "ok"); drawUsers(); } catch (e) { toast(e.message, "err"); } };
-  $("uform").onsubmit = async e => { e.preventDefault(); const b = $("u-btn"); busy(b, true, "Adding…"); try { await api("addUser", { username: $("u-new").value.trim(), password: $("u-pw").value }); $("uform").reset(); toast("Login added", "ok"); drawUsers(); } catch (err) { toast(err.message, "err"); } busy(b, false); };
+  $("uform").onsubmit = async e => { e.preventDefault(); const b = $("u-btn"); busy(b, true, "Adding…"); try { await api("addUser", { username: $("u-new").value.trim(), password: $("u-pw").value, email: $("u-email").value.trim() }); $("uform").reset(); toast("Login added", "ok"); drawUsers(); } catch (err) { toast(err.message, "err"); } busy(b, false); };
   $("pwform").onsubmit = async e => { e.preventDefault(); const b = $("pw-btn"); busy(b, true); try { const j = await call({ action: "changePassword", token, old: $("pw-old").value, new: $("pw-new").value }); if (!j.ok) throw new Error(j.error); $("pwform").reset(); toast("Password changed", "ok"); } catch (err) { toast(err.message, "err"); } busy(b, false); };
+  $("mform").onsubmit = async e => { e.preventDefault(); const b = $("m-btn"); busy(b, true); try { await api("setEmail", { email: $("m-email").value.trim() }); toast("Recovery email saved", "ok"); drawUsers(); } catch (err) { toast(err.message, "err"); } busy(b, false); };
   drawUsers();
 }
 
