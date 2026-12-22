@@ -508,7 +508,6 @@
           <ul class="submenu">
             <li><a href="#facilities">Facilities</a></li>
             <li><a href="#results">Results &amp; Achievements</a></li>
-            <li><a href="#downloads">Downloads</a></li>
             <li><a href="#student-corner">Student Corner</a></li>
             <li id="nav-videos" hidden><a href="#videos">Videos</a></li>
             <li><a href="#staff">Staff</a></li>
@@ -720,17 +719,6 @@
   </div>
 </section>
 
-<section id="downloads" class="alt">
-  <div class="wrap">
-    <div class="section-head">
-      <p class="eyebrow">Downloads</p>
-      <h2>Forms, timetables &amp; documents</h2>
-    </div>
-    <div class="fchips" id="dl-filter"></div>
-    <div class="dl-list" id="dl-list"></div>
-  </div>
-</section>
-
 <section id="gallery-section">
   <div class="wrap">
     <div class="section-head">
@@ -860,7 +848,6 @@
           <li><a href="#academics">Academics</a></li>
           <li><a href="#notices">Notices</a></li>
           <li><a href="#calendar">Calendar</a></li>
-          <li><a href="#downloads">Downloads</a></li>
           <li><a href="#gallery-section">Gallery</a></li>
           <li><a href="#contact">Contact</a></li>
         </ul>
@@ -1145,6 +1132,7 @@ renderCalendar();
 // ---- downloads ----
 let DLCAT = "All";
 function renderDownloads(){
+  if (!document.getElementById("dl-list")) return;
   const cats = [...new Set(DOWNLOADS.map(d => d.category).filter(Boolean))];
   if (DLCAT !== "All" && !cats.includes(DLCAT)) DLCAT = "All";
   document.getElementById("dl-filter").innerHTML = cats.length > 1 ? ["All", ...cats].map(c => `<button type="button" class="fchip${c === DLCAT ? " on" : ""}" data-c="${esc(c)}" onclick="DLCAT=this.dataset.c;renderDownloads()">${esc(c)}</button>`).join("") : "";

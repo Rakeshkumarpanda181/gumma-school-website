@@ -94,7 +94,6 @@
       <button data-tab="staff">👥 Staff</button>
       <button data-tab="achievements">🏆 Results</button>
       <button data-tab="events">📅 Calendar</button>
-      <button data-tab="downloads">📄 Downloads</button>
       <button data-tab="videos">🎬 Videos</button>
       <button data-tab="showcase">🤖 Student Corner</button>
       <button data-tab="alumni">🎓 Alumni</button>
@@ -159,7 +158,6 @@
     </div>
     <div id="t-achievements" class="hidden"></div>
     <div id="t-events" class="hidden"></div>
-    <div id="t-downloads" class="hidden"></div>
     <div id="t-videos" class="hidden"></div>
     <div id="t-showcase" class="hidden"></div>
     <div id="t-alumni" class="hidden"></div>
@@ -414,10 +412,6 @@ const SCHEMAS = {
     fields: [{ k: "date", label: "Date *", type: "date", req: 1 }, { k: "end_date", label: "End date (for multi-day)", type: "date" }, { k: "title", label: "Title *", req: 1, ph: "e.g. Half-yearly examination" },
              { k: "type", label: "Type", type: "select", opts: ["Exam","Holiday","Event","PTM","Sports","Other"] }, { k: "detail", label: "Details", ph: "e.g. Classes VI–X" }, { k: "visible", label: "Show on website", type: "check", def: true }],
     order: (a, b) => String(a.date).localeCompare(String(b.date)), line: x => [x.title, [x.type, dmy(x.date) + (x.end_date ? " – " + dmy(x.end_date) : ""), x.detail].filter(Boolean).join(" · ")] },
-  downloads: { title: "Downloads", add: "＋ Add document", flag: "visible",
-    fields: [{ k: "title", label: "Title *", req: 1, ph: "e.g. Admission form 2027" }, { k: "category", label: "Category", type: "select", opts: ["Forms","Timetables","Syllabus","Circulars","Results","Holiday list","Other"] },
-             { k: "file_url", label: "File (PDF / photo / Word, up to 10 MB) — or paste a link below", type: "file" }, { k: "date", label: "Date", type: "date", def: "today" }, { k: "visible", label: "Show on website", type: "check", def: true }],
-    order: (a, b) => String(b.date).localeCompare(String(a.date)), line: x => [x.title, [x.category, dmy(x.date)].filter(Boolean).join(" · ")] },
   videos: { title: "Videos", add: "＋ Add YouTube video", flag: "visible", sortable: true,
     fields: [{ k: "title", label: "Title *", req: 1, ph: "e.g. Republic Day 2027 celebration" }, { k: "youtube", label: "YouTube link *", req: 1, ph: "https://youtu.be/..." }, { k: "visible", label: "Show on website", type: "check", def: true }],
     line: x => [x.title, x.youtube] },
