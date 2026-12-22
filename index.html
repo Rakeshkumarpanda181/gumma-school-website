@@ -508,10 +508,8 @@
           <ul class="submenu">
             <li><a href="#facilities">Facilities</a></li>
             <li><a href="#results">Results &amp; Achievements</a></li>
-            <li><a href="#student-corner">Student Corner</a></li>
             <li id="nav-videos" hidden><a href="#videos">Videos</a></li>
             <li><a href="#staff">Staff</a></li>
-            <li><a href="#alumni">Alumni</a></li>
             <li><a href="#contact">Contact</a></li>
           </ul>
         </li>
@@ -741,18 +739,6 @@
   </div>
 </section>
 
-<section id="student-corner">
-  <div class="wrap">
-    <div class="section-head">
-      <p class="eyebrow">Student Corner</p>
-      <h2>Robotics, ATL &amp; student work</h2>
-      <p>Projects from our robotics lab and Atal Tinkering Lab, and the best drawings, writing and competition results from our students.</p>
-    </div>
-    <div class="fchips" id="show-filter"></div>
-    <div class="show-grid" id="show-list"></div>
-  </div>
-</section>
-
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true">
   <button class="lb-btn lb-close" aria-label="Close" onclick="closeLB()">×</button>
   <button class="lb-btn lb-prev" aria-label="Previous" onclick="stepLB(-1)">‹</button>
@@ -783,31 +769,6 @@
       <h2>Our pride</h2>
     </div>
     <div class="cards" id="achievements"></div>
-  </div>
-</section>
-
-<section id="alumni">
-  <div class="wrap">
-    <div class="section-head">
-      <p class="eyebrow">Alumni</p>
-      <h2>Our former students</h2>
-      <p>Studied at our school? Tell us where you are now and inspire our students.</p>
-    </div>
-    <div class="alum-wrap">
-      <div class="alum-list" id="alum-list"></div>
-      <form class="form-card" id="alum-form" autocomplete="on">
-        <h3 style="color:var(--green);font-size:1.05rem">Register as alumni</h3>
-        <label>Full name *</label><input name="name" required maxlength="80">
-        <label>Passing-out year *</label><input name="batch" required maxlength="20" placeholder="e.g. 2015 (Class X)">
-        <label>What do you do now?</label><input name="occupation" maxlength="100" placeholder="e.g. Teacher, Engineer, Student at ...">
-        <label>Where do you live?</label><input name="place" maxlength="80">
-        <label>Message for students</label><textarea name="message" maxlength="400"></textarea>
-        <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <br><br><button class="btn btn-primary" style="border:0;cursor:pointer" type="submit">Submit</button>
-        <p class="form-msg" id="alum-msg"></p>
-        <p style="font-size:.78rem;color:var(--muted);margin-top:6px">Your entry appears after approval by the school. Do not share phone numbers or addresses here.</p>
-      </form>
-    </div>
   </div>
 </section>
 
@@ -1154,6 +1115,7 @@ renderVideos();
 // ---- student corner ----
 let SHCAT = "All";
 function renderShowcase(){
+  if (!document.getElementById("show-list")) return;
   const cats = [...new Set(SHOWCASE.map(x => x.category).filter(Boolean))];
   if (SHCAT !== "All" && !cats.includes(SHCAT)) SHCAT = "All";
   document.getElementById("show-filter").innerHTML = cats.length > 1 ? ["All", ...cats].map(c => `<button type="button" class="fchip${c === SHCAT ? " on" : ""}" data-c="${esc(c)}" onclick="SHCAT=this.dataset.c;renderShowcase()">${esc(c)}</button>`).join("") : "";
@@ -1165,11 +1127,12 @@ renderShowcase();
 
 // ---- alumni ----
 function renderAlumni(){
+  if (!document.getElementById("alum-list")) return;
   document.getElementById("alum-list").innerHTML = ALUMNI.length ? ALUMNI.map(a => `<div class="alum"><h4>${esc(a.name)}</h4><small>Batch ${esc(a.batch)}</small>${a.occupation || a.place ? `<p>💼 ${esc([a.occupation, a.place].filter(Boolean).join(" · "))}</p>` : ""}${a.message ? `<p>“${esc(a.message)}”</p>` : ""}</div>`).join("")
     : '<p class="empty" style="grid-column:1/-1">Be the first former student to register!</p>';
 }
 renderAlumni();
-document.getElementById("alum-form").addEventListener("submit", async e => {
+document.getElementById("alum-form")?.addEventListener("submit", async e => {
   e.preventDefault();
   const f = e.target, msg = document.getElementById("alum-msg"), C = window.SCHOOL_DB || {};
   if (!C.api) { msg.textContent = "Registration is not available right now."; return; }
@@ -1324,7 +1287,7 @@ function loadDemo(){
   STAFF = [...STAFF, { name: "Sample Teacher (sample)", designation: "TGT (Arts)", subject: "Odia" }, { name: "Sample Teacher (sample)", designation: "TGT (Science)", subject: "Mathematics" }];
   renderGallery(); renderStaff(); renderAchievements(); renderCalendar(); renderDownloads(); renderVideos(); renderShowcase(); renderAlumni();
   document.getElementById("visits").textContent = " · 👁 1,234 visits (sample)";
-  document.getElementById("alum-form").addEventListener("submit", e => { e.stopImmediatePropagation(); e.preventDefault(); document.getElementById("alum-msg").textContent = "✅ (Demo) In the real website this goes to Staff Login for approval."; }, true);
+  document.getElementById("alum-form")?.addEventListener("submit", e => { e.stopImmediatePropagation(); e.preventDefault(); document.getElementById("alum-msg").textContent = "✅ (Demo) In the real website this goes to Staff Login for approval."; }, true);
 }
 
 async function loadLive(){
