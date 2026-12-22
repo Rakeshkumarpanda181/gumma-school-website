@@ -83,7 +83,7 @@
   .hero .wrap{display:grid;grid-template-columns:1.3fr 1fr;gap:48px;align-items:center}
   .hero h1{font-size:clamp(2rem,4.4vw,3.1rem);margin:.4rem 0 1rem}
   .hero h1 span{color:#f3d27a;display:block}
-  .hero-sub{display:inline-block;background:#fff;color:#1b2f5e;font-weight:700;text-transform:uppercase;letter-spacing:.03em;font-size:clamp(.85rem,1.6vw,1rem);padding:8px 16px;border-radius:8px;border-left:5px solid var(--saffron);margin-bottom:18px}
+  .hero-sub{display:inline-block;background:#fff;color:#1b2f5e;font-weight:700;letter-spacing:.01em;font-size:clamp(.85rem,1.6vw,1rem);padding:8px 16px;border-radius:8px;border-left:5px solid var(--saffron);margin-bottom:18px}
   .hero p.lead{font-size:1.08rem;color:#dfe6f4;max-width:560px}
   .hero .tag{display:inline-block;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.3);padding:4px 12px;border-radius:999px;font-size:.82rem}
   .btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
@@ -473,6 +473,31 @@
   footer .bottom{border-top:1px solid rgba(255,255,255,.12);padding-top:16px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:.82rem}
   @media (max-width:700px){footer .cols{grid-template-columns:1fr}}
 
+
+  /* syllabus & timetables */
+  .tt-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+  .tt-tab{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 18px;font:inherit;font-weight:600;font-size:.9rem;cursor:pointer;transition:all .15s}
+  .tt-tab:hover{border-color:var(--green-2)}
+  .tt-tab.on{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 6px 16px var(--shadow)}
+  .tt-panel{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+  .tt-panel .dl{transition:transform .2s,box-shadow .2s}
+  .tt-panel .dl:hover{transform:translateY(-2px);box-shadow:0 10px 24px var(--shadow)}
+  .tt-panel .dl.official{border-left:4px solid var(--saffron)}
+  .tt-panel .dl h4{line-height:1.35}
+  /* calendar extras */
+  .ev-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .ev-btns{display:flex;gap:6px;flex-wrap:wrap}
+  .ev-btns .fchip{padding:6px 12px;font-size:.8rem}
+  .cal-note{font-size:.78rem;color:var(--muted);margin-top:12px}
+  .ev-list.scroll{max-height:470px;overflow:auto;padding-right:4px}
+  /* gallery that grows */
+  .gallery{grid-auto-flow:dense}
+  .g-more{display:flex;justify-content:center;margin-top:20px}
+  .g-more button{border:1.5px solid var(--green);background:transparent;color:var(--green);border-radius:999px;padding:11px 26px;font:inherit;font-weight:700;cursor:pointer;transition:all .15s}
+  .g-more button:hover{background:var(--green);color:#fff}
+  .fchip .n{opacity:.65;font-weight:500;margin-left:4px}
+  .gallery figure{animation:gIn .4s ease both}
+  @keyframes gIn{from{opacity:0;transform:scale(.97)}}
   /* ===== UI refresh (header + polish) ===== */
   .topbar{font-size:.78rem;letter-spacing:.01em}
   .topbar .wrap{padding:7px 0;width:min(1300px,95%)}
@@ -527,7 +552,7 @@
 <div class="topbar">
   <div class="wrap">
     <span>UDISE Code: <b>21200207205</b> &nbsp;|&nbsp; Gumma Block, Gajapati, Odisha</span>
-    <span>📞 <a href="tel:+919861087664">098610 87664</a> &nbsp;|&nbsp; ✉ <a href="mailto:headmastergumma@gmail.com">headmastergumma@gmail.com</a></span>
+    <span>📞 <a href="tel:+918763585811">87635 85811</a> &nbsp;|&nbsp; ✉ <a href="mailto:headmastergumma@gmail.com">headmastergumma@gmail.com</a></span>
   </div>
 </div>
 
@@ -555,6 +580,7 @@
         <li class="more"><button type="button" aria-haspopup="true" onclick="this.parentElement.classList.toggle('open')">More ▾</button>
           <ul class="submenu">
             <li><a href="#facilities">Facilities</a></li>
+            <li><a href="#syllabus">Syllabus &amp; Timetables</a></li>
             <li><a href="#results">Results &amp; Achievements</a></li>
             <li id="nav-videos" hidden><a href="#videos">Videos</a></li>
             <li><a href="#staff">Staff</a></li>
@@ -568,7 +594,7 @@
 </header>
 
 <div class="ticker" role="region" aria-label="Latest notices">
-  <div class="ticker-label"><i></i>Latest News</div>
+  <div class="ticker-label"><i></i>Latest Updates</div>
   <div class="ticker-viewport"><div class="ticker-track" id="ticker-track"></div></div>
 </div>
 
@@ -577,8 +603,8 @@
     <div>
       <span class="tag">Gumma Block, Gajapati District, Odisha · Since 1964</span>
       <h1>PM SHRI <span>School for Excellence</span></h1>
-      <p class="hero-sub">PM SHRI Government Higher Secondary School, Gumma</p>
-      <p class="lead"><i>Empowering Minds · Building Futures.</i> A co-educational government school in Gajapati district offering school education from Balavatika (pre-primary) to Class XII, including higher secondary (+2 Arts), with a robotics lab, Atal Tinkering Lab, smart classrooms, a digital e-library and many student clubs.</p>
+      <p class="hero-sub">PM SHRI Govt. Higher Secondary School, Gumma</p>
+      <p class="lead"><i>Empowering Minds · Building Futures.</i> A Co-Education Govt. School in Gajapati District offering School Education from Balavatika (Pre-Primary) to Class XII, including Higher Secondary (+2 Arts), with a Robotics Lab, Atal Tinkering Lab, Smart Classrooms, a Digital E-Library and many Student Clubs.</p>
       <div class="btns">
         <a href="#notices" class="btn btn-primary">Latest Notices</a>
         <a href="#contact" class="btn btn-ghost">Visit / Contact Us</a>
@@ -592,7 +618,7 @@
         <dt>Classes</dt><dd>Balavatika, I – XII</dd>
         <dt>+2 Stream</dt><dd>Arts</dd>
         <dt>Medium</dt><dd>Odia</dd>
-        <dt>Type</dt><dd>Co-educational, Government</dd>
+        <dt>Type</dt><dd>Co-Education, Govt.</dd>
         <dt>Block / District</dt><dd>Gumma / Gajapati</dd>
       </dl>
     </div>
@@ -621,8 +647,8 @@
   <div class="wrap two">
     <div class="about-text">
       <p class="eyebrow">About the School</p>
-      <h2>Six decades of learning in Gumma</h2>
-      <p style="margin-top:1rem">PM SHRI Government Higher Secondary School, Gumma has served the children of Gumma block in Gajapati district since 1964. It is a co-educational, Odia-medium government school offering school education from Balavatika (pre-primary) to Class XII, with higher secondary (+2 / Intermediate) education in the Arts stream.</p>
+      <h2>Six Decades of Learning in Gumma</h2>
+      <p style="margin-top:1rem">PM SHRI Government Higher Secondary School, Gumma has served the children of Gumma block in Gajapati district since 1964. It is a Co-Education, Odia-medium Govt. school offering school education from Balavatika (pre-primary) to Class XII, with higher secondary (+2 / Intermediate) education in the Arts stream.</p>
       <p>Selected under the <b>PM SHRI</b> (PM Schools for Rising India) scheme, the school is growing into a <b>School for Excellence</b> with a robotic laboratory, Atal Tinkering Lab, modern science and language labs, smart classrooms and a digital e-library.</p>
       <div class="vision">
         <div><h4>Our Vision</h4><p>Every child of Gumma learns with confidence, curiosity and good values.</p></div>
@@ -640,7 +666,7 @@
     <div class="message">
       <p class="eyebrow">From the Principal's Desk</p>
       <h3>Message from the Principal-cum-Headmaster</h3>
-      <img class="principal-photo" src="images/principal.jpg?v=2" alt="Ampolu Ravi Kumar, Principal-cum-Headmaster" onclick="openPrincipal()">
+      <img class="principal-photo" src="images/principal.jpg?v=3" alt="Ampolu Ravi Kumar, Principal-cum-Headmaster" onclick="openPrincipal()">
       <blockquote>“Our school has been a centre of learning for this community for more than sixty years. With the support of parents, teachers and the PM SHRI programme, we are committed to giving every student a safe, caring and modern place to learn and grow. I welcome you to our school.”</blockquote>
       <p class="sig">Ampolu Ravi Kumar<small>M.Sc., B.Ed., M.A. (Education), M.Sc. (Psychology)</small><small>Principal-cum-Headmaster</small></p>
       <div class="values">
@@ -658,8 +684,8 @@
   <div class="wrap">
     <div class="section-head">
       <p class="eyebrow">Academics</p>
-      <h2>From Balavatika to higher secondary</h2>
-      <p>School education from Balavatika (pre-primary) to Class XII: elementary and secondary education under BSE Odisha, and higher secondary (+2) education under CHSE Odisha, plus open schooling and skill courses.</p>
+      <h2>From Balavatika to Higher Secondary</h2>
+      <p>School education from Balavatika (pre-primary) to Class XII: elementary and secondary education under BSE Odisha, and higher secondary (+2) education under CHSE Odisha, plus open schooling and vocational courses (skill courses).</p>
     </div>
     <div class="levels">
       <div class="level"><b>Balavatika</b><span>Pre-primary (foundational stage)</span></div>
@@ -670,6 +696,10 @@
     </div>
     <h3 style="color:var(--green);margin-bottom:14px;font-size:1.2rem">Aspirational Clubs &amp; Programmes</h3>
     <div class="chips">
+      <span class="chip">JIGYANSA (ଜିଜ୍ଞାସା)</span>
+      <span class="chip">SAHITYA SRUJANI (ସାହିତ୍ୟ ସୃଜନୀ)</span>
+      <span class="chip">KAUSHALI (କୌଶଳୀ)</span>
+      <span class="chip">KRIDANGAN (କ୍ରୀଡ଼ାଙ୍ଗନ)</span>
       <span class="chip">Legal Literacy Club</span>
       <span class="chip">Eco Club</span>
       <span class="chip">Energy Club</span>
@@ -677,7 +707,7 @@
       <span class="chip">Math Club</span>
       <span class="chip">Junior Red Cross</span>
       <span class="chip">Bharat Scouts &amp; Guides</span>
-      <span class="chip">New India Literacy Programme (NILEP)</span>
+      <span class="chip">New India Literacy Programme (NILP)</span>
       <span class="chip">Red Ribbon Club</span>
     </div>
     <div class="pillars">
@@ -699,7 +729,7 @@
   <div class="wrap">
     <div class="section-head">
       <p class="eyebrow">Features of Our School</p>
-      <h2>What our school offers</h2>
+      <h2>What Our School Offers</h2>
     </div>
     <div class="feat-groups">
       <div class="fg"><h3>Education</h3><ul>
@@ -739,7 +769,7 @@
   <div class="wrap">
     <div class="section-head">
       <p class="eyebrow">Notice Board &amp; Events</p>
-      <h2>News from the school</h2>
+      <h2>News from the School</h2>
     </div>
     <div class="board">
       <div class="board-head">📌 Notice Board <span id="notice-count"></span></div>
@@ -752,7 +782,7 @@
   <div class="wrap">
     <div class="section-head">
       <p class="eyebrow">Academic Calendar</p>
-      <h2>Exams, holidays &amp; events</h2>
+      <h2>Exams, Holidays &amp; Events</h2>
     </div>
     <div class="cal-wrap">
       <div class="cal">
@@ -760,8 +790,25 @@
         <div class="cal-grid" id="cal-grid"></div>
         <div class="legend" id="cal-legend"></div>
       </div>
-      <div><h3 style="color:var(--green);margin-bottom:12px;font-size:1.1rem" id="ev-head">Upcoming</h3><div class="ev-list" id="ev-list"></div></div>
+      <div><div class="ev-top"><h3 style="color:var(--green);font-size:1.1rem" id="ev-head">Upcoming</h3><span class="ev-btns"><button type="button" class="fchip" onclick="calJump(2027,0)">📅 2027 Calendar</button><button type="button" class="fchip" onclick="showHolidays(2027)">🏖 Holidays 2027</button></span></div><div class="ev-list" id="ev-list"></div>
+        <p class="cal-note">Holidays shown are the general holidays notified by the Govt. of Odisha for 2027. School exams, vacations and events are added by the school. Dates marked * depend on the moon.</p></div>
     </div>
+  </div>
+</section>
+
+<section id="syllabus" class="alt">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Syllabus &amp; Timetables</p>
+      <h2>Syllabus, Class &amp; Teacher Timetables</h2>
+      <p>Open the latest syllabus and timetables. The school updates them here at the start of each session and whenever they change.</p>
+    </div>
+    <div class="tt-tabs" role="tablist">
+      <button type="button" class="tt-tab on" data-t="Syllabus" role="tab">📘 Syllabus</button>
+      <button type="button" class="tt-tab" data-t="Student Timetable" role="tab">🧑‍🎓 Student Timetable</button>
+      <button type="button" class="tt-tab" data-t="Teacher Timetable" role="tab">👩‍🏫 Teacher Timetable</button>
+    </div>
+    <div class="tt-panel" id="tt-panel"></div>
   </div>
 </section>
 
@@ -769,11 +816,12 @@
   <div class="wrap">
     <div class="section-head">
       <p class="eyebrow">Photo Gallery</p>
-      <h2>Life at our school</h2>
+      <h2>Life at Our School</h2>
       <p>Click any photo to see it larger.</p>
     </div>
     <div class="fchips" id="album-filter"></div>
     <div class="gallery" id="gallery"></div>
+    <div class="g-more" id="g-more"></div>
   </div>
 </section>
 
@@ -781,7 +829,7 @@
   <div class="wrap">
     <div class="section-head">
       <p class="eyebrow">Videos</p>
-      <h2>School events on video</h2>
+      <h2>School Events on Video</h2>
     </div>
     <div class="vids" id="vid-list"></div>
   </div>
@@ -799,7 +847,7 @@
   <div class="wrap">
     <div class="section-head">
       <p class="eyebrow">Our Team</p>
-      <h2>Teaching &amp; non-teaching staff</h2>
+      <h2>Teaching &amp; Non-Teaching Staff</h2>
     </div>
     <div class="table-wrap">
       <table>
@@ -814,7 +862,7 @@
   <div class="wrap">
     <div class="section-head">
       <p class="eyebrow">Results &amp; Achievements</p>
-      <h2>Our pride</h2>
+      <h2>Our Pride</h2>
     </div>
     <div class="cards" id="achievements"></div>
   </div>
@@ -824,12 +872,12 @@
   <div class="wrap">
     <div class="section-head">
       <p class="eyebrow">Contact</p>
-      <h2>Visit or reach us</h2>
+      <h2>Visit or Reach Us</h2>
     </div>
     <div class="contact-grid">
       <div class="info">
         <div class="info-row"><span class="ic">📍</span><div><b>Address</b>PM SHRI Government Higher Secondary School, Gumma<br>PS Serango, Dist. Gajapati, Odisha – 761207</div></div>
-        <div class="info-row"><span class="ic">📞</span><div><b>Phone</b><a href="tel:+919861087664">098610 87664</a></div></div>
+        <div class="info-row"><span class="ic">📞</span><div><b>Phone</b><a href="tel:+918763585811">87635 85811</a></div></div>
         <div class="info-row"><span class="ic">👤</span><div><b>Principal-cum-Headmaster</b>Ampolu Ravi Kumar · <a href="tel:+919778730612">97787 30612</a></div></div>
         <div class="info-row"><span class="ic">✉</span><div><b>Email</b><a href="mailto:headmastergumma@gmail.com">headmastergumma@gmail.com</a></div></div>
         <div class="info-row"><span class="ic">🕘</span><div><b>School Hours</b>Mon – Fri: 9:30 AM – 4:30 PM<br>Saturday: 6:30 AM – 12:30 PM</div></div>
@@ -904,7 +952,7 @@
 // Notices: newest first. Set isNew:true to show a red "NEW" badge.
 // HOW TO ADD A NOTICE: copy one { ... } block, paste it at the TOP of the list and change the text.
 //   date      : "YYYY-MM-DD"
-//   title     : short headline (shown in the scrolling "Latest News" bar)
+//   title     : short headline (shown in the scrolling "Latest Updates" bar)
 //   text      : one-line summary (shown on the notice board)
 //   tag       : Holiday / Exam / Notice / Event / General
 //   isNew     : true shows a red NEW badge
@@ -1076,22 +1124,27 @@ function autoPopup(){
 }
 function openFromHash(){ if (/^#notice-\d+$/.test(location.hash)) { const i = +location.hash.slice(8); if (NOTICES[i] && (NOTICES[i].body || NOTICES[i].attachment)) setTimeout(() => openNotice(i), 400); } }
 
-let GVIEW = GALLERY, ALBUM = "All";
-function renderGallery(){
-  const albums = [...new Set(GALLERY.map(g => g.album).filter(Boolean))];
-  document.getElementById("album-filter").innerHTML = albums.length ? ["All", ...albums].map(a => `<button type="button" class="fchip${a === ALBUM ? " on" : ""}" onclick="ALBUM=this.dataset.a;renderGallery()" data-a="${esc(a)}">${a === "All" ? "📷 All photos" : esc(a)}</button>`).join("") : "";
+let GVIEW = GALLERY, ALBUM = "All", GSHOW = 8;
+const thumb = u => /googleusercontent\.com\/d\//.test(u) ? u.replace(/=w\d+$/, "") + "=w700" : u;
+function renderGallery(reset){
+  if (reset) GSHOW = innerWidth < 800 ? 6 : 8;
+  const counts = {}; GALLERY.forEach(g => { if (g.album) counts[g.album] = (counts[g.album] || 0) + 1; });
+  const albums = Object.keys(counts);
   if (ALBUM !== "All" && !albums.includes(ALBUM)) ALBUM = "All";
+  document.getElementById("album-filter").innerHTML = albums.length ? ["All", ...albums].map(a => `<button type="button" class="fchip${a === ALBUM ? " on" : ""}" onclick="ALBUM=this.dataset.a;renderGallery(true)" data-a="${esc(a)}">${a === "All" ? "📷 All photos" : esc(a)}<span class="n">${a === "All" ? GALLERY.length : counts[a]}</span></button>`).join("") : "";
   GVIEW = ALBUM === "All" ? GALLERY : GALLERY.filter(g => g.album === ALBUM);
-  document.getElementById("gallery").innerHTML = GVIEW.map((g, i) =>
-  `<figure class="${esc(g.size || "")}" onclick="openLB(${i})"><img src="${esc(g.src)}" alt="${esc(g.caption)}" loading="lazy"><figcaption>${esc(g.caption)}</figcaption></figure>`
-).join(""); }
-renderGallery();
+  document.getElementById("gallery").innerHTML = GVIEW.slice(0, GSHOW).map((g, i) =>
+    `<figure class="${esc(g.size || "")}" onclick="openLB(${i})"><img src="${esc(thumb(g.src))}" alt="${esc(g.caption)}" loading="lazy" decoding="async"><figcaption>${esc(g.caption)}</figcaption></figure>`).join("");
+  const left = GVIEW.length - GSHOW;
+  document.getElementById("g-more").innerHTML = left > 0 ? `<button type="button" onclick="GSHOW+=${innerWidth < 800 ? 6 : 8};renderGallery()">Show more photos (${left} more)</button>` : (GSHOW > 8 && GVIEW.length > 8 ? `<button type="button" onclick="renderGallery(true);document.getElementById('gallery-section').scrollIntoView({behavior:'smooth'})">Show fewer</button>` : "");
+}
+renderGallery(true);
 let lbIndex = 0;
 const lb = document.getElementById("lightbox");
 function showLB(){ const g = GVIEW[lbIndex]; document.getElementById("lb-img").src = g.src; document.getElementById("lb-img").alt = g.caption; document.getElementById("lb-cap").textContent = g.caption; }
 function openLB(i){ lbIndex = i; showLB(); lb.classList.add("open"); }
 function closeLB(){ lb.classList.remove("open"); }
-function openPrincipal(){ document.getElementById("lb-img").src = "images/principal.jpg?v=2"; document.getElementById("lb-img").alt = "Ampolu Ravi Kumar, Principal-cum-Headmaster"; document.getElementById("lb-cap").textContent = "Ampolu Ravi Kumar, Principal-cum-Headmaster"; lb.classList.add("open"); }
+function openPrincipal(){ document.getElementById("lb-img").src = "images/principal.jpg?v=3"; document.getElementById("lb-img").alt = "Ampolu Ravi Kumar, Principal-cum-Headmaster"; document.getElementById("lb-cap").textContent = "Ampolu Ravi Kumar, Principal-cum-Headmaster"; lb.classList.add("open"); }
 function openBanner(){ document.getElementById("lb-img").src = "images/pm-shri-banner.jpg?v=3"; document.getElementById("lb-img").alt = "PM SHRI School for Excellence banner"; document.getElementById("lb-cap").textContent = "PM SHRI School for Excellence"; lb.classList.add("open"); }
 function stepLB(d){ lbIndex = (lbIndex + d + GVIEW.length) % GVIEW.length; showLB(); }
 lb.addEventListener("click", e => { if (e.target === lb) closeLB(); });
@@ -1111,9 +1164,46 @@ renderAchievements();
 
 // ---- academic calendar ----
 const EV_COLORS = { Exam: "#9b1c31", Holiday: "#0e7490", Event: "#6d28d9", PTM: "#b45309", Sports: "#2563eb", Other: "#475569" };
+const GOVT_HOLIDAYS = [
+  { date: "2027-01-14", title: "Makar Sankranti", type: "Holiday", detail: "Govt. holiday" },
+  { date: "2027-01-23", title: "Netaji Subhas Chandra Bose Jayanti", type: "Holiday", detail: "Govt. holiday" },
+  { date: "2027-01-26", title: "Republic Day", type: "Holiday", detail: "Govt. holiday" },
+  { date: "2027-02-11", title: "Basanta Panchami", type: "Holiday", detail: "Govt. holiday" },
+  { date: "2027-03-06", title: "Maha Shivaratri", type: "Holiday", detail: "Govt. holiday" },
+  { date: "2027-03-10", title: "Id-ul-Fitr *", type: "Holiday", detail: "Govt. holiday" },
+  { date: "2027-03-22", title: "Dola Purnima", type: "Holiday", detail: "Govt. holiday" },
+  { date: "2027-03-23", title: "Holi", type: "Holiday", detail: "Govt. holiday" },
+  { date: "2027-03-26", title: "Good Friday", type: "Holiday", detail: "Govt. holiday" },
+  { date: "2027-04-01", title: "Utkal Divas", type: "Holiday", detail: "Govt. holiday" },
+  { date: "2027-04-14", title: "Dr. B.R. Ambedkar Jayanti / Maha Vishuva Sankranti", type: "Holiday", detail: "Govt. holiday" },
+  { date: "2027-04-15", title: "Shree Rama Navami", type: "Holiday", detail: "Govt. holiday" },
+  { date: "2027-05-17", title: "Id-ul-Zuha (Bakrid) *", type: "Holiday", detail: "Govt. holiday" },
+  { date: "2027-05-20", title: "Buddha Purnima / Pandit Raghunath Murmu's Birthday", type: "Holiday", detail: "Govt. holiday" },
+  { date: "2027-06-04", title: "Sabitri Amabasya", type: "Holiday", detail: "Govt. holiday" },
+  { date: "2027-06-14", title: "Pahili Raja", type: "Holiday", detail: "Govt. holiday" },
+  { date: "2027-06-15", title: "Raja Sankranti", type: "Holiday", detail: "Govt. holiday" },
+  { date: "2027-06-16", title: "Muharram *", type: "Holiday", detail: "Govt. holiday" },
+  { date: "2027-07-05", title: "Rath Yatra", type: "Holiday", detail: "Govt. holiday" },
+  { date: "2027-08-15", title: "Independence Day", type: "Holiday", detail: "Govt. holiday" },
+  { date: "2027-08-17", title: "Jhulana Purnima", type: "Holiday", detail: "Govt. holiday" },
+  { date: "2027-08-24", title: "Janmashtami", type: "Holiday", detail: "Govt. holiday" },
+  { date: "2027-09-04", title: "Ganesh Puja", type: "Holiday", detail: "Govt. holiday" },
+  { date: "2027-09-05", title: "Nuakhai", type: "Holiday", detail: "Govt. holiday" },
+  { date: "2027-09-06", title: "Day following Nuakhai", type: "Holiday", detail: "Govt. holiday" },
+  { date: "2027-09-30", title: "Mahalaya", type: "Holiday", detail: "Govt. holiday" },
+  { date: "2027-10-02", title: "Gandhi Jayanti", type: "Holiday", detail: "Govt. holiday" },
+  { date: "2027-10-06", title: "Maha Saptami", type: "Holiday", detail: "Govt. holiday" },
+  { date: "2027-10-07", title: "Maha Ashtami", type: "Holiday", detail: "Govt. holiday" },
+  { date: "2027-10-08", title: "Maha Navami", type: "Holiday", detail: "Govt. holiday" },
+  { date: "2027-10-10", title: "Vijaya Dashami", type: "Holiday", detail: "Govt. holiday" },
+  { date: "2027-10-15", title: "Kumar Purnima", type: "Holiday", detail: "Govt. holiday" },
+  { date: "2027-10-29", title: "Diwali", type: "Holiday", detail: "Govt. holiday" },
+  { date: "2027-11-14", title: "Rahas Purnima", type: "Holiday", detail: "Govt. holiday" },
+  { date: "2027-12-25", title: "Christmas", type: "Holiday", detail: "Govt. holiday" }];
+const ALL_EVENTS = () => { const seen = new Set(EVENTS.map(e => e.date + "|" + String(e.title).toLowerCase())); return [...EVENTS, ...GOVT_HOLIDAYS.filter(h => !seen.has(h.date + "|" + h.title.toLowerCase()))].sort((a, b) => a.date.localeCompare(b.date)); };
 let calY = new Date().getFullYear(), calM = new Date().getMonth();
 const isoOf = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-const evOn = iso => EVENTS.filter(e => e.date <= iso && (e.end_date || e.date) >= iso);
+const evOn = iso => ALL_EVENTS().filter(e => e.date <= iso && (e.end_date || e.date) >= iso);
 function calMove(d){ calM += d; if (calM < 0) { calM = 11; calY--; } if (calM > 11) { calM = 0; calY++; } renderCalendar(); }
 function renderCalendar(selected){
   const first = new Date(calY, calM, 1), days = new Date(calY, calM + 1, 0).getDate(), today = isoOf(new Date());
@@ -1127,11 +1217,13 @@ function renderCalendar(selected){
   }
   document.getElementById("cal-grid").innerHTML = h;
   document.getElementById("cal-legend").innerHTML = Object.entries(EV_COLORS).map(([k, c]) => `<span><i style="background:${c}"></i>${k}</span>`).join("");
-  if (!selected) listEvents(EVENTS.filter(e => (e.end_date || e.date) >= today).slice(0, 8), "Upcoming");
+  if (!selected) listEvents(ALL_EVENTS().filter(e => (e.end_date || e.date) >= today).slice(0, 8), "Upcoming");
 }
+function calJump(y, m){ calY = y; calM = m; renderCalendar(); document.getElementById("calendar").scrollIntoView({ behavior: "smooth" }); }
+function showHolidays(y){ listEvents(ALL_EVENTS().filter(e => e.type === "Holiday" && e.date.startsWith(y + "-")), "Holidays " + y, true); }
 function showDay(iso){ listEvents(evOn(iso), "On " + iso.split("-").reverse().join(".")); }
-function listEvents(list, head){
-  document.getElementById("ev-head").textContent = head;
+function listEvents(list, head, scroll){
+  document.getElementById("ev-head").textContent = head; document.getElementById("ev-list").classList.toggle("scroll", !!scroll);
   document.getElementById("ev-list").innerHTML = list.length ? list.map(e => { const d = new Date(e.date + "T00:00:00"); return `<div class="ev" style="--c:${EV_COLORS[e.type] || EV_COLORS.Other}"><div class="when">${d.getDate()}<small>${M[d.getMonth()]}</small></div>
     <div><h4>${esc(e.title)}</h4><p>${esc(e.type || "")}${e.end_date && e.end_date !== e.date ? " · till " + e.end_date.split("-").reverse().join(".") : ""}${e.detail ? " · " + esc(e.detail) : ""}</p></div></div>`; }).join("")
     : '<p class="empty">No events listed yet.</p>';
@@ -1150,6 +1242,23 @@ function renderDownloads(){
     : '<p class="empty" style="grid-column:1/-1">Forms and documents will be available here soon.</p>';
 }
 renderDownloads();
+
+// ---- syllabus & timetables ----
+let TTCAT = "Syllabus";
+const OFFICIAL = [
+  { title: "BSE Odisha – Syllabus for Classes IX & X", note: "Board of Secondary Education, Odisha (official website)", url: "https://bseodisha.ac.in/" },
+  { title: "CHSE Odisha – +2 Arts Syllabus", note: "Council of Higher Secondary Education, Odisha (official website)", url: "https://chseodisha.nic.in/?q=syllabus" }];
+function renderTT(){
+  const el = document.getElementById("tt-panel"); if (!el) return;
+  document.querySelectorAll(".tt-tab").forEach(b => b.classList.toggle("on", b.dataset.t === TTCAT));
+  const docs = DOWNLOADS.filter(d => d.category === TTCAT && d.file_url);
+  const icon = TTCAT === "Syllabus" ? "📘" : TTCAT === "Student Timetable" ? "🗓" : "👩‍🏫";
+  let h = docs.map(d => `<div class="dl"><span class="ic">${icon}</span><div><h4>${esc(d.title)}</h4><p>${d.date ? "Updated " + d.date.split("-").reverse().join(".") : esc(TTCAT)}</p></div><a class="get" href="${esc(d.file_url)}" target="_blank" rel="noopener">Open</a></div>`).join("");
+  if (TTCAT === "Syllabus") h += OFFICIAL.map(o => `<div class="dl official"><span class="ic">🏛</span><div><h4>${esc(o.title)}</h4><p>${esc(o.note)}</p></div><a class="get" href="${o.url}" target="_blank" rel="noopener">Visit ↗</a></div>`).join("");
+  el.innerHTML = h || `<p class="empty" style="grid-column:1/-1">The ${TTCAT === "Teacher Timetable" ? "teachers' timetable" : "class timetable"} will be published here soon.</p>`;
+}
+document.querySelectorAll(".tt-tab").forEach(b => b.addEventListener("click", () => { TTCAT = b.dataset.t; renderTT(); }));
+renderTT();
 
 // ---- videos (YouTube) ----
 const ytId = u => { const m = String(u || "").match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/); return m ? m[1] : (/^[\w-]{11}$/.test(u) ? u : null); };
@@ -1226,6 +1335,10 @@ const INFO = {
   "Secondary": { icon: "🎯", text: `<p>Classes IX – X under the Board of Secondary Education (BSE), Odisha.</p><ul><li>Preparation for the Annual HSC Board Examination</li><li>PRAYAS special classes for Class X</li><li>Labs, smart classrooms and career guidance</li></ul>` },
   "+2 Arts": { icon: "🎓", text: `<p>Higher secondary (Intermediate) Arts stream, Classes XI – XII, under CHSE Odisha.</p><p><b>Subjects include:</b></p><ul><li>English and MIL (Odia)</li><li>History and Political Science</li><li>Economics and Optional Odia</li></ul>` },
 
+  "JIGYANSA (ଜିଜ୍ଞାସା)": { icon: "🔭", text: `<p><b>Jigyansa</b> means curiosity. The club encourages students to ask questions, do simple experiments and explore science and the world around them.</p>` },
+  "SAHITYA SRUJANI (ସାହିତ୍ୟ ସୃଜନୀ)": { icon: "✍️", text: `<p><b>Sahitya Srujani</b> is the literary club. Students write stories and poems, take part in essay writing, recitation and debate, and enjoy reading in Odia and English.</p>` },
+  "KAUSHALI (କୌଶଳୀ)": { icon: "🛠️", text: `<p><b>Kaushali</b> is the skills club. Students learn useful hands-on skills, crafts and creative work that build confidence for life and work.</p>` },
+  "KRIDANGAN (କ୍ରୀଡ଼ାଙ୍ଗନ)": { icon: "🏅", text: `<p><b>Kridangan</b> is the sports club. It promotes games, athletics, yoga and fitness, and prepares students for sports meets.</p>` },
   "Legal Literacy Club": { icon: "⚖️", text: `<p>Helps students understand their rights, duties and basic laws, and builds awareness of the Constitution and good citizenship.</p>` },
   "Eco Club": { icon: "🌳", text: `<p>Students care for the campus and environment through tree planting, cleanliness drives, saving water and reducing plastic.</p>` },
   "Energy Club": { icon: "⚡", text: `<p>Encourages saving electricity and learning about clean and renewable energy such as solar power.</p>` },
@@ -1233,7 +1346,7 @@ const INFO = {
   "Math Club": { icon: "➗", text: `<p>Puzzles, quizzes, games and activities that make mathematics fun and strengthen problem-solving.</p>` },
   "Junior Red Cross": { icon: "➕", text: `<p>Teaches first aid, health, hygiene and the spirit of service to others.</p>` },
   "Bharat Scouts & Guides": { icon: "⚜️", text: `<p>Builds discipline, leadership, teamwork and community service through scouting and guiding activities.</p>` },
-  "New India Literacy Programme (NILEP)": { icon: "📖", text: `<p>A national adult literacy programme. Students and teachers help adults in the community learn to read, write and count.</p>` },
+  "New India Literacy Programme (NILP)": { icon: "📖", text: `<p>A national adult literacy programme. Students and teachers help adults in the community learn to read, write and count.</p>` },
   "Red Ribbon Club": { icon: "🎗️", text: `<p>Spreads awareness among young people about health, HIV/AIDS prevention, blood donation and healthy living.</p>` },
 
   "Quality Education": { icon: "📖", text: `<p>Strong basics, caring teachers and learning that helps every child reach their potential.</p>` },
@@ -1318,11 +1431,11 @@ function loadDemo(){
     { date: d(14), end_date: d(15), title: "Holiday (sample)", type: "Holiday", detail: "School closed" },
     { date: d(20), title: "Science Exhibition (sample)", type: "Event", detail: "Robotics & ATL projects on display" }];
   DOWNLOADS = [
-    { title: "Admission form 2027–28 (sample)", category: "Forms", file_url: "privacy.html", date: d(-2) },
-    { title: "Transfer Certificate application (sample)", category: "Forms", file_url: "privacy.html", date: d(-10) },
-    { title: "Half-yearly exam timetable (sample)", category: "Timetables", file_url: "privacy.html", date: d(-1) },
-    { title: "Class X syllabus 2026–27 (sample)", category: "Syllabus", file_url: "privacy.html", date: d(-30) },
-    { title: "Holiday list 2027 (sample)", category: "Holiday list", file_url: "privacy.html", date: d(-5) }];
+    { title: "Class X – Syllabus 2026–27, all subjects (sample)", category: "Syllabus", file_url: "privacy.html", date: d(-30) },
+    { title: "+2 Arts – Syllabus 2026–27 (sample)", category: "Syllabus", file_url: "privacy.html", date: d(-30) },
+    { title: "Classes VI–X – Class timetable (sample)", category: "Student Timetable", file_url: "privacy.html", date: d(-1) },
+    { title: "Half-yearly exam timetable (sample)", category: "Student Timetable", file_url: "privacy.html", date: d(-2) },
+    { title: "Teachers' timetable 2026–27 (sample)", category: "Teacher Timetable", file_url: "privacy.html", date: d(-3) }];
   SHOWCASE = [
     { title: "Obstacle-avoiding robot car (sample)", category: "Robotics & ATL", description: "Arduino UNO, ultrasonic sensor and motor driver. The car turns away when something is in front of it.", student: "Robotics team", class_name: "IX", date: d(-3) },
     { title: "Smart dustbin (sample)", category: "Robotics & ATL", description: "The lid opens automatically when a hand comes near.", student: "ATL club", class_name: "VIII", date: d(-8) },
@@ -1333,7 +1446,7 @@ function loadDemo(){
     { name: "Sample Alumni Two", batch: "2012", occupation: "Engineer", place: "Bhubaneswar", message: "Our school gave me a strong base. Work hard!" },
     { name: "Sample Alumni Three", batch: "2016", occupation: "Nurse", place: "Paralakhemundi", message: "" }];
   STAFF = [...STAFF, { name: "Sample Teacher (sample)", designation: "TGT (Arts)", subject: "Odia" }, { name: "Sample Teacher (sample)", designation: "TGT (Science)", subject: "Mathematics" }];
-  renderGallery(); renderStaff(); renderAchievements(); renderCalendar(); renderDownloads(); renderVideos(); renderShowcase(); renderAlumni();
+  renderGallery(); renderStaff(); renderAchievements(); renderCalendar(); renderDownloads(); renderTT(); renderVideos(); renderShowcase(); renderAlumni();
   document.getElementById("visits").textContent = " · 👁 1,234 visits (sample)";
   document.getElementById("alum-form")?.addEventListener("submit", e => { e.stopImmediatePropagation(); e.preventDefault(); document.getElementById("alum-msg").textContent = "✅ (Demo) In the real website this goes to Staff Login for approval."; }, true);
 }
@@ -1343,7 +1456,7 @@ function applyLive(D){
   if ((D.gallery || []).length) GALLERY = D.gallery.map(x => ({ src: x.src, caption: x.caption || "", size: x.size || "", album: x.album || "" }));
   if ((D.staff || []).length) STAFF = D.staff.map(x => ({ name: x.name, designation: x.designation || "", subject: x.subject || "" }));
   ACHIEVEMENTS = D.achievements || []; EVENTS = D.events || []; DOWNLOADS = D.downloads || []; VIDEOS = D.videos || []; SHOWCASE = D.showcase || []; ALUMNI = D.alumni || [];
-  renderNotices(); renderGallery(); renderStaff(); renderAchievements(); renderCalendar(); renderDownloads(); renderVideos(); renderShowcase(); renderAlumni();
+  renderNotices(); renderGallery(); renderStaff(); renderAchievements(); renderCalendar(); renderDownloads(); renderTT(); renderVideos(); renderShowcase(); renderAlumni();
   if (D.visits) document.getElementById("visits").textContent = " · 👁 " + Number(D.visits).toLocaleString("en-IN") + " visits";
 }
 async function loadLive(){
@@ -1365,7 +1478,7 @@ async function loadLive(){
 loadLive().finally(() => { autoPopup(); openFromHash(); });
 
 // ---- Odia / English language switch ----
-const OR = {"About": "ପରିଚୟ", "Academics": "ଶିକ୍ଷା", "Notices": "ବିଜ୍ଞପ୍ତି", "Calendar": "କ୍ୟାଲେଣ୍ଡର", "Gallery": "ଗ୍ୟାଲେରୀ", "More ▾": "ଅଧିକ ▾", "Facilities": "ସୁବିଧା", "Results &amp; Achievements": "ଫଳାଫଳ ଓ ସଫଳତା", "Downloads": "ଡାଉନଲୋଡ୍", "Student Corner": "ଛାତ୍ରଛାତ୍ରୀ କୋଣ", "Videos": "ଭିଡିଓ", "Staff": "କର୍ମଚାରୀ", "Alumni": "ପୂର୍ବତନ ଛାତ୍ରଛାତ୍ରୀ", "Contact": "ଯୋଗାଯୋଗ", "Staff Login": "କର୍ମଚାରୀ ଲଗଇନ୍", "Gumma Block, Gajapati District, Odisha · Since 1964": "ଗୁମ୍ମା ବ୍ଲକ, ଗଜପତି ଜିଲ୍ଲା, ଓଡ଼ିଶା · ୧୯୬୪ ଠାରୁ", "PM SHRI Government Higher Secondary School, Gumma": "ପିଏମ୍ ଶ୍ରୀ ସରକାରୀ ଉଚ୍ଚ ମାଧ୍ୟମିକ ବିଦ୍ୟାଳୟ, ଗୁମ୍ମା", "<i>Empowering Minds · Building Futures.</i> A co-educational government school in Gajapati district offering school education from Balavatika (pre-primary) to Class XII, including higher secondary (+2 Arts), with a robotics lab, Atal Tinkering Lab, smart classrooms, a digital e-library and many student clubs.": "<i>ମନର ବିକାଶ · ଭବିଷ୍ୟତର ନିର୍ମାଣ।</i> ଗଜପତି ଜିଲ୍ଲାର ଏକ ସହଶିକ୍ଷା ସରକାରୀ ବିଦ୍ୟାଳୟ, ଯେଉଁଠାରେ ବାଳବାଟିକା (ପ୍ରାକ୍-ପ୍ରାଥମିକ) ଠାରୁ ଦ୍ୱାଦଶ ଶ୍ରେଣୀ ପର୍ଯ୍ୟନ୍ତ, ଉଚ୍ଚ ମାଧ୍ୟମିକ (+୨ କଳା) ସହିତ ଶିକ୍ଷା ଦିଆଯାଏ। ଏଠାରେ ରୋବୋଟିକ୍ସ ଲ୍ୟାବ, ଅଟଳ ଟିଙ୍କରିଂ ଲ୍ୟାବ, ସ୍ମାର୍ଟ କ୍ଲାସରୁମ, ଡିଜିଟାଲ ଇ-ଲାଇବ୍ରେରୀ ଓ ଅନେକ ଛାତ୍ର କ୍ଲବ ଅଛି।", "Latest Notices": "ସଦ୍ୟତମ ବିଜ୍ଞପ୍ତି", "Visit / Contact Us": "ଆମକୁ ଯୋଗାଯୋଗ କରନ୍ତୁ", "School at a Glance": "ଏକ ନଜରରେ ବିଦ୍ୟାଳୟ", "Established": "ସ୍ଥାପିତ", "UDISE Code": "UDISE କୋଡ୍", "Classes": "ଶ୍ରେଣୀ", "Balavatika, I – XII": "ବାଳବାଟିକା, I – XII", "+2 Stream": "+୨ ବିଭାଗ", "Arts": "କଳା", "Medium": "ମାଧ୍ୟମ", "Odia": "ଓଡ଼ିଆ", "Type": "ପ୍ରକାର", "Co-educational, Government": "ସହଶିକ୍ଷା, ସରକାରୀ", "Block / District": "ବ୍ଲକ / ଜିଲ୍ଲା", "Gumma / Gajapati": "ଗୁମ୍ମା / ଗଜପତି", "Year established": "ସ୍ଥାପନ ବର୍ଷ", "Classes offered + Balavatika": "ଶ୍ରେଣୀ + ବାଳବାଟିକା", "Library books": "ପୁସ୍ତକାଳୟ ବହି", "Computers": "କମ୍ପ୍ୟୁଟର", "“Education for All · Excellence for Every Child · Together Towards a Better Future”": "“ସମସ୍ତଙ୍କ ପାଇଁ ଶିକ୍ଷା · ପ୍ରତ୍ୟେକ ପିଲାଙ୍କ ପାଇଁ ଉତ୍କର୍ଷ · ଏକ ଉନ୍ନତ ଭବିଷ୍ୟତ ଆଡ଼କୁ ଏକାଠି”", "About the School": "ବିଦ୍ୟାଳୟ ପରିଚୟ", "Six decades of learning in Gumma": "ଗୁମ୍ମାରେ ଛଅ ଦଶନ୍ଧିର ଶିକ୍ଷା", "PM SHRI Government Higher Secondary School, Gumma has served the children of Gumma block in Gajapati district since 1964. It is a co-educational, Odia-medium government school offering school education from Balavatika (pre-primary) to Class XII, with higher secondary (+2 / Intermediate) education in the Arts stream.": "ପିଏମ୍ ଶ୍ରୀ ସରକାରୀ ଉଚ୍ଚ ମାଧ୍ୟମିକ ବିଦ୍ୟାଳୟ, ଗୁମ୍ମା ୧୯୬୪ ମସିହାରୁ ଗଜପତି ଜିଲ୍ଲାର ଗୁମ୍ମା ବ୍ଲକର ପିଲାମାନଙ୍କୁ ଶିକ୍ଷା ପ୍ରଦାନ କରିଆସୁଛି। ଏହା ଏକ ସହଶିକ୍ଷା, ଓଡ଼ିଆ ମାଧ୍ୟମ ସରକାରୀ ବିଦ୍ୟାଳୟ, ଯେଉଁଠାରେ ବାଳବାଟିକା (ପ୍ରାକ୍-ପ୍ରାଥମିକ) ଠାରୁ ଦ୍ୱାଦଶ ଶ୍ରେଣୀ ପର୍ଯ୍ୟନ୍ତ ଶିକ୍ଷା ଏବଂ କଳା ବିଭାଗରେ ଉଚ୍ଚ ମାଧ୍ୟମିକ (+୨) ଶିକ୍ଷା ଦିଆଯାଏ।", "Selected under the <b>PM SHRI</b> (PM Schools for Rising India) scheme, the school is growing into a <b>School for Excellence</b> with a robotic laboratory, Atal Tinkering Lab, modern science and language labs, smart classrooms and a digital e-library.": "<b>ପିଏମ୍ ଶ୍ରୀ</b> (ପିଏମ୍ ସ୍କୁଲ୍ସ ଫର୍ ରାଇଜିଂ ଇଣ୍ଡିଆ) ଯୋଜନାରେ ଚୟନିତ ହୋଇ, ବିଦ୍ୟାଳୟଟି ରୋବୋଟିକ୍ ଲାବୋରେଟୋରୀ, ଅଟଳ ଟିଙ୍କରିଂ ଲ୍ୟାବ, ଆଧୁନିକ ବିଜ୍ଞାନ ଓ ଭାଷା ଲ୍ୟାବ, ସ୍ମାର୍ଟ କ୍ଲାସରୁମ ଏବଂ ଡିଜିଟାଲ ଇ-ଲାଇବ୍ରେରୀ ସହିତ ଏକ <b>ଉତ୍କର୍ଷ ବିଦ୍ୟାଳୟ</b> ଭାବେ ଗଢ଼ି ଉଠୁଛି।", "Our Vision": "ଆମର ଦୃଷ୍ଟିକୋଣ", "Every child of Gumma learns with confidence, curiosity and good values.": "ଗୁମ୍ମାର ପ୍ରତ୍ୟେକ ପିଲା ଆତ୍ମବିଶ୍ୱାସ, ଜିଜ୍ଞାସା ଓ ସୁସଂସ୍କାର ସହିତ ଶିଖନ୍ତୁ।", "Our Mission": "ଆମର ଲକ୍ଷ୍ୟ", "Quality, inclusive education that blends strong basics with modern skills.": "ମଜଭୁତ ମୌଳିକ ଜ୍ଞାନ ଓ ଆଧୁନିକ ଦକ୍ଷତାର ସମନ୍ୱୟରେ ଗୁଣାତ୍ମକ ଓ ସମାବେଶୀ ଶିକ୍ଷା।", "Our Journey": "ଆମର ଯାତ୍ରା", "School established at Gumma, Gajapati": "ଗୁମ୍ମା, ଗଜପତିରେ ବିଦ୍ୟାଳୟ ସ୍ଥାପିତ", "Upgraded to Higher Secondary School (+2 Arts)": "ଉଚ୍ଚ ମାଧ୍ୟମିକ ବିଦ୍ୟାଳୟ (+୨ କଳା) ଭାବେ ଉନ୍ନୀତ", "Selected under the PM SHRI scheme as a School for Excellence": "ଉତ୍କର୍ଷ ବିଦ୍ୟାଳୟ ଭାବେ ପିଏମ୍ ଶ୍ରୀ ଯୋଜନାରେ ଚୟନିତ", "Balavatika to Class XII, robotics lab, smart classrooms and digital e-library": "ବାଳବାଟିକା ଠାରୁ ଦ୍ୱାଦଶ ଶ୍ରେଣୀ, ରୋବୋଟିକ୍ସ ଲ୍ୟାବ, ସ୍ମାର୍ଟ କ୍ଲାସରୁମ ଓ ଡିଜିଟାଲ ଇ-ଲାଇବ୍ରେରୀ", "From the Principal's Desk": "ଅଧ୍ୟକ୍ଷଙ୍କ କଲମରୁ", "Message from the Principal-cum-Headmaster": "ପ୍ରଧାନଶିକ୍ଷକ-ତଥା-ଅଧ୍ୟକ୍ଷଙ୍କ ବାର୍ତ୍ତା", "“Our school has been a centre of learning for this community for more than sixty years. With the support of parents, teachers and the PM SHRI programme, we are committed to giving every student a safe, caring and modern place to learn and grow. I welcome you to our school.”": "“ଆମ ବିଦ୍ୟାଳୟ ଷାଠିଏ ବର୍ଷରୁ ଅଧିକ ସମୟ ଧରି ଏହି ଅଞ୍ଚଳର ଶିକ୍ଷା କେନ୍ଦ୍ର ହୋଇ ରହିଆସିଛି। ଅଭିଭାବକ, ଶିକ୍ଷକ ଏବଂ ପିଏମ୍ ଶ୍ରୀ କାର୍ଯ୍ୟକ୍ରମର ସହଯୋଗରେ, ଆମେ ପ୍ରତ୍ୟେକ ଛାତ୍ରଛାତ୍ରୀଙ୍କୁ ଶିଖିବା ଓ ବଢ଼ିବା ପାଇଁ ଏକ ସୁରକ୍ଷିତ, ସ୍ନେହପୂର୍ଣ୍ଣ ଓ ଆଧୁନିକ ପରିବେଶ ଦେବାକୁ ପ୍ରତିଶ୍ରୁତିବଦ୍ଧ। ଆପଣଙ୍କୁ ଆମ ବିଦ୍ୟାଳୟକୁ ସ୍ୱାଗତ।”", "Quality Education": "ଗୁଣାତ୍ମକ ଶିକ୍ଷା", "Innovation": "ଉଦ୍ଭାବନ", "Integrity": "ସଚ୍ଚୋଟତା", "Inclusivity": "ସମାବେଶିତା", "Excellence": "ଉତ୍କର୍ଷ", "From Balavatika to higher secondary": "ବାଳବାଟିକା ଠାରୁ ଉଚ୍ଚ ମାଧ୍ୟମିକ ପର୍ଯ୍ୟନ୍ତ", "School education from Balavatika (pre-primary) to Class XII: elementary and secondary education under BSE Odisha, and higher secondary (+2) education under CHSE Odisha, plus open schooling and skill courses.": "ବାଳବାଟିକା (ପ୍ରାକ୍-ପ୍ରାଥମିକ) ଠାରୁ ଦ୍ୱାଦଶ ଶ୍ରେଣୀ ପର୍ଯ୍ୟନ୍ତ ଶିକ୍ଷା: ପ୍ରାଥମିକ ଓ ମାଧ୍ୟମିକ ଶିକ୍ଷା BSE ଓଡ଼ିଶା ଅଧୀନରେ, ଉଚ୍ଚ ମାଧ୍ୟମିକ (+୨) ଶିକ୍ଷା CHSE ଓଡ଼ିଶା ଅଧୀନରେ, ସହିତ ମୁକ୍ତ ବିଦ୍ୟାଳୟ ଶିକ୍ଷା ଓ ଦକ୍ଷତା ପାଠ୍ୟକ୍ରମ।", "Balavatika": "ବାଳବାଟିକା", "Pre-primary (foundational stage)": "ପ୍ରାକ୍-ପ୍ରାଥମିକ (ମୂଳଦୁଆ ସ୍ତର)", "Primary": "ପ୍ରାଥମିକ", "Classes I – V": "ଶ୍ରେଣୀ I – V", "Upper Primary": "ଉଚ୍ଚ ପ୍ରାଥମିକ", "Classes VI – VIII": "ଶ୍ରେଣୀ VI – VIII", "Secondary": "ମାଧ୍ୟମିକ", "Classes IX – X (BSE Odisha)": "ଶ୍ରେଣୀ IX – X (BSE ଓଡ଼ିଶା)", "+2 Arts": "+୨ କଳା", "Intermediate · Classes XI – XII (CHSE Odisha)": "ଉଚ୍ଚ ମାଧ୍ୟମିକ · ଶ୍ରେଣୀ XI – XII (CHSE ଓଡ଼ିଶା)", "Aspirational Clubs &amp; Programmes": "ଆକାଂକ୍ଷୀ କ୍ଲବ ଓ କାର୍ଯ୍ୟକ୍ରମ", "Legal Literacy Club": "ଆଇନ ସାକ୍ଷରତା କ୍ଲବ", "Eco Club": "ଇକୋ କ୍ଲବ", "Energy Club": "ଶକ୍ତି କ୍ଲବ", "Science Club": "ବିଜ୍ଞାନ କ୍ଲବ", "Math Club": "ଗଣିତ କ୍ଲବ", "Junior Red Cross": "ଜୁନିୟର ରେଡ କ୍ରସ", "Bharat Scouts &amp; Guides": "ଭାରତ ସ୍କାଉଟ୍ସ ଓ ଗାଇଡ୍ସ", "New India Literacy Programme (NILEP)": "ନୂତନ ଭାରତ ସାକ୍ଷରତା କାର୍ଯ୍ୟକ୍ରମ (NILEP)", "Red Ribbon Club": "ରେଡ ରିବନ କ୍ଲବ", "<span>📖</span>Quality Education": "<span>📖</span>ଗୁଣାତ୍ମକ ଶିକ୍ଷା", "<span>🤝</span>Skill Development": "<span>🤝</span>ଦକ୍ଷତା ବିକାଶ", "<span>🖥</span>Digital Learning": "<span>🖥</span>ଡିଜିଟାଲ ଶିକ୍ଷା", "<span>🔬</span>Scientific Temper": "<span>🔬</span>ବୈଜ୍ଞାନିକ ଚେତନା", "<span>🤖</span>Robotics &amp; Innovation": "<span>🤖</span>ରୋବୋଟିକ୍ସ ଓ ଉଦ୍ଭାବନ", "<span>📚</span>E-Library for All": "<span>📚</span>ସମସ୍ତଙ୍କ ପାଇଁ ଇ-ଲାଇବ୍ରେରୀ", "<span>🌐</span>Language Skills": "<span>🌐</span>ଭାଷା ଦକ୍ଷତା", "<span>🏃</span>Sports &amp; Fitness": "<span>🏃</span>କ୍ରୀଡ଼ା ଓ ସୁସ୍ଥତା", "<span>👥</span>Character &amp; Leadership": "<span>👥</span>ଚରିତ୍ର ଓ ନେତୃତ୍ୱ", "<span>🌱</span>Green &amp; Sustainable": "<span>🌱</span>ସବୁଜ ଓ ସ୍ଥାୟୀ ବିକାଶ", "Features of Our School": "ଆମ ବିଦ୍ୟାଳୟର ବିଶେଷତା", "What our school offers": "ଆମ ବିଦ୍ୟାଳୟରେ ଯାହା ଅଛି", "Education": "ଶିକ୍ଷା", "🧸 Balavatika (Pre-Primary)": "🧸 ବାଳବାଟିକା (ପ୍ରାକ୍-ପ୍ରାଥମିକ)", "📘 School Education (Classes I – XII)": "📘 ବିଦ୍ୟାଳୟ ଶିକ୍ଷା (ଶ୍ରେଣୀ I – XII)", "🎓 Higher Secondary (+2 Arts)": "🎓 ଉଚ୍ଚ ମାଧ୍ୟମିକ (+୨ କଳା)", "📕 SIOS / Open School Education": "📕 SIOS / ମୁକ୍ତ ବିଦ୍ୟାଳୟ ଶିକ୍ଷା", "⚙️ Vocational Education &amp; Skill Development": "⚙️ ବୃତ୍ତିଗତ ଶିକ୍ଷା ଓ ଦକ୍ଷତା ବିକାଶ", "💡 Atal Tinkering Lab (ATL)": "💡 ଅଟଳ ଟିଙ୍କରିଂ ଲ୍ୟାବ (ATL)", "Labs &amp; Digital Learning": "ଲ୍ୟାବ ଓ ଡିଜିଟାଲ ଶିକ୍ଷା", "🤖 Robotic Laboratory": "🤖 ରୋବୋଟିକ୍ ଲାବୋରେଟୋରୀ", "🧪 Modern Scientific Laboratory": "🧪 ଆଧୁନିକ ବିଜ୍ଞାନ ଲାବୋରେଟୋରୀ", "💬 Language Laboratory": "💬 ଭାଷା ଲାବୋରେଟୋରୀ", "💻 Digital E-Library": "💻 ଡିଜିଟାଲ ଇ-ଲାଇବ୍ରେରୀ", "🖥 Smart Classrooms": "🖥 ସ୍ମାର୍ଟ କ୍ଲାସରୁମ", "Student Growth": "ଛାତ୍ରଛାତ୍ରୀଙ୍କ ବିକାଶ", "🧭 Career Guidance &amp; Counselling": "🧭 କ୍ୟାରିଅର ମାର୍ଗଦର୍ଶନ ଓ ପରାମର୍ଶ", "🏅 Sports &amp; Physical Education": "🏅 କ୍ରୀଡ଼ା ଓ ଶାରୀରିକ ଶିକ୍ଷା", "🎨 Art, Culture &amp; Innovation": "🎨 କଳା, ସଂସ୍କୃତି ଓ ଉଦ୍ଭାବନ", "🌿 Environmental Education": "🌿 ପରିବେଶ ଶିକ୍ଷା", "Campus Facilities": "ପରିସର ସୁବିଧା", "Library": "ପୁସ୍ତକାଳୟ", "A school library with 1,385 books for reading and reference.": "ପଢ଼ିବା ଓ ସନ୍ଦର୍ଭ ପାଇଁ ୧,୩୮୫ ବହି ଥିବା ବିଦ୍ୟାଳୟ ପୁସ୍ତକାଳୟ।", "Computer Learning": "କମ୍ପ୍ୟୁଟର ଶିକ୍ଷା", "12 computers for digital literacy and computer classes.": "ଡିଜିଟାଲ ସାକ୍ଷରତା ଓ କମ୍ପ୍ୟୁଟର କ୍ଲାସ ପାଇଁ ୧୨ଟି କମ୍ପ୍ୟୁଟର।", "Robotics Classes": "ରୋବୋଟିକ୍ସ କ୍ଲାସ", "Hands-on robotics and Arduino projects in the robotic laboratory.": "ରୋବୋଟିକ୍ ଲାବୋରେଟୋରୀରେ ହାତେକଲମେ ରୋବୋଟିକ୍ସ ଓ ଆର୍ଡୁଇନୋ ପ୍ରୋଜେକ୍ଟ।", "Residential Facility": "ଆବାସିକ ସୁବିଧା", "Hostel accommodation for students.": "ଛାତ୍ରଛାତ୍ରୀଙ୍କ ପାଇଁ ଛାତ୍ରାବାସ ବ୍ୟବସ୍ଥା।", "Mid-Day Meal": "ମଧ୍ୟାହ୍ନ ଭୋଜନ", "Nutritious mid-day meals for eligible students.": "ଯୋଗ୍ୟ ଛାତ୍ରଛାତ୍ରୀଙ୍କ ପାଇଁ ପୁଷ୍ଟିକର ମଧ୍ୟାହ୍ନ ଭୋଜନ।", "Drinking Water": "ପାନୀୟ ଜଳ", "Safe drinking water through hand pumps on campus.": "ପରିସରରେ ନଳକୂପ ମାଧ୍ୟମରେ ନିରାପଦ ପାନୀୟ ଜଳ।", "Electricity": "ବିଦ୍ୟୁତ", "Electrified classrooms and buildings.": "ବିଦ୍ୟୁତୀକୃତ ଶ୍ରେଣୀଗୃହ ଓ ଭବନ।", "Secure Campus": "ସୁରକ୍ଷିତ ପରିସର", "Government building with a boundary wall.": "ପ୍ରାଚୀର ଘେରା ସରକାରୀ ଭବନ।", "Notice Board &amp; Events": "ବିଜ୍ଞପ୍ତି ଫଳକ ଓ କାର୍ଯ୍ୟକ୍ରମ", "News from the school": "ବିଦ୍ୟାଳୟର ଖବର", "Academic Calendar": "ଶିକ୍ଷାବର୍ଷ କ୍ୟାଲେଣ୍ଡର", "Exams, holidays &amp; events": "ପରୀକ୍ଷା, ଛୁଟି ଓ କାର୍ଯ୍ୟକ୍ରମ", "Forms, timetables &amp; documents": "ଫର୍ମ, ସମୟସାରଣୀ ଓ ଦସ୍ତାବିଜ", "Photo Gallery": "ଫଟୋ ଗ୍ୟାଲେରୀ", "Life at our school": "ଆମ ବିଦ୍ୟାଳୟର ଜୀବନ", "Click any photo to see it larger.": "ବଡ଼ କରି ଦେଖିବା ପାଇଁ ଯେକୌଣସି ଫଟୋରେ କ୍ଲିକ୍ କରନ୍ତୁ।", "School events on video": "ଭିଡିଓରେ ବିଦ୍ୟାଳୟ କାର୍ଯ୍ୟକ୍ରମ", "Robotics, ATL &amp; student work": "ରୋବୋଟିକ୍ସ, ATL ଓ ଛାତ୍ରଛାତ୍ରୀଙ୍କ କାମ", "Projects from our robotics lab and Atal Tinkering Lab, and the best drawings, writing and competition results from our students.": "ଆମ ରୋବୋଟିକ୍ସ ଲ୍ୟାବ ଓ ଅଟଳ ଟିଙ୍କରିଂ ଲ୍ୟାବର ପ୍ରୋଜେକ୍ଟ, ଏବଂ ଛାତ୍ରଛାତ୍ରୀଙ୍କ ଶ୍ରେଷ୍ଠ ଚିତ୍ର, ଲେଖା ଓ ପ୍ରତିଯୋଗିତା ଫଳାଫଳ।", "Our Team": "ଆମ ଦଳ", "Teaching &amp; non-teaching staff": "ଶିକ୍ଷକ ଓ ଅଣଶିକ୍ଷକ କର୍ମଚାରୀ", "Name": "ନାମ", "Designation": "ପଦବୀ", "Subject / Role": "ବିଷୟ / ଦାୟିତ୍ୱ", "Our pride": "ଆମର ଗର୍ବ", "Our former students": "ଆମର ପୂର୍ବତନ ଛାତ୍ରଛାତ୍ରୀ", "Studied at our school? Tell us where you are now and inspire our students.": "ଆମ ବିଦ୍ୟାଳୟରେ ପଢ଼ିଥିଲେ କି? ଆପଣ ଏବେ କେଉଁଠି ଅଛନ୍ତି ଜଣାନ୍ତୁ ଏବଂ ଆମ ଛାତ୍ରଛାତ୍ରୀଙ୍କୁ ପ୍ରେରଣା ଦିଅନ୍ତୁ।", "Register as alumni": "ପୂର୍ବତନ ଛାତ୍ର ଭାବେ ପଞ୍ଜୀକରଣ", "Full name *": "ପୂରା ନାମ *", "Passing-out year *": "ପାସ୍ ବର୍ଷ *", "What do you do now?": "ଆପଣ ଏବେ କ'ଣ କରନ୍ତି?", "Where do you live?": "ଆପଣ କେଉଁଠି ରୁହନ୍ତି?", "Message for students": "ଛାତ୍ରଛାତ୍ରୀଙ୍କ ପାଇଁ ବାର୍ତ୍ତା", "Submit": "ଦାଖଲ କରନ୍ତୁ", "Your entry appears after approval by the school. Do not share phone numbers or addresses here.": "ବିଦ୍ୟାଳୟର ଅନୁମୋଦନ ପରେ ଆପଣଙ୍କ ବିବରଣୀ ଦେଖାଯିବ। ଏଠାରେ ଫୋନ ନମ୍ବର କିମ୍ବା ଠିକଣା ଦିଅନ୍ତୁ ନାହିଁ।", "Visit or reach us": "ଆମ ପାଖକୁ ଆସନ୍ତୁ ବା ଯୋଗାଯୋଗ କରନ୍ତୁ", "Address": "ଠିକଣା", "Phone": "ଫୋନ", "Principal-cum-Headmaster": "ପ୍ରଧାନଶିକ୍ଷକ-ତଥା-ଅଧ୍ୟକ୍ଷ", "Email": "ଇମେଲ", "School Hours": "ବିଦ୍ୟାଳୟ ସମୟ", "Quick Links": "ଶୀଘ୍ର ଲିଙ୍କ", "Useful Links": "ଉପଯୋଗୀ ଲିଙ୍କ", "School for Excellence": "ଉତ୍କର୍ଷ ବିଦ୍ୟାଳୟ", "Govt. of Odisha · School &amp; Mass Education Dept.": "ଓଡ଼ିଶା ସରକାର · ବିଦ୍ୟାଳୟ ଓ ଗଣଶିକ୍ଷା ବିଭାଗ"};
+const OR = {"About": "ପରିଚୟ", "Academics": "ଶିକ୍ଷା", "Notices": "ବିଜ୍ଞପ୍ତି", "Calendar": "କ୍ୟାଲେଣ୍ଡର", "Gallery": "ଗ୍ୟାଲେରୀ", "More ▾": "ଅଧିକ ▾", "Facilities": "ସୁବିଧା", "Results &amp; Achievements": "ଫଳାଫଳ ଓ ସଫଳତା", "Downloads": "ଡାଉନଲୋଡ୍", "Student Corner": "ଛାତ୍ରଛାତ୍ରୀ କୋଣ", "Videos": "ଭିଡିଓ", "Staff": "କର୍ମଚାରୀ", "Alumni": "ପୂର୍ବତନ ଛାତ୍ରଛାତ୍ରୀ", "Contact": "ଯୋଗାଯୋଗ", "Staff Login": "କର୍ମଚାରୀ ଲଗଇନ୍", "Gumma Block, Gajapati District, Odisha · Since 1964": "ଗୁମ୍ମା ବ୍ଲକ, ଗଜପତି ଜିଲ୍ଲା, ଓଡ଼ିଶା · ୧୯୬୪ ଠାରୁ", "PM SHRI Government Higher Secondary School, Gumma": "ପିଏମ୍ ଶ୍ରୀ ସରକାରୀ ଉଚ୍ଚ ମାଧ୍ୟମିକ ବିଦ୍ୟାଳୟ, ଗୁମ୍ମା", "PM SHRI Govt. Higher Secondary School, Gumma": "ପିଏମ୍ ଶ୍ରୀ ସରକାରୀ ଉଚ୍ଚ ମାଧ୍ୟମିକ ବିଦ୍ୟାଳୟ, ଗୁମ୍ମା", "Latest Updates": "ସଦ୍ୟତମ ଖବର", "Syllabus &amp; Timetables": "ପାଠ୍ୟକ୍ରମ ଓ ସମୟସାରଣୀ", "Syllabus, Class &amp; Teacher Timetables": "ପାଠ୍ୟକ୍ରମ, ଶ୍ରେଣୀ ଓ ଶିକ୍ଷକ ସମୟସାରଣୀ", "Open the latest syllabus and timetables. The school updates them here at the start of each session and whenever they change.": "ସଦ୍ୟତମ ପାଠ୍ୟକ୍ରମ ଓ ସମୟସାରଣୀ ଦେଖନ୍ତୁ। ପ୍ରତି ଶିକ୍ଷାବର୍ଷ ଆରମ୍ଭରେ ଓ ପରିବର୍ତ୍ତନ ହେଲେ ବିଦ୍ୟାଳୟ ଏଠାରେ ଅଦ୍ୟତନ କରେ।", "<i>Empowering Minds · Building Futures.</i> A Co-Education Govt. School in Gajapati District offering School Education from Balavatika (Pre-Primary) to Class XII, including Higher Secondary (+2 Arts), with a Robotics Lab, Atal Tinkering Lab, Smart Classrooms, a Digital E-Library and many Student Clubs.": "<i>ମନର ବିକାଶ · ଭବିଷ୍ୟତର ନିର୍ମାଣ।</i> ଗଜପତି ଜିଲ୍ଲାର ଏକ ସହଶିକ୍ଷା ସରକାରୀ ବିଦ୍ୟାଳୟ, ଯେଉଁଠାରେ ବାଳବାଟିକା (ପ୍ରାକ୍-ପ୍ରାଥମିକ) ଠାରୁ ଦ୍ୱାଦଶ ଶ୍ରେଣୀ ପର୍ଯ୍ୟନ୍ତ, ଉଚ୍ଚ ମାଧ୍ୟମିକ (+୨ କଳା) ସହିତ ଶିକ୍ଷା ଦିଆଯାଏ। ଏଠାରେ ରୋବୋଟିକ୍ସ ଲ୍ୟାବ, ଅଟଳ ଟିଙ୍କରିଂ ଲ୍ୟାବ, ସ୍ମାର୍ଟ କ୍ଲାସରୁମ, ଡିଜିଟାଲ ଇ-ଲାଇବ୍ରେରୀ ଓ ଅନେକ ଛାତ୍ର କ୍ଲବ ଅଛି।", "Latest Notices": "ସଦ୍ୟତମ ବିଜ୍ଞପ୍ତି", "Visit / Contact Us": "ଆମକୁ ଯୋଗାଯୋଗ କରନ୍ତୁ", "School at a Glance": "ଏକ ନଜରରେ ବିଦ୍ୟାଳୟ", "Established": "ସ୍ଥାପିତ", "UDISE Code": "UDISE କୋଡ୍", "Classes": "ଶ୍ରେଣୀ", "Balavatika, I – XII": "ବାଳବାଟିକା, I – XII", "+2 Stream": "+୨ ବିଭାଗ", "Arts": "କଳା", "Medium": "ମାଧ୍ୟମ", "Odia": "ଓଡ଼ିଆ", "Type": "ପ୍ରକାର", "Co-Education, Govt.": "ସହଶିକ୍ଷା, ସରକାରୀ", "Block / District": "ବ୍ଲକ / ଜିଲ୍ଲା", "Gumma / Gajapati": "ଗୁମ୍ମା / ଗଜପତି", "Year established": "ସ୍ଥାପନ ବର୍ଷ", "Classes offered + Balavatika": "ଶ୍ରେଣୀ + ବାଳବାଟିକା", "Library books": "ପୁସ୍ତକାଳୟ ବହି", "Computers": "କମ୍ପ୍ୟୁଟର", "“Education for All · Excellence for Every Child · Together Towards a Better Future”": "“ସମସ୍ତଙ୍କ ପାଇଁ ଶିକ୍ଷା · ପ୍ରତ୍ୟେକ ପିଲାଙ୍କ ପାଇଁ ଉତ୍କର୍ଷ · ଏକ ଉନ୍ନତ ଭବିଷ୍ୟତ ଆଡ଼କୁ ଏକାଠି”", "About the School": "ବିଦ୍ୟାଳୟ ପରିଚୟ", "Six Decades of Learning in Gumma": "ଗୁମ୍ମାରେ ଛଅ ଦଶନ୍ଧିର ଶିକ୍ଷା", "PM SHRI Government Higher Secondary School, Gumma has served the children of Gumma block in Gajapati district since 1964. It is a Co-Education, Odia-medium Govt. school offering school education from Balavatika (pre-primary) to Class XII, with higher secondary (+2 / Intermediate) education in the Arts stream.": "ପିଏମ୍ ଶ୍ରୀ ସରକାରୀ ଉଚ୍ଚ ମାଧ୍ୟମିକ ବିଦ୍ୟାଳୟ, ଗୁମ୍ମା ୧୯୬୪ ମସିହାରୁ ଗଜପତି ଜିଲ୍ଲାର ଗୁମ୍ମା ବ୍ଲକର ପିଲାମାନଙ୍କୁ ଶିକ୍ଷା ପ୍ରଦାନ କରିଆସୁଛି। ଏହା ଏକ ସହଶିକ୍ଷା, ଓଡ଼ିଆ ମାଧ୍ୟମ ସରକାରୀ ବିଦ୍ୟାଳୟ, ଯେଉଁଠାରେ ବାଳବାଟିକା (ପ୍ରାକ୍-ପ୍ରାଥମିକ) ଠାରୁ ଦ୍ୱାଦଶ ଶ୍ରେଣୀ ପର୍ଯ୍ୟନ୍ତ ଶିକ୍ଷା ଏବଂ କଳା ବିଭାଗରେ ଉଚ୍ଚ ମାଧ୍ୟମିକ (+୨) ଶିକ୍ଷା ଦିଆଯାଏ।", "Selected under the <b>PM SHRI</b> (PM Schools for Rising India) scheme, the school is growing into a <b>School for Excellence</b> with a robotic laboratory, Atal Tinkering Lab, modern science and language labs, smart classrooms and a digital e-library.": "<b>ପିଏମ୍ ଶ୍ରୀ</b> (ପିଏମ୍ ସ୍କୁଲ୍ସ ଫର୍ ରାଇଜିଂ ଇଣ୍ଡିଆ) ଯୋଜନାରେ ଚୟନିତ ହୋଇ, ବିଦ୍ୟାଳୟଟି ରୋବୋଟିକ୍ ଲାବୋରେଟୋରୀ, ଅଟଳ ଟିଙ୍କରିଂ ଲ୍ୟାବ, ଆଧୁନିକ ବିଜ୍ଞାନ ଓ ଭାଷା ଲ୍ୟାବ, ସ୍ମାର୍ଟ କ୍ଲାସରୁମ ଏବଂ ଡିଜିଟାଲ ଇ-ଲାଇବ୍ରେରୀ ସହିତ ଏକ <b>ଉତ୍କର୍ଷ ବିଦ୍ୟାଳୟ</b> ଭାବେ ଗଢ଼ି ଉଠୁଛି।", "Our Vision": "ଆମର ଦୃଷ୍ଟିକୋଣ", "Every child of Gumma learns with confidence, curiosity and good values.": "ଗୁମ୍ମାର ପ୍ରତ୍ୟେକ ପିଲା ଆତ୍ମବିଶ୍ୱାସ, ଜିଜ୍ଞାସା ଓ ସୁସଂସ୍କାର ସହିତ ଶିଖନ୍ତୁ।", "Our Mission": "ଆମର ଲକ୍ଷ୍ୟ", "Quality, inclusive education that blends strong basics with modern skills.": "ମଜଭୁତ ମୌଳିକ ଜ୍ଞାନ ଓ ଆଧୁନିକ ଦକ୍ଷତାର ସମନ୍ୱୟରେ ଗୁଣାତ୍ମକ ଓ ସମାବେଶୀ ଶିକ୍ଷା।", "Our Journey": "ଆମର ଯାତ୍ରା", "School established at Gumma, Gajapati": "ଗୁମ୍ମା, ଗଜପତିରେ ବିଦ୍ୟାଳୟ ସ୍ଥାପିତ", "Upgraded to Higher Secondary School (+2 Arts)": "ଉଚ୍ଚ ମାଧ୍ୟମିକ ବିଦ୍ୟାଳୟ (+୨ କଳା) ଭାବେ ଉନ୍ନୀତ", "Selected under the PM SHRI scheme as a School for Excellence": "ଉତ୍କର୍ଷ ବିଦ୍ୟାଳୟ ଭାବେ ପିଏମ୍ ଶ୍ରୀ ଯୋଜନାରେ ଚୟନିତ", "Balavatika to Class XII, robotics lab, smart classrooms and digital e-library": "ବାଳବାଟିକା ଠାରୁ ଦ୍ୱାଦଶ ଶ୍ରେଣୀ, ରୋବୋଟିକ୍ସ ଲ୍ୟାବ, ସ୍ମାର୍ଟ କ୍ଲାସରୁମ ଓ ଡିଜିଟାଲ ଇ-ଲାଇବ୍ରେରୀ", "From the Principal's Desk": "ଅଧ୍ୟକ୍ଷଙ୍କ କଲମରୁ", "Message from the Principal-cum-Headmaster": "ପ୍ରଧାନଶିକ୍ଷକ-ତଥା-ଅଧ୍ୟକ୍ଷଙ୍କ ବାର୍ତ୍ତା", "“Our school has been a centre of learning for this community for more than sixty years. With the support of parents, teachers and the PM SHRI programme, we are committed to giving every student a safe, caring and modern place to learn and grow. I welcome you to our school.”": "“ଆମ ବିଦ୍ୟାଳୟ ଷାଠିଏ ବର୍ଷରୁ ଅଧିକ ସମୟ ଧରି ଏହି ଅଞ୍ଚଳର ଶିକ୍ଷା କେନ୍ଦ୍ର ହୋଇ ରହିଆସିଛି। ଅଭିଭାବକ, ଶିକ୍ଷକ ଏବଂ ପିଏମ୍ ଶ୍ରୀ କାର୍ଯ୍ୟକ୍ରମର ସହଯୋଗରେ, ଆମେ ପ୍ରତ୍ୟେକ ଛାତ୍ରଛାତ୍ରୀଙ୍କୁ ଶିଖିବା ଓ ବଢ଼ିବା ପାଇଁ ଏକ ସୁରକ୍ଷିତ, ସ୍ନେହପୂର୍ଣ୍ଣ ଓ ଆଧୁନିକ ପରିବେଶ ଦେବାକୁ ପ୍ରତିଶ୍ରୁତିବଦ୍ଧ। ଆପଣଙ୍କୁ ଆମ ବିଦ୍ୟାଳୟକୁ ସ୍ୱାଗତ।”", "Quality Education": "ଗୁଣାତ୍ମକ ଶିକ୍ଷା", "Innovation": "ଉଦ୍ଭାବନ", "Integrity": "ସଚ୍ଚୋଟତା", "Inclusivity": "ସମାବେଶିତା", "Excellence": "ଉତ୍କର୍ଷ", "From Balavatika to Higher Secondary": "ବାଳବାଟିକା ଠାରୁ ଉଚ୍ଚ ମାଧ୍ୟମିକ ପର୍ଯ୍ୟନ୍ତ", "School education from Balavatika (pre-primary) to Class XII: elementary and secondary education under BSE Odisha, and higher secondary (+2) education under CHSE Odisha, plus open schooling and vocational courses (skill courses).": "ବାଳବାଟିକା (ପ୍ରାକ୍-ପ୍ରାଥମିକ) ଠାରୁ ଦ୍ୱାଦଶ ଶ୍ରେଣୀ ପର୍ଯ୍ୟନ୍ତ ଶିକ୍ଷା: ପ୍ରାଥମିକ ଓ ମାଧ୍ୟମିକ ଶିକ୍ଷା BSE ଓଡ଼ିଶା ଅଧୀନରେ, ଉଚ୍ଚ ମାଧ୍ୟମିକ (+୨) ଶିକ୍ଷା CHSE ଓଡ଼ିଶା ଅଧୀନରେ, ସହିତ ମୁକ୍ତ ବିଦ୍ୟାଳୟ ଶିକ୍ଷା ଓ ବୃତ୍ତିଗତ ପାଠ୍ୟକ୍ରମ (ଦକ୍ଷତା ପାଠ୍ୟକ୍ରମ)।", "Balavatika": "ବାଳବାଟିକା", "Pre-primary (foundational stage)": "ପ୍ରାକ୍-ପ୍ରାଥମିକ (ମୂଳଦୁଆ ସ୍ତର)", "Primary": "ପ୍ରାଥମିକ", "Classes I – V": "ଶ୍ରେଣୀ I – V", "Upper Primary": "ଉଚ୍ଚ ପ୍ରାଥମିକ", "Classes VI – VIII": "ଶ୍ରେଣୀ VI – VIII", "Secondary": "ମାଧ୍ୟମିକ", "Classes IX – X (BSE Odisha)": "ଶ୍ରେଣୀ IX – X (BSE ଓଡ଼ିଶା)", "+2 Arts": "+୨ କଳା", "Intermediate · Classes XI – XII (CHSE Odisha)": "ଉଚ୍ଚ ମାଧ୍ୟମିକ · ଶ୍ରେଣୀ XI – XII (CHSE ଓଡ଼ିଶା)", "Aspirational Clubs &amp; Programmes": "ଆକାଂକ୍ଷୀ କ୍ଲବ ଓ କାର୍ଯ୍ୟକ୍ରମ", "Legal Literacy Club": "ଆଇନ ସାକ୍ଷରତା କ୍ଲବ", "Eco Club": "ଇକୋ କ୍ଲବ", "Energy Club": "ଶକ୍ତି କ୍ଲବ", "Science Club": "ବିଜ୍ଞାନ କ୍ଲବ", "Math Club": "ଗଣିତ କ୍ଲବ", "Junior Red Cross": "ଜୁନିୟର ରେଡ କ୍ରସ", "Bharat Scouts &amp; Guides": "ଭାରତ ସ୍କାଉଟ୍ସ ଓ ଗାଇଡ୍ସ", "New India Literacy Programme (NILP)": "ନୂତନ ଭାରତ ସାକ୍ଷରତା କାର୍ଯ୍ୟକ୍ରମ (NILEP)", "Red Ribbon Club": "ରେଡ ରିବନ କ୍ଲବ", "<span>📖</span>Quality Education": "<span>📖</span>ଗୁଣାତ୍ମକ ଶିକ୍ଷା", "<span>🤝</span>Skill Development": "<span>🤝</span>ଦକ୍ଷତା ବିକାଶ", "<span>🖥</span>Digital Learning": "<span>🖥</span>ଡିଜିଟାଲ ଶିକ୍ଷା", "<span>🔬</span>Scientific Temper": "<span>🔬</span>ବୈଜ୍ଞାନିକ ଚେତନା", "<span>🤖</span>Robotics &amp; Innovation": "<span>🤖</span>ରୋବୋଟିକ୍ସ ଓ ଉଦ୍ଭାବନ", "<span>📚</span>E-Library for All": "<span>📚</span>ସମସ୍ତଙ୍କ ପାଇଁ ଇ-ଲାଇବ୍ରେରୀ", "<span>🌐</span>Language Skills": "<span>🌐</span>ଭାଷା ଦକ୍ଷତା", "<span>🏃</span>Sports &amp; Fitness": "<span>🏃</span>କ୍ରୀଡ଼ା ଓ ସୁସ୍ଥତା", "<span>👥</span>Character &amp; Leadership": "<span>👥</span>ଚରିତ୍ର ଓ ନେତୃତ୍ୱ", "<span>🌱</span>Green &amp; Sustainable": "<span>🌱</span>ସବୁଜ ଓ ସ୍ଥାୟୀ ବିକାଶ", "Features of Our School": "ଆମ ବିଦ୍ୟାଳୟର ବିଶେଷତା", "What Our School Offers": "ଆମ ବିଦ୍ୟାଳୟରେ ଯାହା ଅଛି", "Education": "ଶିକ୍ଷା", "🧸 Balavatika (Pre-Primary)": "🧸 ବାଳବାଟିକା (ପ୍ରାକ୍-ପ୍ରାଥମିକ)", "📘 School Education (Classes I – XII)": "📘 ବିଦ୍ୟାଳୟ ଶିକ୍ଷା (ଶ୍ରେଣୀ I – XII)", "🎓 Higher Secondary (+2 Arts)": "🎓 ଉଚ୍ଚ ମାଧ୍ୟମିକ (+୨ କଳା)", "📕 SIOS / Open School Education": "📕 SIOS / ମୁକ୍ତ ବିଦ୍ୟାଳୟ ଶିକ୍ଷା", "⚙️ Vocational Education &amp; Skill Development": "⚙️ ବୃତ୍ତିଗତ ଶିକ୍ଷା ଓ ଦକ୍ଷତା ବିକାଶ", "💡 Atal Tinkering Lab (ATL)": "💡 ଅଟଳ ଟିଙ୍କରିଂ ଲ୍ୟାବ (ATL)", "Labs &amp; Digital Learning": "ଲ୍ୟାବ ଓ ଡିଜିଟାଲ ଶିକ୍ଷା", "🤖 Robotic Laboratory": "🤖 ରୋବୋଟିକ୍ ଲାବୋରେଟୋରୀ", "🧪 Modern Scientific Laboratory": "🧪 ଆଧୁନିକ ବିଜ୍ଞାନ ଲାବୋରେଟୋରୀ", "💬 Language Laboratory": "💬 ଭାଷା ଲାବୋରେଟୋରୀ", "💻 Digital E-Library": "💻 ଡିଜିଟାଲ ଇ-ଲାଇବ୍ରେରୀ", "🖥 Smart Classrooms": "🖥 ସ୍ମାର୍ଟ କ୍ଲାସରୁମ", "Student Growth": "ଛାତ୍ରଛାତ୍ରୀଙ୍କ ବିକାଶ", "🧭 Career Guidance &amp; Counselling": "🧭 କ୍ୟାରିଅର ମାର୍ଗଦର୍ଶନ ଓ ପରାମର୍ଶ", "🏅 Sports &amp; Physical Education": "🏅 କ୍ରୀଡ଼ା ଓ ଶାରୀରିକ ଶିକ୍ଷା", "🎨 Art, Culture &amp; Innovation": "🎨 କଳା, ସଂସ୍କୃତି ଓ ଉଦ୍ଭାବନ", "🌿 Environmental Education": "🌿 ପରିବେଶ ଶିକ୍ଷା", "Campus Facilities": "ପରିସର ସୁବିଧା", "Library": "ପୁସ୍ତକାଳୟ", "A school library with 1,385 books for reading and reference.": "ପଢ଼ିବା ଓ ସନ୍ଦର୍ଭ ପାଇଁ ୧,୩୮୫ ବହି ଥିବା ବିଦ୍ୟାଳୟ ପୁସ୍ତକାଳୟ।", "Computer Learning": "କମ୍ପ୍ୟୁଟର ଶିକ୍ଷା", "12 computers for digital literacy and computer classes.": "ଡିଜିଟାଲ ସାକ୍ଷରତା ଓ କମ୍ପ୍ୟୁଟର କ୍ଲାସ ପାଇଁ ୧୨ଟି କମ୍ପ୍ୟୁଟର।", "Robotics Classes": "ରୋବୋଟିକ୍ସ କ୍ଲାସ", "Hands-on robotics and Arduino projects in the robotic laboratory.": "ରୋବୋଟିକ୍ ଲାବୋରେଟୋରୀରେ ହାତେକଲମେ ରୋବୋଟିକ୍ସ ଓ ଆର୍ଡୁଇନୋ ପ୍ରୋଜେକ୍ଟ।", "Residential Facility": "ଆବାସିକ ସୁବିଧା", "Hostel accommodation for students.": "ଛାତ୍ରଛାତ୍ରୀଙ୍କ ପାଇଁ ଛାତ୍ରାବାସ ବ୍ୟବସ୍ଥା।", "Mid-Day Meal": "ମଧ୍ୟାହ୍ନ ଭୋଜନ", "Nutritious mid-day meals for eligible students.": "ଯୋଗ୍ୟ ଛାତ୍ରଛାତ୍ରୀଙ୍କ ପାଇଁ ପୁଷ୍ଟିକର ମଧ୍ୟାହ୍ନ ଭୋଜନ।", "Drinking Water": "ପାନୀୟ ଜଳ", "Safe drinking water through hand pumps on campus.": "ପରିସରରେ ନଳକୂପ ମାଧ୍ୟମରେ ନିରାପଦ ପାନୀୟ ଜଳ।", "Electricity": "ବିଦ୍ୟୁତ", "Electrified classrooms and buildings.": "ବିଦ୍ୟୁତୀକୃତ ଶ୍ରେଣୀଗୃହ ଓ ଭବନ।", "Secure Campus": "ସୁରକ୍ଷିତ ପରିସର", "Government building with a boundary wall.": "ପ୍ରାଚୀର ଘେରା ସରକାରୀ ଭବନ।", "Notice Board &amp; Events": "ବିଜ୍ଞପ୍ତି ଫଳକ ଓ କାର୍ଯ୍ୟକ୍ରମ", "News from the School": "ବିଦ୍ୟାଳୟର ଖବର", "Academic Calendar": "ଶିକ୍ଷାବର୍ଷ କ୍ୟାଲେଣ୍ଡର", "Exams, Holidays &amp; Events": "ପରୀକ୍ଷା, ଛୁଟି ଓ କାର୍ଯ୍ୟକ୍ରମ", "Forms, timetables &amp; documents": "ଫର୍ମ, ସମୟସାରଣୀ ଓ ଦସ୍ତାବିଜ", "Photo Gallery": "ଫଟୋ ଗ୍ୟାଲେରୀ", "Life at Our School": "ଆମ ବିଦ୍ୟାଳୟର ଜୀବନ", "Click any photo to see it larger.": "ବଡ଼ କରି ଦେଖିବା ପାଇଁ ଯେକୌଣସି ଫଟୋରେ କ୍ଲିକ୍ କରନ୍ତୁ।", "School Events on Video": "ଭିଡିଓରେ ବିଦ୍ୟାଳୟ କାର୍ଯ୍ୟକ୍ରମ", "Robotics, ATL &amp; student work": "ରୋବୋଟିକ୍ସ, ATL ଓ ଛାତ୍ରଛାତ୍ରୀଙ୍କ କାମ", "Projects from our robotics lab and Atal Tinkering Lab, and the best drawings, writing and competition results from our students.": "ଆମ ରୋବୋଟିକ୍ସ ଲ୍ୟାବ ଓ ଅଟଳ ଟିଙ୍କରିଂ ଲ୍ୟାବର ପ୍ରୋଜେକ୍ଟ, ଏବଂ ଛାତ୍ରଛାତ୍ରୀଙ୍କ ଶ୍ରେଷ୍ଠ ଚିତ୍ର, ଲେଖା ଓ ପ୍ରତିଯୋଗିତା ଫଳାଫଳ।", "Our Team": "ଆମ ଦଳ", "Teaching &amp; Non-Teaching Staff": "ଶିକ୍ଷକ ଓ ଅଣଶିକ୍ଷକ କର୍ମଚାରୀ", "Name": "ନାମ", "Designation": "ପଦବୀ", "Subject / Role": "ବିଷୟ / ଦାୟିତ୍ୱ", "Our Pride": "ଆମର ଗର୍ବ", "Our former students": "ଆମର ପୂର୍ବତନ ଛାତ୍ରଛାତ୍ରୀ", "Studied at our school? Tell us where you are now and inspire our students.": "ଆମ ବିଦ୍ୟାଳୟରେ ପଢ଼ିଥିଲେ କି? ଆପଣ ଏବେ କେଉଁଠି ଅଛନ୍ତି ଜଣାନ୍ତୁ ଏବଂ ଆମ ଛାତ୍ରଛାତ୍ରୀଙ୍କୁ ପ୍ରେରଣା ଦିଅନ୍ତୁ।", "Register as alumni": "ପୂର୍ବତନ ଛାତ୍ର ଭାବେ ପଞ୍ଜୀକରଣ", "Full name *": "ପୂରା ନାମ *", "Passing-out year *": "ପାସ୍ ବର୍ଷ *", "What do you do now?": "ଆପଣ ଏବେ କ'ଣ କରନ୍ତି?", "Where do you live?": "ଆପଣ କେଉଁଠି ରୁହନ୍ତି?", "Message for students": "ଛାତ୍ରଛାତ୍ରୀଙ୍କ ପାଇଁ ବାର୍ତ୍ତା", "Submit": "ଦାଖଲ କରନ୍ତୁ", "Your entry appears after approval by the school. Do not share phone numbers or addresses here.": "ବିଦ୍ୟାଳୟର ଅନୁମୋଦନ ପରେ ଆପଣଙ୍କ ବିବରଣୀ ଦେଖାଯିବ। ଏଠାରେ ଫୋନ ନମ୍ବର କିମ୍ବା ଠିକଣା ଦିଅନ୍ତୁ ନାହିଁ।", "Visit or Reach Us": "ଆମ ପାଖକୁ ଆସନ୍ତୁ ବା ଯୋଗାଯୋଗ କରନ୍ତୁ", "Address": "ଠିକଣା", "Phone": "ଫୋନ", "Principal-cum-Headmaster": "ପ୍ରଧାନଶିକ୍ଷକ-ତଥା-ଅଧ୍ୟକ୍ଷ", "Email": "ଇମେଲ", "School Hours": "ବିଦ୍ୟାଳୟ ସମୟ", "Quick Links": "ଶୀଘ୍ର ଲିଙ୍କ", "Useful Links": "ଉପଯୋଗୀ ଲିଙ୍କ", "School for Excellence": "ଉତ୍କର୍ଷ ବିଦ୍ୟାଳୟ", "Govt. of Odisha · School &amp; Mass Education Dept.": "ଓଡ଼ିଶା ସରକାର · ବିଦ୍ୟାଳୟ ଓ ଗଣଶିକ୍ଷା ବିଭାଗ"};
 const I18N = [...document.querySelectorAll("nav a, nav li.more>button, .eyebrow, section h2, .section-head p, .hero .tag, .hero-sub, .hero h1 span, .brand small, .brand strong, .hero p.lead, .hero .btn, .hero-card h3, .hero-card dt, .hero-card dd, .stat span, .vision h4, .vision p, .about-text>p, .timeline h4, .tl span, .message h3, .message blockquote, .values span, .level b, .level span, .fg h3, .fg li, .card h3, .card p, #academics h3, #facilities h3, .chips .chip, .pillar, .tagline, .info-row b, .form-card h3, .form-card label, .form-card .btn, .form-card p:not(.form-msg), footer h4, footer li a, th")].filter(e => !e.closest("#notice-list,#gallery,#staff-list,#ev-list,#dl-list,#show-list,#alum-list,#achievements,.modal,.info-pop")).map(e => [e, e.innerHTML.trim()]).filter(([, h]) => OR[h]);
 function applyLang(l){
   I18N.forEach(([e, en]) => { e.innerHTML = l === "or" ? OR[en] : en; });
