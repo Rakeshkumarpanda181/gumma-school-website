@@ -1301,7 +1301,46 @@ const tt = document.getElementById("to-top");
 addEventListener("scroll", () => tt.classList.toggle("show", scrollY > 600), { passive: true });
 
 // ---- live content from the school database (edited through the Staff Login page) ----
+// ---- DEMO MODE: open the site with ?demo=1 to preview every feature with sample data (nothing is saved) ----
+const DEMO = new URLSearchParams(location.search).has("demo");
+function loadDemo(){
+  const d = n => { const x = new Date(); x.setDate(x.getDate() + n); return isoOf(x); };
+  document.body.insertAdjacentHTML("afterbegin", '<div style="position:sticky;top:0;z-index:200;background:#facc15;color:#3b2a00;text-align:center;font-weight:800;padding:8px 12px;font-size:.9rem">🧪 DEMO PREVIEW — all results, events, downloads, student work and alumni below are SAMPLE data only, not real. <a href="./" style="color:#7f1527">Open the real website</a></div>');
+  GALLERY = GALLERY.map((g, i) => ({ ...g, album: i < 4 ? "Independence Day" : i < 9 ? "Sports Day" : "Classroom" }));
+  ACHIEVEMENTS = [
+    { icon: "🏆", title: "Class X Board Result 2026 (sample)", detail: "95% students passed · School topper scored 545/600", year: "2026" },
+    { icon: "🎖", title: "Class XII Arts Result 2026 (sample)", detail: "100% pass · 8 students in first division", year: "2026" },
+    { icon: "⚽", title: "District Kabaddi Champions (sample)", detail: "Boys team won the district-level tournament", year: "2026" },
+    { icon: "🤖", title: "Block Science Exhibition (sample)", detail: "First prize for the obstacle-avoiding robot car", year: "2026" }];
+  EVENTS = [
+    { date: d(0), end_date: d(2), title: "Half-yearly examination (sample)", type: "Exam", detail: "Classes VI–X" },
+    { date: d(5), title: "Parent–Teacher Meeting (sample)", type: "PTM", detail: "10:00 AM in the school hall" },
+    { date: d(9), title: "Annual Sports Day (sample)", type: "Sports", detail: "All classes" },
+    { date: d(14), end_date: d(15), title: "Holiday (sample)", type: "Holiday", detail: "School closed" },
+    { date: d(20), title: "Science Exhibition (sample)", type: "Event", detail: "Robotics & ATL projects on display" }];
+  DOWNLOADS = [
+    { title: "Admission form 2027–28 (sample)", category: "Forms", file_url: "privacy.html", date: d(-2) },
+    { title: "Transfer Certificate application (sample)", category: "Forms", file_url: "privacy.html", date: d(-10) },
+    { title: "Half-yearly exam timetable (sample)", category: "Timetables", file_url: "privacy.html", date: d(-1) },
+    { title: "Class X syllabus 2026–27 (sample)", category: "Syllabus", file_url: "privacy.html", date: d(-30) },
+    { title: "Holiday list 2027 (sample)", category: "Holiday list", file_url: "privacy.html", date: d(-5) }];
+  SHOWCASE = [
+    { title: "Obstacle-avoiding robot car (sample)", category: "Robotics & ATL", description: "Arduino UNO, ultrasonic sensor and motor driver. The car turns away when something is in front of it.", student: "Robotics team", class_name: "IX", date: d(-3) },
+    { title: "Smart dustbin (sample)", category: "Robotics & ATL", description: "The lid opens automatically when a hand comes near.", student: "ATL club", class_name: "VIII", date: d(-8) },
+    { title: "Save Water poster (sample)", category: "Art", description: "First prize in the school drawing competition.", student: "Sample Student", class_name: "VII", date: d(-12) },
+    { title: "Essay: My village, my pride (sample)", category: "Writing", description: "Selected for the block-level essay competition.", student: "Sample Student", class_name: "X", date: d(-20) }];
+  ALUMNI = [
+    { name: "Sample Alumni One", batch: "2008", occupation: "Teacher", place: "Berhampur", message: "Respect your teachers and never stop learning." },
+    { name: "Sample Alumni Two", batch: "2012", occupation: "Engineer", place: "Bhubaneswar", message: "Our school gave me a strong base. Work hard!" },
+    { name: "Sample Alumni Three", batch: "2016", occupation: "Nurse", place: "Paralakhemundi", message: "" }];
+  STAFF = [...STAFF, { name: "Sample Teacher (sample)", designation: "TGT (Arts)", subject: "Odia" }, { name: "Sample Teacher (sample)", designation: "TGT (Science)", subject: "Mathematics" }];
+  renderGallery(); renderStaff(); renderAchievements(); renderCalendar(); renderDownloads(); renderVideos(); renderShowcase(); renderAlumni();
+  document.getElementById("visits").textContent = " · 👁 1,234 visits (sample)";
+  document.getElementById("alum-form").addEventListener("submit", e => { e.stopImmediatePropagation(); e.preventDefault(); document.getElementById("alum-msg").textContent = "✅ (Demo) In the real website this goes to Staff Login for approval."; }, true);
+}
+
 async function loadLive(){
+  if (DEMO) return loadDemo();
   const C = window.SCHOOL_DB || {};
   if (!C.api) return;
   try {
