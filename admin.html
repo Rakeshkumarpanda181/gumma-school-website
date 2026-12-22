@@ -92,6 +92,12 @@
       <button data-tab="notices" class="on">📢 Notices</button>
       <button data-tab="gallery">🖼 Gallery</button>
       <button data-tab="staff">👥 Staff</button>
+      <button data-tab="achievements">🏆 Results</button>
+      <button data-tab="events">📅 Calendar</button>
+      <button data-tab="downloads">📄 Downloads</button>
+      <button data-tab="videos">🎬 Videos</button>
+      <button data-tab="showcase">🤖 Student Corner</button>
+      <button data-tab="alumni">🎓 Alumni</button>
       <button data-tab="account">🔑 Logins</button>
     </div>
 
@@ -151,6 +157,12 @@
         </form></div>
       <div class="card"><h2>Staff list</h2><div id="staff-list"><p class="sub">Loading…</p></div></div>
     </div>
+    <div id="t-achievements" class="hidden"></div>
+    <div id="t-events" class="hidden"></div>
+    <div id="t-downloads" class="hidden"></div>
+    <div id="t-videos" class="hidden"></div>
+    <div id="t-showcase" class="hidden"></div>
+    <div id="t-alumni" class="hidden"></div>
     <!-- ACCOUNT -->
     <div id="t-account" class="hidden">
       <div class="card"><h2>Change my password</h2>
@@ -233,7 +245,8 @@ async function logout(){ try { await api("logout"); } catch (e) {} forgetSession
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
 function showTab(t){
   document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
-  ["notices","gallery","staff","account"].forEach(x => $("t-"+x).classList.toggle("hidden", x !== t));
+  ["notices","gallery","staff","account",...Object.keys(SCHEMAS)].forEach(x => $("t-"+x).classList.toggle("hidden", x !== t));
+  if (SCHEMAS[t]) return loadGeneric(t);
   ({ notices: loadNotices, gallery: loadGallery, staff: loadStaff, account: loadUsers })[t]();
 }
 
@@ -326,18 +339,20 @@ async function loadGallery(){
   let data; try { data = await db.list("gallery"); } catch (e) { $("gallery-list").innerHTML = `<div class="msg err">${esc(e.message)}</div>`; return; }
   data.sort((a, b) => (a.sort - b.sort) || String(a.created_at).localeCompare(String(b.created_at)));
   photos = data;
+  setTimeout(() => { if (!$("album-list")) document.body.insertAdjacentHTML("beforeend", albumDatalist()); else $("album-list").outerHTML = albumDatalist(); });
   $("gallery-list").innerHTML = data.length ? data.map((g, i) => `<div class="item">
     <img class="thumb" src="${esc(/^https?:/.test(g.src) ? g.src : "./" + g.src)}" alt="">
     <div class="main"><input value="${esc(g.caption || "")}" onchange="updPhoto('${g.id}',{caption:this.value})" placeholder="Caption">
       <div class="row" style="margin-top:6px"><select onchange="updPhoto('${g.id}',{size:this.value})"><option value="" ${!g.size ? "selected" : ""}>Normal</option><option value="wide" ${g.size === "wide" ? "selected" : ""}>Wide</option><option value="tall" ${g.size === "tall" ? "selected" : ""}>Tall</option></select>
-      ${g.visible ? "" : '<span class="tag grey" style="flex:0">Hidden</span>'}</div></div>
+      ${g.visible ? "" : '<span class="tag grey" style="flex:0">Hidden</span>'}</div>
+      <input style="margin-top:6px" list="album-list" value="${esc(g.album || "")}" onchange="updPhoto('${g.id}',{album:this.value.trim()})" placeholder="Album (optional)"></div>
     <div class="acts" style="flex-direction:column"><div><button class="btn alt sm" ${i === 0 ? "disabled" : ""} onclick="movePhoto(${i},-1)">▲</button> <button class="btn alt sm" ${i === data.length - 1 ? "disabled" : ""} onclick="movePhoto(${i},1)">▼</button></div>
       <button class="btn alt sm" onclick="updPhoto('${g.id}',{visible:${!g.visible}},true)">${g.visible ? "🙈 Hide" : "👁 Show"}</button>
       <button class="btn warn sm" onclick="delPhoto('${g.id}')">🗑 Delete</button></div></div>`).join("") : '<p class="sub">No photos yet.</p>';
 }
 $("g-files").onchange = () => {
   pending = [...$("g-files").files].filter(f => f.type.startsWith("image/"));
-  $("g-pending").innerHTML = pending.map((f, i) => `<div class="u"><img src="${URL.createObjectURL(f)}"><input id="cap-${i}" placeholder="Caption"><select id="size-${i}" style="margin-top:6px;font-size:.82rem;padding:6px"><option value="">Normal</option><option value="wide">Wide</option><option value="tall">Tall</option></select></div>`).join("");
+  $("g-pending").innerHTML = pending.map((f, i) => `<div class="u"><img src="${URL.createObjectURL(f)}"><input id="cap-${i}" placeholder="Caption"><select id="size-${i}" style="margin-top:6px;font-size:.82rem;padding:6px"><option value="">Normal</option><option value="wide">Wide</option><option value="tall">Tall</option></select><input id="alb-${i}" list="album-list" placeholder="Album (e.g. Sports Day 2026)"></div>`).join("") + albumDatalist();
   $("g-upload").classList.toggle("hidden", !pending.length);
 };
 async function uploadPhotos(){
@@ -347,7 +362,7 @@ async function uploadPhotos(){
     for (let i = 0; i < pending.length; i++) {
       prog("g-prog", Math.round(i / pending.length * 100));
       const url = await uploadFile(await shrinkImage(pending[i]));
-      await db.save("gallery", { src: url, caption: $("cap-" + i).value.trim(), size: $("size-" + i).value, sort: start + i, visible: true });
+      await db.save("gallery", { src: url, caption: $("cap-" + i).value.trim(), size: $("size-" + i).value, album: $("alb-" + i).value.trim(), sort: start + i, visible: true });
     }
     toast(`${pending.length} photo(s) added to the website ✔`);
     pending = []; $("g-files").value = ""; $("g-pending").innerHTML = ""; btn.classList.add("hidden");
@@ -385,6 +400,83 @@ async function moveStaff(i, d){
   try { await db.reorder("staff", ids); } catch (e) { return toast(e.message); } loadStaff();
 }
 async function delStaff(id){ const s = staff.find(x => x.id === id); if (!confirm(`Remove ${s.name} from the staff list?`)) return; try { await db.del("staff", id); } catch (e) { return toast(e.message); } toast("Removed"); loadStaff(); }
+
+/* ---------- album suggestions ---------- */
+function albumDatalist(){ const a = [...new Set(photos.map(p => p.album).filter(Boolean)), "Independence Day", "Republic Day", "Sports Day", "Annual Day", "Science Exhibition", "Classroom", "Campus"]; return `<datalist id="album-list">${[...new Set(a)].map(x => `<option value="${esc(x)}">`).join("")}</datalist>`; }
+
+/* ---------- GENERIC SECTIONS (results, calendar, downloads, videos, student corner, alumni) ---------- */
+const SCHEMAS = {
+  achievements: { title: "Results & achievements", add: "＋ Add result / achievement", flag: "visible", sortable: true,
+    fields: [{ k: "title", label: "Title *", req: 1, ph: "e.g. Class X Board Result 2026" }, { k: "detail", label: "Details", type: "textarea", ph: "e.g. 95% pass · School topper: ... (512 marks)" },
+             { k: "year", label: "Year" }, { k: "icon", label: "Icon", type: "select", opts: ["🏆","🎖","🥇","🌟","📚","🔬","⚽","🎨","🤖"] }, { k: "visible", label: "Show on website", type: "check", def: true }],
+    line: x => [x.icon + " " + x.title, [x.year, x.detail].filter(Boolean).join(" · ")] },
+  events: { title: "Academic calendar", add: "＋ Add exam / holiday / event", flag: "visible",
+    fields: [{ k: "date", label: "Date *", type: "date", req: 1 }, { k: "end_date", label: "End date (for multi-day)", type: "date" }, { k: "title", label: "Title *", req: 1, ph: "e.g. Half-yearly examination" },
+             { k: "type", label: "Type", type: "select", opts: ["Exam","Holiday","Event","PTM","Sports","Other"] }, { k: "detail", label: "Details", ph: "e.g. Classes VI–X" }, { k: "visible", label: "Show on website", type: "check", def: true }],
+    order: (a, b) => String(a.date).localeCompare(String(b.date)), line: x => [x.title, [x.type, dmy(x.date) + (x.end_date ? " – " + dmy(x.end_date) : ""), x.detail].filter(Boolean).join(" · ")] },
+  downloads: { title: "Downloads", add: "＋ Add document", flag: "visible",
+    fields: [{ k: "title", label: "Title *", req: 1, ph: "e.g. Admission form 2027" }, { k: "category", label: "Category", type: "select", opts: ["Forms","Timetables","Syllabus","Circulars","Results","Holiday list","Other"] },
+             { k: "file_url", label: "File (PDF / photo / Word, up to 10 MB) — or paste a link below", type: "file" }, { k: "date", label: "Date", type: "date", def: "today" }, { k: "visible", label: "Show on website", type: "check", def: true }],
+    order: (a, b) => String(b.date).localeCompare(String(a.date)), line: x => [x.title, [x.category, dmy(x.date)].filter(Boolean).join(" · ")] },
+  videos: { title: "Videos", add: "＋ Add YouTube video", flag: "visible", sortable: true,
+    fields: [{ k: "title", label: "Title *", req: 1, ph: "e.g. Republic Day 2027 celebration" }, { k: "youtube", label: "YouTube link *", req: 1, ph: "https://youtu.be/..." }, { k: "visible", label: "Show on website", type: "check", def: true }],
+    line: x => [x.title, x.youtube] },
+  showcase: { title: "Student Corner (Robotics, ATL & student work)", add: "＋ Add project / student work", flag: "visible",
+    fields: [{ k: "title", label: "Title *", req: 1, ph: "e.g. Obstacle-avoiding robot car" }, { k: "category", label: "Category", type: "select", opts: ["Robotics & ATL","Art","Writing","Science","Quiz & Competitions","Other"] },
+             { k: "description", label: "Description", type: "textarea" }, { k: "image", label: "Photo", type: "image" }, { k: "student", label: "Student / team name" }, { k: "class_name", label: "Class", ph: "e.g. IX" },
+             { k: "date", label: "Date", type: "date", def: "today" }, { k: "visible", label: "Show on website", type: "check", def: true }],
+    order: (a, b) => String(b.date).localeCompare(String(a.date)), line: x => [x.title, [x.category, x.student, x.class_name && "Class " + x.class_name].filter(Boolean).join(" · ")] },
+  alumni: { title: "Alumni (approve new registrations)", add: "＋ Add alumni manually", flag: "approved", flagOn: "✅ Approve", flagOff: "🙈 Unapprove",
+    fields: [{ k: "name", label: "Name *", req: 1 }, { k: "batch", label: "Passing-out year *", req: 1 }, { k: "occupation", label: "Occupation" }, { k: "place", label: "Place" }, { k: "message", label: "Message", type: "textarea" }, { k: "approved", label: "Approved (show on website)", type: "check", def: true }],
+    order: (a, b) => (a.approved - b.approved) || String(b.created_at).localeCompare(String(a.created_at)), line: x => [x.name + " (" + x.batch + ")", [x.occupation, x.place, x.message].filter(Boolean).join(" · ")] }
+};
+const GEN = {};
+async function loadGeneric(t){
+  const S = SCHEMAS[t], box = $("t-" + t);
+  if (!box.innerHTML) box.innerHTML = `<button class="btn orange full" onclick="genEdit('${t}')">${S.add}</button><br><br><div class="card" id="gf-${t}" style="display:none"></div><div class="card"><h2>${S.title}</h2><div id="gl-${t}"><p class="sub">Loading…</p></div></div>`;
+  let data; try { data = await db.list(t); } catch (e) { $("gl-" + t).innerHTML = `<div class="msg err">${esc(e.message)}</div>`; return; }
+  data.sort(S.order || ((a, b) => (a.sort - b.sort) || String(a.created_at).localeCompare(String(b.created_at))));
+  GEN[t] = data;
+  $("gl-" + t).innerHTML = data.length ? data.map((x, i) => { const [h, p] = S.line(x); return `<div class="item">${x.image ? `<img class="thumb" src="${esc(x.image)}" alt="">` : ""}<div class="main"><h4>${esc(h)}</h4><p>${esc(p || "")} ${x[S.flag] ? "" : `<span class="tag ${S.flag === "approved" ? "or" : "grey"}">${S.flag === "approved" ? "Waiting for approval" : "Hidden"}</span>`}</p></div>
+    <div class="acts">${S.sortable ? `<button class="btn alt sm" ${i === 0 ? "disabled" : ""} onclick="genMove('${t}',${i},-1)">▲</button><button class="btn alt sm" ${i === data.length - 1 ? "disabled" : ""} onclick="genMove('${t}',${i},1)">▼</button>` : ""}
+    <button class="btn alt sm" onclick="genEdit('${t}','${x.id}')">✏️</button><button class="btn alt sm" onclick="genFlag('${t}','${x.id}')">${x[S.flag] ? (S.flagOff || "🙈 Hide") : (S.flagOn || "👁 Show")}</button><button class="btn warn sm" onclick="genDel('${t}','${x.id}')">🗑</button></div></div>`; }).join("")
+    : '<p class="sub">Nothing added yet.</p>';
+}
+function genEdit(t, id){
+  const S = SCHEMAS[t], x = (GEN[t] || []).find(r => r.id === id) || {}, f = $("gf-" + t);
+  f.innerHTML = `<h2>${id ? "Edit" : "Add"}</h2><form id="gform-${t}">` + S.fields.map(F => {
+    const v = x[F.k] !== undefined ? x[F.k] : (F.def === "today" ? todayISO() : (F.def ?? ""));
+    if (F.type === "check") return `<label class="check"><input type="checkbox" name="${F.k}" ${(id ? x[F.k] : F.def) ? "checked" : ""}> ${F.label}</label>`;
+    if (F.type === "textarea") return `<label>${F.label}</label><textarea name="${F.k}" placeholder="${esc(F.ph || "")}">${esc(v)}</textarea>`;
+    if (F.type === "select") return `<label>${F.label}</label><select name="${F.k}">${F.opts.map(o => `<option ${o === v ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
+    if (F.type === "file" || F.type === "image") return `<label>${F.label}</label><input type="file" name="${F.k}__file" accept="${F.type === "image" ? "image/*" : "application/pdf,image/*,.doc,.docx,.xls,.xlsx"}">${F.type === "file" ? `<input name="${F.k}" value="${esc(v)}" placeholder="…or paste a link (Google Drive, website)" style="margin-top:6px">` : `<input type="hidden" name="${F.k}" value="${esc(v)}">`}${v ? `<p class="sub">Current: <a href="${esc(v)}" target="_blank" rel="noopener">open</a></p>` : ""}`;
+    return `<label>${F.label}</label><input type="${F.type || "text"}" name="${F.k}" value="${esc(v)}" placeholder="${esc(F.ph || "")}" ${F.req ? "required" : ""}>`;
+  }).join("") + `<div class="progress hidden" id="gp-${t}"><div></div></div><br><div class="row"><button class="btn" type="submit">💾 Save</button><button class="btn alt" type="button" onclick="$('gf-${t}').style.display='none'">Cancel</button></div></form>`;
+  f.style.display = "block"; f.scrollIntoView({ behavior: "smooth" });
+  $("gform-" + t).onsubmit = async e => {
+    e.preventDefault(); const fm = e.target, btn = fm.querySelector("button[type=submit]"); btn.disabled = true;
+    try {
+      const row = id ? { id } : {};
+      for (const F of S.fields) {
+        if (F.type === "check") row[F.k] = fm[F.k].checked;
+        else if (F.type === "file" || F.type === "image") {
+          const file = fm[F.k + "__file"].files[0];
+          row[F.k] = fm[F.k].value.trim();
+          if (file) { if (file.size > 10 * 1024 * 1024) throw new Error("File is larger than 10 MB"); prog("gp-" + t, 40); row[F.k] = await uploadFile(file.type.startsWith("image/") ? await shrinkImage(file) : file); prog("gp-" + t, 90); }
+          if (F.type === "file" && !row[F.k]) throw new Error("Choose a file or paste a link");
+        } else row[F.k] = fm[F.k].value.trim();
+        if (F.req && !row[F.k]) throw new Error(F.label.replace(" *", "") + " is required");
+      }
+      if (S.sortable && !id) row.sort = (GEN[t] || []).reduce((a, r) => Math.max(a, r.sort || 0), 0) + 1;
+      await db.save(t, row);
+      toast("Saved — it is now on the website ✔"); f.style.display = "none"; loadGeneric(t);
+    } catch (err) { toast("Error: " + (err.message || err)); }
+    btn.disabled = false; prog("gp-" + t, null);
+  };
+}
+async function genFlag(t, id){ const S = SCHEMAS[t], x = GEN[t].find(r => r.id === id); try { await db.save(t, { id, [S.flag]: !x[S.flag] }); } catch (e) { return toast(e.message); } toast("Updated ✔"); loadGeneric(t); }
+async function genDel(t, id){ const x = GEN[t].find(r => r.id === id); if (!confirm("Delete this permanently?")) return; try { await db.del(t, id); } catch (e) { return toast(e.message); } for (const k of ["file_url", "image"]) if (x[k]) await removeStored(x[k]); toast("Deleted"); loadGeneric(t); }
+async function genMove(t, i, d){ const ids = GEN[t].map(r => r.id); [ids[i], ids[i + d]] = [ids[i + d], ids[i]]; try { await db.reorder(t, ids); } catch (e) { return toast(e.message); } loadGeneric(t); }
 
 /* ---------- LOGINS ---------- */
 async function loadUsers(){

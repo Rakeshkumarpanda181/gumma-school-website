@@ -10,11 +10,18 @@
 
 const TABLES = {
   notices: ["id","date","tag","heading","title","summary","subject","body","signed_by","attachment_url","table_data","is_new","popup","popup_until","visible","created_at","updated_at","updated_by"],
-  gallery: ["id","src","caption","size","sort","visible","created_at"],
+  gallery: ["id","src","caption","size","sort","visible","created_at","album"],
   staff:   ["id","name","designation","subject","sort","created_at"],
-  users:   ["username","salt","hash","created_at"]
+  users:   ["username","salt","hash","created_at"],
+  achievements: ["id","title","detail","year","icon","sort","visible","created_at"],
+  events:  ["id","date","end_date","title","type","detail","visible","created_at"],
+  downloads: ["id","title","category","file_url","date","visible","created_at"],
+  videos:  ["id","title","youtube","date","sort","visible","created_at"],
+  showcase: ["id","title","category","description","image","student","class_name","date","visible","created_at"],
+  alumni:  ["id","name","batch","occupation","place","message","approved","created_at"]
 };
-const BOOL = ["is_new","popup","visible"], JSONF = ["table_data"], INT = ["sort"];
+const CONTENT_TABLES = ["notices","gallery","staff","achievements","events","downloads","videos","showcase","alumni"];
+const BOOL = ["is_new","popup","visible","approved"], JSONF = ["table_data"], INT = ["sort"];
 const SEED = {
  "notices": [
   {
@@ -203,7 +210,15 @@ function setup() {
 /* ------------------------------ web endpoints ------------------------------ */
 function doGet(e) {
   const a = (e && e.parameter && e.parameter.action) || "content";
-  if (a === "content") return out_({ ok: true, data: publicContent_() });
+  if (a === "content") {
+    let visits = 0;
+    if (e.parameter.count === "1") {
+      const l = LockService.getScriptLock();
+      try { l.waitLock(5000); const P = PropertiesService.getScriptProperties(); visits = (+P.getProperty("VISITS") || 0) + 1; P.setProperty("VISITS", String(visits)); } catch (err) {} finally { try { l.releaseLock(); } catch (e2) {} }
+    } else visits = +PropertiesService.getScriptProperties().getProperty("VISITS") || 0;
+    const data = publicContent_(); data.visits = visits;
+    return out_({ ok: true, data: data });
+  }
   return out_({ ok: true, msg: "PM SHRI Gumma website backend is running." });
 }
 
@@ -213,6 +228,7 @@ function doPost(e) {
   try {
     if (req.action === "login") return out_(login_(req.username, req.password));
     if (req.action === "status") return out_({ ok: true, needsFirstUser: readTable_("users").length === 0 });
+    if (req.action === "alumniSubmit") return out_(alumniSubmit_(req));
     if (req.action === "createFirstUser") {
       const lock0 = LockService.getScriptLock(); lock0.waitLock(20000);
       try {
@@ -278,8 +294,28 @@ function changePassword_(user, oldPw, newPw) {
 }
 
 /* ------------------------------ data ------------------------------ */
-function table_(t) { if (["notices","gallery","staff"].indexOf(t) < 0) throw new Error("Unknown table"); return t; }
-function sheet_(t) { return SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty("SHEET_ID")).getSheetByName(t); }
+function table_(t) { if (CONTENT_TABLES.indexOf(t) < 0) throw new Error("Unknown table"); return t; }
+function ensureSheet_(t) {
+  const ss = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty("SHEET_ID"));
+  let sh = ss.getSheetByName(t);
+  if (!sh) { sh = ss.insertSheet(t); sh.getRange(1, 1, sh.getMaxRows(), sh.getMaxColumns()).setNumberFormat("@"); sh.setFrozenRows(1); }
+  const cols = TABLES[t], cur = sh.getRange(1, 1, 1, Math.max(1, sh.getLastColumn())).getValues()[0];
+  if (cur.join("|") !== cols.join("|").slice(0, cur.join("|").length) || cur.length < cols.length) sh.getRange(1, 1, 1, cols.length).setValues([cols]).setFontWeight("bold").setBackground("#e8eef8");
+  return sh;
+}
+function alumniSubmit_(req) {
+  if (req.website) return { ok: true }; // spam trap
+  const clean = function (v, n) { return String(v || "").replace(/[<>]/g, "").trim().slice(0, n); };
+  const row = { name: clean(req.name, 80), batch: clean(req.batch, 20), occupation: clean(req.occupation, 100), place: clean(req.place, 80), message: clean(req.message, 400), approved: false };
+  if (!row.name || !row.batch) return { ok: false, error: "Please enter your name and passing-out year" };
+  const c = CacheService.getScriptCache(), n = +(c.get("alumni_rate") || 0);
+  if (n > 20) return { ok: false, error: "Too many submissions right now. Please try again later." };
+  c.put("alumni_rate", String(n + 1), 600);
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try { saveRow_("alumni", row, "public"); } finally { lock.releaseLock(); }
+  return { ok: true };
+}
+function sheet_(t) { return SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty("SHEET_ID")).getSheetByName(t) || ensureSheet_(t); }
 function fromCell_(k, v) {
   if (BOOL.indexOf(k) >= 0) return v === true || String(v).toLowerCase() === "true";
   if (JSONF.indexOf(k) >= 0) { if (!v) return null; try { return JSON.parse(v); } catch (e) { return null; } }
@@ -293,6 +329,7 @@ function toCell_(k, v) {
 }
 function readTable_(t) {
   const rows = sheet_(t).getDataRange().getValues(), h = rows[0];
+  if (rows.length < 2) return [];
   return rows.slice(1).filter(function (r) { return r.join("") !== ""; }).map(function (r) {
     const o = {}; h.forEach(function (k, i) { o[k] = fromCell_(k, r[i]); }); return o;
   });
@@ -333,7 +370,13 @@ function publicContent_() {
   return {
     notices: readTable_("notices").filter(function (n) { return n.visible; }).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)) || String(b.created_at).localeCompare(String(a.created_at)); }),
     gallery: readTable_("gallery").filter(function (g) { return g.visible; }).sort(bySort),
-    staff: readTable_("staff").sort(bySort)
+    staff: readTable_("staff").sort(bySort),
+    achievements: readTable_("achievements").filter(function (x) { return x.visible; }).sort(bySort),
+    events: readTable_("events").filter(function (x) { return x.visible; }).sort(function (a, b) { return String(a.date).localeCompare(String(b.date)); }),
+    downloads: readTable_("downloads").filter(function (x) { return x.visible; }).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); }),
+    videos: readTable_("videos").filter(function (x) { return x.visible; }).sort(bySort),
+    showcase: readTable_("showcase").filter(function (x) { return x.visible; }).sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); }),
+    alumni: readTable_("alumni").filter(function (x) { return x.approved; }).map(function (x) { return { name: x.name, batch: x.batch, occupation: x.occupation, place: x.place, message: x.message }; })
   };
 }
 

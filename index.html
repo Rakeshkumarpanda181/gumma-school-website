@@ -10,8 +10,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PM SHRI School for Excellence | PM SHRI Government Higher Secondary School, Gumma</title>
 <meta name="description" content="PM SHRI Government Higher Secondary School, Gumma, Gajapati, Odisha — PM SHRI School for Excellence. Balavatika (pre-primary) and Classes I–XII, with +2 (Intermediate) Arts. UDISE 21200207205.">
+<meta name="theme-color" content="#1b2f5e">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/favicon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="PM SHRI Government Higher Secondary School, Gumma">
+<meta property="og:description" content="PM SHRI School for Excellence — Balavatika to Class XII, +2 Arts. Gumma, Gajapati, Odisha. Notices, calendar, gallery and more.">
+<meta property="og:image" content="https://rakeshkumarpanda181.github.io/gumma-school-website/images/main-building.jpg">
+<meta name="keywords" content="PM SHRI Gumma, Government Higher Secondary School Gumma, Gumma school, Gajapati school, Govt High School Gumma, UDISE 21200207205">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700;900&family=Noto+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700;900&family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Oriya:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
   :root{
     --green:#1b2f5e; --green-2:#2a4a8c; --green-soft:#e8eef8;
@@ -29,11 +38,13 @@
   body{transition:background .3s,color .3s}
   *{box-sizing:border-box;margin:0;padding:0}
   html{scroll-behavior:smooth}
-  body{font-family:'Noto Sans',system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.65}
+  body{font-family:'Noto Sans','Noto Sans Oriya',system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.65}
   a{color:var(--green-2)}
   img{max-width:100%;display:block}
   .wrap{width:min(1120px,92%);margin-inline:auto}
-  h1,h2,h3{font-family:'Merriweather',Georgia,serif;line-height:1.25}
+  h1,h2,h3{font-family:'Merriweather','Noto Sans Oriya',Georgia,serif;line-height:1.25}
+  html[lang=or] h1,html[lang=or] h2,html[lang=or] h3,html[lang=or] .brand strong{font-family:'Noto Sans Oriya','Noto Sans',sans-serif;font-weight:700}
+  .lang-btn{background:var(--green-soft);border:1px solid var(--line);color:var(--ink);height:42px;padding:0 12px;border-radius:999px;cursor:pointer;font-weight:700;font-size:.85rem;font-family:'Noto Sans Oriya','Noto Sans',sans-serif;white-space:nowrap}
   h2{font-size:clamp(1.6rem,3vw,2.1rem);color:var(--green)}
   .eyebrow{font-size:.78rem;letter-spacing:.14em;text-transform:uppercase;color:var(--saffron);font-weight:700;margin-bottom:.4rem}
   section{padding:72px 0;scroll-margin-top:80px}
@@ -209,6 +220,86 @@
   @media (min-width:901px) and (max-width:1240px){nav a{padding:8px 9px}}
   nav a.nav-login:hover{background:var(--green);color:#fff}
   @media (max-width:900px){nav a.nav-login{margin:6px 0 4px;text-align:center}}
+  /* dropdown menu */
+  nav li.more{position:relative}
+  nav li.more>button{all:unset;cursor:pointer;display:block;white-space:nowrap;padding:8px 12px;border-radius:8px;font-weight:500;font-size:.93rem;color:var(--ink)}
+  nav li.more>button:hover,nav li.more:focus-within>button{background:var(--green-soft);color:var(--green)}
+  nav .submenu{list-style:none;position:absolute;top:100%;right:0;min-width:210px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 30px var(--shadow);padding:6px;display:none;flex-direction:column;z-index:60}
+  nav li.more:hover .submenu,nav li.more:focus-within .submenu,nav li.more.open .submenu{display:flex}
+  nav .submenu a{padding:9px 12px}
+  @media (max-width:900px){nav li.more>button{display:none}nav .submenu{display:flex;position:static;box-shadow:none;border:0;padding:0;min-width:0}}
+  /* filter chips */
+  .fchips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+  .fchip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 14px;font-size:.86rem;font-weight:600;cursor:pointer;font-family:inherit}
+  .fchip.on{background:var(--green);border-color:var(--green);color:#fff}
+  .empty{color:var(--muted);background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:18px;text-align:center}
+  /* timeline */
+  .timeline{margin-top:26px;border-left:3px solid var(--saffron);padding-left:20px}
+  .timeline h4{color:var(--green);margin-bottom:10px}
+  .tl{position:relative;margin-bottom:14px}
+  .tl::before{content:"";position:absolute;left:-28px;top:4px;width:13px;height:13px;border-radius:50%;background:var(--card);border:3px solid var(--saffron)}
+  .tl b{display:block;color:var(--saffron);font-size:.85rem;letter-spacing:.04em}
+  .tl span{font-size:.93rem}
+  /* calendar */
+  .cal-wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:24px}
+  @media (max-width:900px){.cal-wrap{grid-template-columns:1fr}}
+  .cal{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .cal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+  .cal-head b{font-family:'Merriweather',serif;color:var(--green)}
+  .cal-head button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;width:36px;height:36px;cursor:pointer;font-size:1.1rem}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+  .cal-grid .dn{font-size:.72rem;font-weight:700;color:var(--muted);padding:4px 0}
+  .cal-grid .d{aspect-ratio:1;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.85rem;position:relative}
+  .cal-grid .d.today{outline:2px solid var(--saffron)}
+  .cal-grid .d.has{cursor:pointer;font-weight:700}
+  .cal-grid .d i{display:block;width:6px;height:6px;border-radius:50%;margin-top:2px}
+  .ev-list{display:flex;flex-direction:column;gap:10px}
+  .ev{display:flex;gap:12px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--c,#1b2f5e);border-radius:10px;padding:12px}
+  .ev .when{min-width:64px;text-align:center;font-weight:800;color:var(--c,#1b2f5e);line-height:1.2}
+  .ev .when small{display:block;font-weight:600;font-size:.72rem;text-transform:uppercase}
+  .ev h4{font-size:.95rem}
+  .ev p{font-size:.85rem;color:var(--muted)}
+  .legend{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px;font-size:.78rem;color:var(--muted)}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:middle}
+  /* downloads */
+  .dl-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+  .dl{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .dl .ic{font-size:1.8rem}
+  .dl h4{font-size:.95rem}
+  .dl p{font-size:.78rem;color:var(--muted)}
+  .dl a.get{margin-left:auto;background:var(--green);color:#fff;text-decoration:none;border-radius:8px;padding:8px 12px;font-size:.82rem;font-weight:700;white-space:nowrap}
+  /* videos */
+  .vids{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+  .vid{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .vid .frame{position:relative;aspect-ratio:16/9;background:#000;cursor:pointer}
+  .vid .frame img{width:100%;height:100%;object-fit:cover;opacity:.85}
+  .vid .frame::after{content:"▶";position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;background:rgba(155,28,49,.92);color:#fff;display:grid;place-items:center;font-size:1.6rem}
+  .vid iframe{width:100%;height:100%;border:0;position:absolute;inset:0}
+  .vid h4{padding:10px 12px;font-size:.92rem}
+  /* showcase */
+  .show-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+  .show{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .show img{width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--green-soft);cursor:zoom-in}
+  .show .b{padding:12px 14px}
+  .show .cat{font-size:.72rem;font-weight:700;color:var(--saffron);text-transform:uppercase;letter-spacing:.05em}
+  .show h4{font-size:1rem;color:var(--green);margin:2px 0 4px}
+  .show p{font-size:.86rem;color:var(--muted)}
+  .show small{display:block;margin-top:6px;font-size:.8rem;font-weight:600}
+  /* alumni */
+  .alum-wrap{display:grid;grid-template-columns:1.3fr 1fr;gap:24px}
+  @media (max-width:900px){.alum-wrap{grid-template-columns:1fr}}
+  .alum-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;align-content:start}
+  .alum{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+  .alum h4{color:var(--green)}
+  .alum small{color:var(--saffron);font-weight:700}
+  .alum p{font-size:.85rem;color:var(--muted);margin-top:4px}
+  .form-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+  .form-card label{display:block;font-size:.84rem;font-weight:600;margin:10px 0 4px}
+  .form-card input,.form-card textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font-size:.95rem;font-family:inherit;background:var(--bg);color:var(--ink)}
+  .form-card textarea{min-height:80px}
+  .form-card .hp{position:absolute;left:-5000px}
+  .form-msg{margin-top:10px;font-size:.9rem;font-weight:600}
+  .visits{opacity:.8}
   /* header tools */
   .tools{display:flex;align-items:center;gap:8px}
   .theme-btn{background:var(--green-soft);border:1px solid var(--line);color:var(--ink);width:42px;height:42px;border-radius:50%;cursor:pointer;font-size:1.15rem;display:grid;place-items:center;transition:transform .3s}
@@ -344,6 +435,8 @@
     .brand small{display:none}
     .brand strong{font-size:.8rem}
     .theme-btn,.menu-btn{width:40px;height:40px;padding:0}
+    .lang-btn{height:40px;padding:0 9px;font-size:.78rem}
+    .tools{gap:5px}
     .hero{padding:54px 0 70px}
     .hero h1{font-size:2rem}
     .hero p.lead{font-size:.98rem}
@@ -400,6 +493,7 @@
       </div>
     </a>
     <div class="tools" style="order:3">
+      <button class="lang-btn" id="lang-btn" type="button" aria-label="Switch language">ଓଡ଼ିଆ</button>
       <button class="theme-btn" id="theme-btn" aria-label="Switch dark / light theme" title="Dark / Light theme">🌙</button>
       <button class="menu-btn" aria-label="Open menu" onclick="document.querySelector('nav').classList.toggle('open')">☰</button>
     </div>
@@ -407,11 +501,21 @@
       <ul>
         <li><a href="#about">About</a></li>
         <li><a href="#academics">Academics</a></li>
-        <li><a href="#facilities">Facilities</a></li>
         <li><a href="#notices">Notices</a></li>
+        <li><a href="#calendar">Calendar</a></li>
         <li><a href="#gallery-section">Gallery</a></li>
-        <li><a href="#staff">Staff</a></li>
-        <li><a href="#contact">Contact</a></li>
+        <li class="more"><button type="button" aria-haspopup="true" onclick="this.parentElement.classList.toggle('open')">More ▾</button>
+          <ul class="submenu">
+            <li><a href="#facilities">Facilities</a></li>
+            <li><a href="#results">Results &amp; Achievements</a></li>
+            <li><a href="#downloads">Downloads</a></li>
+            <li><a href="#student-corner">Student Corner</a></li>
+            <li id="nav-videos" hidden><a href="#videos">Videos</a></li>
+            <li><a href="#staff">Staff</a></li>
+            <li><a href="#alumni">Alumni</a></li>
+            <li><a href="#contact">Contact</a></li>
+          </ul>
+        </li>
         <li><a href="admin.html" class="nav-login">🔐 Staff Login</a></li>
       </ul>
     </nav>
@@ -478,6 +582,13 @@
       <div class="vision">
         <div><h4>Our Vision</h4><p>Every child of Gumma learns with confidence, curiosity and good values.</p></div>
         <div><h4>Our Mission</h4><p>Quality, inclusive education that blends strong basics with modern skills.</p></div>
+      </div>
+      <div class="timeline">
+        <h4>Our Journey</h4>
+        <div class="tl"><b>1964</b><span>School established at Gumma, Gajapati</span></div>
+        <div class="tl"><b>2024</b><span>Upgraded to Higher Secondary School (+2 Arts)</span></div>
+        <div class="tl"><b>PM SHRI</b><span>Selected under the PM SHRI scheme as a School for Excellence</span></div>
+        <div class="tl"><b>TODAY</b><span>Balavatika to Class XII, robotics lab, smart classrooms and digital e-library</span></div>
       </div>
       <figure class="about-photo"><img src="images/main-gate.jpg" alt="Main gate of PM SHRI Government Higher Secondary School, Gumma" loading="lazy"><figcaption>Main gate of the school</figcaption></figure>
     </div>
@@ -592,6 +703,34 @@
   </div>
 </section>
 
+<section id="calendar">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Academic Calendar</p>
+      <h2>Exams, holidays &amp; events</h2>
+    </div>
+    <div class="cal-wrap">
+      <div class="cal">
+        <div class="cal-head"><button type="button" aria-label="Previous month" onclick="calMove(-1)">‹</button><b id="cal-title"></b><button type="button" aria-label="Next month" onclick="calMove(1)">›</button></div>
+        <div class="cal-grid" id="cal-grid"></div>
+        <div class="legend" id="cal-legend"></div>
+      </div>
+      <div><h3 style="color:var(--green);margin-bottom:12px;font-size:1.1rem" id="ev-head">Upcoming</h3><div class="ev-list" id="ev-list"></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="downloads" class="alt">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Downloads</p>
+      <h2>Forms, timetables &amp; documents</h2>
+    </div>
+    <div class="fchips" id="dl-filter"></div>
+    <div class="dl-list" id="dl-list"></div>
+  </div>
+</section>
+
 <section id="gallery-section">
   <div class="wrap">
     <div class="section-head">
@@ -599,7 +738,30 @@
       <h2>Life at our school</h2>
       <p>Click any photo to see it larger.</p>
     </div>
+    <div class="fchips" id="album-filter"></div>
     <div class="gallery" id="gallery"></div>
+  </div>
+</section>
+
+<section id="videos" class="alt" hidden>
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Videos</p>
+      <h2>School events on video</h2>
+    </div>
+    <div class="vids" id="vid-list"></div>
+  </div>
+</section>
+
+<section id="student-corner">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Student Corner</p>
+      <h2>Robotics, ATL &amp; student work</h2>
+      <p>Projects from our robotics lab and Atal Tinkering Lab, and the best drawings, writing and competition results from our students.</p>
+    </div>
+    <div class="fchips" id="show-filter"></div>
+    <div class="show-grid" id="show-list"></div>
   </div>
 </section>
 
@@ -623,13 +785,40 @@
         <tbody id="staff-list"></tbody>
       </table>
     </div>
+  </div>
+</section>
 
-    <div class="ach">
-      <div class="section-head" style="margin-bottom:20px">
-        <p class="eyebrow">Achievements</p>
-        <h2>Results &amp; student achievements</h2>
-      </div>
-      <div class="cards" id="achievements"></div>
+<section id="results" class="alt">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Results &amp; Achievements</p>
+      <h2>Our pride</h2>
+    </div>
+    <div class="cards" id="achievements"></div>
+  </div>
+</section>
+
+<section id="alumni">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Alumni</p>
+      <h2>Our former students</h2>
+      <p>Studied at our school? Tell us where you are now and inspire our students.</p>
+    </div>
+    <div class="alum-wrap">
+      <div class="alum-list" id="alum-list"></div>
+      <form class="form-card" id="alum-form" autocomplete="on">
+        <h3 style="color:var(--green);font-size:1.05rem">Register as alumni</h3>
+        <label>Full name *</label><input name="name" required maxlength="80">
+        <label>Passing-out year *</label><input name="batch" required maxlength="20" placeholder="e.g. 2015 (Class X)">
+        <label>What do you do now?</label><input name="occupation" maxlength="100" placeholder="e.g. Teacher, Engineer, Student at ...">
+        <label>Where do you live?</label><input name="place" maxlength="80">
+        <label>Message for students</label><textarea name="message" maxlength="400"></textarea>
+        <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <br><br><button class="btn btn-primary" style="border:0;cursor:pointer" type="submit">Submit</button>
+        <p class="form-msg" id="alum-msg"></p>
+        <p style="font-size:.78rem;color:var(--muted);margin-top:6px">Your entry appears after approval by the school. Do not share phone numbers or addresses here.</p>
+      </form>
     </div>
   </div>
 </section>
@@ -670,6 +859,8 @@
           <li><a href="#about">About</a></li>
           <li><a href="#academics">Academics</a></li>
           <li><a href="#notices">Notices</a></li>
+          <li><a href="#calendar">Calendar</a></li>
+          <li><a href="#downloads">Downloads</a></li>
           <li><a href="#gallery-section">Gallery</a></li>
           <li><a href="#contact">Contact</a></li>
         </ul>
@@ -684,7 +875,7 @@
       </div>
     </div>
     <div class="bottom">
-      <span>© <span id="yr"></span> PM SHRI Government Higher Secondary School, Gumma</span>
+      <span>© <span id="yr"></span> PM SHRI Government Higher Secondary School, Gumma · <a href="privacy.html">Privacy</a><span class="visits" id="visits"></span></span>
       <span>Website designed &amp; developed by Rakesh Kumar Panda &amp; K Tirupathi Rao <a class="dev-contact" href="https://www.ktrdata.in/#contact" target="_blank" rel="noopener">📩 Contact</a></span>
     </div>
   </div>
@@ -812,11 +1003,8 @@ let STAFF = [
 ];
 
 // Results & achievements
-const ACHIEVEMENTS = [
-  { icon: "🏆", title: "[Class X board result — year]", text: "[Pass percentage / toppers]" },
-  { icon: "🎖", title: "[Class XII board result — year]", text: "[Pass percentage / toppers]" },
-  { icon: "🌟", title: "[Student achievement]", text: "[Competition, sports, science fair, etc.]" },
-];
+// (Results, calendar, downloads, videos, student corner and alumni are managed from Staff Login.)
+let ACHIEVEMENTS = [], EVENTS = [], DOWNLOADS = [], VIDEOS = [], SHOWCASE = [], ALUMNI = [];
 
 /* ============================================================ */
 
@@ -860,6 +1048,7 @@ function openNotice(i){
     ${n.signedBy ? `<div class="notice-sign">${paras(n.signedBy)}</div>` : ""}
     ${n.attachment ? (/\.(jpe?g|png|webp|gif)(\?|$)|lh3\.googleusercontent\.com/i.test(n.attachment) ? `<a href="${esc(n.attachment)}" target="_blank" rel="noopener"><img src="${esc(n.attachment)}" alt="Attached notice" style="width:100%;border-radius:8px;margin-top:12px;border:1px solid var(--line)"></a>` : `<p style="margin-top:12px"><a class="btn-sm btn-print" style="display:inline-block;text-decoration:none" href="${esc(n.attachment)}" target="_blank" rel="noopener">📎 Open attached notice (PDF)</a></p>`) : ""}
     <div class="modal-actions">
+      <a class="btn-sm" style="background:#25d366;color:#fff;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(n.title + " — " + location.origin + location.pathname + "#notice-" + i)}">🟢 WhatsApp</a>
       <button class="btn-sm btn-print" onclick="shareNotice(${i})">🔗 Share</button>
       <button class="btn-sm btn-print" onclick="window.print()">🖨 Print</button>
       <button class="btn-sm btn-ok" onclick="closeNotice()">OK, got it</button>
@@ -891,18 +1080,24 @@ function autoPopup(){
 }
 function openFromHash(){ if (/^#notice-\d+$/.test(location.hash)) { const i = +location.hash.slice(8); if (NOTICES[i] && (NOTICES[i].body || NOTICES[i].attachment)) setTimeout(() => openNotice(i), 400); } }
 
-function renderGallery(){ document.getElementById("gallery").innerHTML = GALLERY.map((g, i) =>
+let GVIEW = GALLERY, ALBUM = "All";
+function renderGallery(){
+  const albums = [...new Set(GALLERY.map(g => g.album).filter(Boolean))];
+  document.getElementById("album-filter").innerHTML = albums.length ? ["All", ...albums].map(a => `<button type="button" class="fchip${a === ALBUM ? " on" : ""}" onclick="ALBUM=this.dataset.a;renderGallery()" data-a="${esc(a)}">${a === "All" ? "📷 All photos" : esc(a)}</button>`).join("") : "";
+  if (ALBUM !== "All" && !albums.includes(ALBUM)) ALBUM = "All";
+  GVIEW = ALBUM === "All" ? GALLERY : GALLERY.filter(g => g.album === ALBUM);
+  document.getElementById("gallery").innerHTML = GVIEW.map((g, i) =>
   `<figure class="${esc(g.size || "")}" onclick="openLB(${i})"><img src="${esc(g.src)}" alt="${esc(g.caption)}" loading="lazy"><figcaption>${esc(g.caption)}</figcaption></figure>`
 ).join(""); }
 renderGallery();
 let lbIndex = 0;
 const lb = document.getElementById("lightbox");
-function showLB(){ const g = GALLERY[lbIndex]; document.getElementById("lb-img").src = g.src; document.getElementById("lb-img").alt = g.caption; document.getElementById("lb-cap").textContent = g.caption; }
+function showLB(){ const g = GVIEW[lbIndex]; document.getElementById("lb-img").src = g.src; document.getElementById("lb-img").alt = g.caption; document.getElementById("lb-cap").textContent = g.caption; }
 function openLB(i){ lbIndex = i; showLB(); lb.classList.add("open"); }
 function closeLB(){ lb.classList.remove("open"); }
 function openPrincipal(){ document.getElementById("lb-img").src = "images/principal.jpg?v=2"; document.getElementById("lb-img").alt = "Ampolu Ravi Kumar, Principal-cum-Headmaster"; document.getElementById("lb-cap").textContent = "Ampolu Ravi Kumar, Principal-cum-Headmaster"; lb.classList.add("open"); }
 function openBanner(){ document.getElementById("lb-img").src = "images/pm-shri-banner.jpg?v=3"; document.getElementById("lb-img").alt = "PM SHRI School for Excellence banner"; document.getElementById("lb-cap").textContent = "PM SHRI School for Excellence"; lb.classList.add("open"); }
-function stepLB(d){ lbIndex = (lbIndex + d + GALLERY.length) % GALLERY.length; showLB(); }
+function stepLB(d){ lbIndex = (lbIndex + d + GVIEW.length) % GVIEW.length; showLB(); }
 lb.addEventListener("click", e => { if (e.target === lb) closeLB(); });
 document.addEventListener("keydown", e => { if (!lb.classList.contains("open")) return; if (e.key === "Escape") closeLB(); if (e.key === "ArrowLeft") stepLB(-1); if (e.key === "ArrowRight") stepLB(1); });
 
@@ -911,9 +1106,94 @@ function renderStaff(){ document.getElementById("staff-list").innerHTML = STAFF.
 ).join(""); }
 renderStaff();
 
-document.getElementById("achievements").innerHTML = ACHIEVEMENTS.map(a =>
-  `<div class="card"><div class="ic">${a.icon}</div><h3>${esc(a.title)}</h3><p>${esc(a.text)}</p></div>`
-).join("");
+function renderAchievements(){
+  document.getElementById("achievements").innerHTML = ACHIEVEMENTS.length ? ACHIEVEMENTS.map(a =>
+    `<div class="card"><div class="ic">${esc(a.icon || "🏆")}</div><h3>${esc(a.title)}</h3><p>${esc(a.detail || "")}${a.year ? ` <b>(${esc(a.year)})</b>` : ""}</p></div>`).join("")
+    : '<p class="empty" style="grid-column:1/-1">Board results and student achievements will be published here soon.</p>';
+}
+renderAchievements();
+
+// ---- academic calendar ----
+const EV_COLORS = { Exam: "#9b1c31", Holiday: "#0e7490", Event: "#6d28d9", PTM: "#b45309", Sports: "#2563eb", Other: "#475569" };
+let calY = new Date().getFullYear(), calM = new Date().getMonth();
+const isoOf = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const evOn = iso => EVENTS.filter(e => e.date <= iso && (e.end_date || e.date) >= iso);
+function calMove(d){ calM += d; if (calM < 0) { calM = 11; calY--; } if (calM > 11) { calM = 0; calY++; } renderCalendar(); }
+function renderCalendar(selected){
+  const first = new Date(calY, calM, 1), days = new Date(calY, calM + 1, 0).getDate(), today = isoOf(new Date());
+  document.getElementById("cal-title").textContent = first.toLocaleString("en-IN", { month: "long", year: "numeric" });
+  let h = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(d => `<div class="dn">${d}</div>`).join("");
+  for (let i = 0; i < first.getDay(); i++) h += "<div></div>";
+  for (let d = 1; d <= days; d++) {
+    const iso = isoOf(new Date(calY, calM, d)), evs = evOn(iso);
+    const bg = evs.length ? `background:${EV_COLORS[evs[0].type] || EV_COLORS.Other}22` : "";
+    h += `<div class="d${iso === today ? " today" : ""}${evs.length ? " has" : ""}" style="${bg}" ${evs.length ? `onclick="showDay('${iso}')" title="${esc(evs.map(e => e.title).join(", "))}"` : ""}>${d}${evs.length ? `<i style="background:${EV_COLORS[evs[0].type] || EV_COLORS.Other}"></i>` : ""}</div>`;
+  }
+  document.getElementById("cal-grid").innerHTML = h;
+  document.getElementById("cal-legend").innerHTML = Object.entries(EV_COLORS).map(([k, c]) => `<span><i style="background:${c}"></i>${k}</span>`).join("");
+  if (!selected) listEvents(EVENTS.filter(e => (e.end_date || e.date) >= today).slice(0, 8), "Upcoming");
+}
+function showDay(iso){ listEvents(evOn(iso), "On " + iso.split("-").reverse().join(".")); }
+function listEvents(list, head){
+  document.getElementById("ev-head").textContent = head;
+  document.getElementById("ev-list").innerHTML = list.length ? list.map(e => { const d = new Date(e.date + "T00:00:00"); return `<div class="ev" style="--c:${EV_COLORS[e.type] || EV_COLORS.Other}"><div class="when">${d.getDate()}<small>${M[d.getMonth()]}</small></div>
+    <div><h4>${esc(e.title)}</h4><p>${esc(e.type || "")}${e.end_date && e.end_date !== e.date ? " · till " + e.end_date.split("-").reverse().join(".") : ""}${e.detail ? " · " + esc(e.detail) : ""}</p></div></div>`; }).join("")
+    : '<p class="empty">No events listed yet.</p>';
+}
+renderCalendar();
+
+// ---- downloads ----
+let DLCAT = "All";
+function renderDownloads(){
+  const cats = [...new Set(DOWNLOADS.map(d => d.category).filter(Boolean))];
+  if (DLCAT !== "All" && !cats.includes(DLCAT)) DLCAT = "All";
+  document.getElementById("dl-filter").innerHTML = cats.length > 1 ? ["All", ...cats].map(c => `<button type="button" class="fchip${c === DLCAT ? " on" : ""}" data-c="${esc(c)}" onclick="DLCAT=this.dataset.c;renderDownloads()">${esc(c)}</button>`).join("") : "";
+  const list = DLCAT === "All" ? DOWNLOADS : DOWNLOADS.filter(d => d.category === DLCAT);
+  document.getElementById("dl-list").innerHTML = list.length ? list.map(d => `<div class="dl"><span class="ic">${/\.pdf|drive\.google/i.test(d.file_url) ? "📄" : "📎"}</span><div><h4>${esc(d.title)}</h4><p>${esc(d.category || "Document")}${d.date ? " · " + d.date.split("-").reverse().join(".") : ""}</p></div><a class="get" href="${esc(d.file_url)}" target="_blank" rel="noopener">⬇ Open</a></div>`).join("")
+    : '<p class="empty" style="grid-column:1/-1">Forms and documents will be available here soon.</p>';
+}
+renderDownloads();
+
+// ---- videos (YouTube) ----
+const ytId = u => { const m = String(u || "").match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/); return m ? m[1] : (/^[\w-]{11}$/.test(u) ? u : null); };
+function renderVideos(){
+  const list = VIDEOS.map(v => ({ ...v, vid: ytId(v.youtube) })).filter(v => v.vid);
+  document.getElementById("videos").hidden = !list.length; document.getElementById("nav-videos").hidden = !list.length;
+  document.getElementById("vid-list").innerHTML = list.map(v => `<div class="vid"><div class="frame" onclick="this.innerHTML='<iframe src=&quot;https://www.youtube-nocookie.com/embed/${v.vid}?autoplay=1&quot; allow=&quot;autoplay; encrypted-media; picture-in-picture&quot; allowfullscreen title=&quot;${esc(v.title)}&quot;></iframe>';this.onclick=null"><img src="https://i.ytimg.com/vi/${v.vid}/hqdefault.jpg" alt="" loading="lazy"></div><h4>${esc(v.title)}</h4></div>`).join("");
+}
+renderVideos();
+
+// ---- student corner ----
+let SHCAT = "All";
+function renderShowcase(){
+  const cats = [...new Set(SHOWCASE.map(x => x.category).filter(Boolean))];
+  if (SHCAT !== "All" && !cats.includes(SHCAT)) SHCAT = "All";
+  document.getElementById("show-filter").innerHTML = cats.length > 1 ? ["All", ...cats].map(c => `<button type="button" class="fchip${c === SHCAT ? " on" : ""}" data-c="${esc(c)}" onclick="SHCAT=this.dataset.c;renderShowcase()">${esc(c)}</button>`).join("") : "";
+  const list = SHCAT === "All" ? SHOWCASE : SHOWCASE.filter(x => x.category === SHCAT);
+  document.getElementById("show-list").innerHTML = list.length ? list.map(x => `<div class="show">${x.image ? `<img src="${esc(x.image)}" alt="${esc(x.title)}" loading="lazy" onclick="document.getElementById('lb-img').src=this.src;document.getElementById('lb-cap').textContent=this.alt;lb.classList.add('open')">` : ""}<div class="b"><span class="cat">${esc(x.category || "")}</span><h4>${esc(x.title)}</h4><p>${esc(x.description || "")}</p>${x.student ? `<small>👩‍🎓 ${esc(x.student)}${x.class_name ? " · Class " + esc(x.class_name) : ""}</small>` : ""}</div></div>`).join("")
+    : '<p class="empty" style="grid-column:1/-1">🤖 Robotics &amp; ATL projects and student work will be showcased here soon.</p>';
+}
+renderShowcase();
+
+// ---- alumni ----
+function renderAlumni(){
+  document.getElementById("alum-list").innerHTML = ALUMNI.length ? ALUMNI.map(a => `<div class="alum"><h4>${esc(a.name)}</h4><small>Batch ${esc(a.batch)}</small>${a.occupation || a.place ? `<p>💼 ${esc([a.occupation, a.place].filter(Boolean).join(" · "))}</p>` : ""}${a.message ? `<p>“${esc(a.message)}”</p>` : ""}</div>`).join("")
+    : '<p class="empty" style="grid-column:1/-1">Be the first former student to register!</p>';
+}
+renderAlumni();
+document.getElementById("alum-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = e.target, msg = document.getElementById("alum-msg"), C = window.SCHOOL_DB || {};
+  if (!C.api) { msg.textContent = "Registration is not available right now."; return; }
+  const data = Object.fromEntries(new FormData(f).entries());
+  f.querySelector("button").disabled = true; msg.textContent = "Sending…";
+  try {
+    const j = await fetch(C.api, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "alumniSubmit", ...data }) }).then(r => r.json());
+    if (!j.ok) throw new Error(j.error);
+    msg.style.color = "#15803d"; msg.textContent = "✅ Thank you! Your entry will appear after approval by the school."; f.reset();
+  } catch (err) { msg.style.color = "#b42318"; msg.textContent = "❌ " + (err.message || "Could not send. Please try again."); }
+  f.querySelector("button").disabled = false;
+});
 
 // hover preview pop-up for notices
 const peek = document.getElementById("peek");
@@ -969,7 +1249,7 @@ const INFO = {
   "Green & Sustainable": { icon: "🌱", text: `<p>A clean, green campus and environmental education for a sustainable future.</p>` }
 };
 const boxes = [...document.querySelectorAll(".level, .chip, .pillar")];
-const keyOf = el => (el.querySelector("b") ? el.querySelector("b").textContent : el.textContent.replace(/^[^A-Za-z+]+/, "")).trim();
+const keyOf = el => el.dataset.key || (el.querySelector("b") ? el.querySelector("b").textContent : el.textContent.replace(/^[^A-Za-z+]+/, "")).trim();
 const ip = document.getElementById("info-pop");
 let ipIndex = 0, ipFrom = null;
 function openInfo(k){
@@ -987,7 +1267,7 @@ function openInfo(k){
 function closeInfo(){ ip.classList.remove("open"); document.body.style.overflow = ""; if (ipFrom) ipFrom.focus(); }
 function stepInfo(d){ openInfo((ipIndex + d + boxes.length) % boxes.length); }
 boxes.forEach((el, k) => {
-  el.classList.add("clickable"); el.tabIndex = 0; el.setAttribute("role", "button");
+  el.dataset.key = keyOf(el); el.classList.add("clickable"); el.tabIndex = 0; el.setAttribute("role", "button");
   el.addEventListener("click", () => openInfo(k));
   el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openInfo(k); } });
 });
@@ -1025,19 +1305,38 @@ async function loadLive(){
   const C = window.SCHOOL_DB || {};
   if (!C.api) return;
   try {
-    const res = await fetch(C.api + "?action=content&t=" + Date.now());
+    let first = false; try { first = !sessionStorage.getItem("counted"); sessionStorage.setItem("counted", "1"); } catch (e) {}
+    const res = await fetch(C.api + "?action=content" + (first ? "&count=1" : "") + "&t=" + Date.now());
     const j = await res.json(); if (!j.ok) throw new Error(j.error || "failed");
     const { notices: n, gallery: g, staff: st } = j.data;
     NOTICES = n.map(x => ({ date: x.date, tag: x.tag, heading: x.heading, title: x.title, text: x.summary || "", subject: x.subject, body: x.body, signedBy: x.signed_by, attachment: x.attachment_url, table: x.table_data, isNew: x.is_new, popup: x.popup, popupUntil: x.popup_until }));
-    if (g.length) GALLERY = g.map(x => ({ src: x.src, caption: x.caption || "", size: x.size || "" }));
+    if (g.length) GALLERY = g.map(x => ({ src: x.src, caption: x.caption || "", size: x.size || "", album: x.album || "" }));
     if (st.length) STAFF = st.map(x => ({ name: x.name, designation: x.designation || "", subject: x.subject || "" }));
-    renderNotices(); renderGallery(); renderStaff();
+    const D = j.data;
+    ACHIEVEMENTS = D.achievements || []; EVENTS = D.events || []; DOWNLOADS = D.downloads || []; VIDEOS = D.videos || []; SHOWCASE = D.showcase || []; ALUMNI = D.alumni || [];
+    renderNotices(); renderGallery(); renderStaff(); renderAchievements(); renderCalendar(); renderDownloads(); renderVideos(); renderShowcase(); renderAlumni();
+    if (D.visits) document.getElementById("visits").textContent = " · 👁 " + Number(D.visits).toLocaleString("en-IN") + " visits";
   } catch (e) { console.warn("Live content not loaded, showing built-in content", e); }
 }
 loadLive().finally(() => { autoPopup(); openFromHash(); });
 
+// ---- Odia / English language switch ----
+const OR = {"About": "ପରିଚୟ", "Academics": "ଶିକ୍ଷା", "Notices": "ବିଜ୍ଞପ୍ତି", "Calendar": "କ୍ୟାଲେଣ୍ଡର", "Gallery": "ଗ୍ୟାଲେରୀ", "More ▾": "ଅଧିକ ▾", "Facilities": "ସୁବିଧା", "Results &amp; Achievements": "ଫଳାଫଳ ଓ ସଫଳତା", "Downloads": "ଡାଉନଲୋଡ୍", "Student Corner": "ଛାତ୍ରଛାତ୍ରୀ କୋଣ", "Videos": "ଭିଡିଓ", "Staff": "କର୍ମଚାରୀ", "Alumni": "ପୂର୍ବତନ ଛାତ୍ରଛାତ୍ରୀ", "Contact": "ଯୋଗାଯୋଗ", "🔐 Staff Login": "🔐 କର୍ମଚାରୀ ଲଗଇନ୍", "Gumma Block, Gajapati District, Odisha · Since 1964": "ଗୁମ୍ମା ବ୍ଲକ, ଗଜପତି ଜିଲ୍ଲା, ଓଡ଼ିଶା · ୧୯୬୪ ଠାରୁ", "PM SHRI Government Higher Secondary School, Gumma": "ପିଏମ୍ ଶ୍ରୀ ସରକାରୀ ଉଚ୍ଚ ମାଧ୍ୟମିକ ବିଦ୍ୟାଳୟ, ଗୁମ୍ମା", "<i>Empowering Minds · Building Futures.</i> A co-educational government school in Gajapati district offering school education from Balavatika (pre-primary) to Class XII, including higher secondary (+2 Arts), with a robotics lab, Atal Tinkering Lab, smart classrooms, a digital e-library and many student clubs.": "<i>ମନର ବିକାଶ · ଭବିଷ୍ୟତର ନିର୍ମାଣ।</i> ଗଜପତି ଜିଲ୍ଲାର ଏକ ସହଶିକ୍ଷା ସରକାରୀ ବିଦ୍ୟାଳୟ, ଯେଉଁଠାରେ ବାଳବାଟିକା (ପ୍ରାକ୍-ପ୍ରାଥମିକ) ଠାରୁ ଦ୍ୱାଦଶ ଶ୍ରେଣୀ ପର୍ଯ୍ୟନ୍ତ, ଉଚ୍ଚ ମାଧ୍ୟମିକ (+୨ କଳା) ସହିତ ଶିକ୍ଷା ଦିଆଯାଏ। ଏଠାରେ ରୋବୋଟିକ୍ସ ଲ୍ୟାବ, ଅଟଳ ଟିଙ୍କରିଂ ଲ୍ୟାବ, ସ୍ମାର୍ଟ କ୍ଲାସରୁମ, ଡିଜିଟାଲ ଇ-ଲାଇବ୍ରେରୀ ଓ ଅନେକ ଛାତ୍ର କ୍ଲବ ଅଛି।", "Latest Notices": "ସଦ୍ୟତମ ବିଜ୍ଞପ୍ତି", "Visit / Contact Us": "ଆମକୁ ଯୋଗାଯୋଗ କରନ୍ତୁ", "School at a Glance": "ଏକ ନଜରରେ ବିଦ୍ୟାଳୟ", "Established": "ସ୍ଥାପିତ", "UDISE Code": "UDISE କୋଡ୍", "Classes": "ଶ୍ରେଣୀ", "Balavatika, I – XII": "ବାଳବାଟିକା, I – XII", "+2 Stream": "+୨ ବିଭାଗ", "Arts": "କଳା", "Medium": "ମାଧ୍ୟମ", "Odia": "ଓଡ଼ିଆ", "Type": "ପ୍ରକାର", "Co-educational, Government": "ସହଶିକ୍ଷା, ସରକାରୀ", "Block / District": "ବ୍ଲକ / ଜିଲ୍ଲା", "Gumma / Gajapati": "ଗୁମ୍ମା / ଗଜପତି", "Year established": "ସ୍ଥାପନ ବର୍ଷ", "Classes offered + Balavatika": "ଶ୍ରେଣୀ + ବାଳବାଟିକା", "Library books": "ପୁସ୍ତକାଳୟ ବହି", "Computers": "କମ୍ପ୍ୟୁଟର", "“Education for All · Excellence for Every Child · Together Towards a Better Future”": "“ସମସ୍ତଙ୍କ ପାଇଁ ଶିକ୍ଷା · ପ୍ରତ୍ୟେକ ପିଲାଙ୍କ ପାଇଁ ଉତ୍କର୍ଷ · ଏକ ଉନ୍ନତ ଭବିଷ୍ୟତ ଆଡ଼କୁ ଏକାଠି”", "About the School": "ବିଦ୍ୟାଳୟ ପରିଚୟ", "Six decades of learning in Gumma": "ଗୁମ୍ମାରେ ଛଅ ଦଶନ୍ଧିର ଶିକ୍ଷା", "PM SHRI Government Higher Secondary School, Gumma has served the children of Gumma block in Gajapati district since 1964. It is a co-educational, Odia-medium government school offering school education from Balavatika (pre-primary) to Class XII, with higher secondary (+2 / Intermediate) education in the Arts stream.": "ପିଏମ୍ ଶ୍ରୀ ସରକାରୀ ଉଚ୍ଚ ମାଧ୍ୟମିକ ବିଦ୍ୟାଳୟ, ଗୁମ୍ମା ୧୯୬୪ ମସିହାରୁ ଗଜପତି ଜିଲ୍ଲାର ଗୁମ୍ମା ବ୍ଲକର ପିଲାମାନଙ୍କୁ ଶିକ୍ଷା ପ୍ରଦାନ କରିଆସୁଛି। ଏହା ଏକ ସହଶିକ୍ଷା, ଓଡ଼ିଆ ମାଧ୍ୟମ ସରକାରୀ ବିଦ୍ୟାଳୟ, ଯେଉଁଠାରେ ବାଳବାଟିକା (ପ୍ରାକ୍-ପ୍ରାଥମିକ) ଠାରୁ ଦ୍ୱାଦଶ ଶ୍ରେଣୀ ପର୍ଯ୍ୟନ୍ତ ଶିକ୍ଷା ଏବଂ କଳା ବିଭାଗରେ ଉଚ୍ଚ ମାଧ୍ୟମିକ (+୨) ଶିକ୍ଷା ଦିଆଯାଏ।", "Selected under the <b>PM SHRI</b> (PM Schools for Rising India) scheme, the school is growing into a <b>School for Excellence</b> with a robotic laboratory, Atal Tinkering Lab, modern science and language labs, smart classrooms and a digital e-library.": "<b>ପିଏମ୍ ଶ୍ରୀ</b> (ପିଏମ୍ ସ୍କୁଲ୍ସ ଫର୍ ରାଇଜିଂ ଇଣ୍ଡିଆ) ଯୋଜନାରେ ଚୟନିତ ହୋଇ, ବିଦ୍ୟାଳୟଟି ରୋବୋଟିକ୍ ଲାବୋରେଟୋରୀ, ଅଟଳ ଟିଙ୍କରିଂ ଲ୍ୟାବ, ଆଧୁନିକ ବିଜ୍ଞାନ ଓ ଭାଷା ଲ୍ୟାବ, ସ୍ମାର୍ଟ କ୍ଲାସରୁମ ଏବଂ ଡିଜିଟାଲ ଇ-ଲାଇବ୍ରେରୀ ସହିତ ଏକ <b>ଉତ୍କର୍ଷ ବିଦ୍ୟାଳୟ</b> ଭାବେ ଗଢ଼ି ଉଠୁଛି।", "Our Vision": "ଆମର ଦୃଷ୍ଟିକୋଣ", "Every child of Gumma learns with confidence, curiosity and good values.": "ଗୁମ୍ମାର ପ୍ରତ୍ୟେକ ପିଲା ଆତ୍ମବିଶ୍ୱାସ, ଜିଜ୍ଞାସା ଓ ସୁସଂସ୍କାର ସହିତ ଶିଖନ୍ତୁ।", "Our Mission": "ଆମର ଲକ୍ଷ୍ୟ", "Quality, inclusive education that blends strong basics with modern skills.": "ମଜଭୁତ ମୌଳିକ ଜ୍ଞାନ ଓ ଆଧୁନିକ ଦକ୍ଷତାର ସମନ୍ୱୟରେ ଗୁଣାତ୍ମକ ଓ ସମାବେଶୀ ଶିକ୍ଷା।", "Our Journey": "ଆମର ଯାତ୍ରା", "School established at Gumma, Gajapati": "ଗୁମ୍ମା, ଗଜପତିରେ ବିଦ୍ୟାଳୟ ସ୍ଥାପିତ", "Upgraded to Higher Secondary School (+2 Arts)": "ଉଚ୍ଚ ମାଧ୍ୟମିକ ବିଦ୍ୟାଳୟ (+୨ କଳା) ଭାବେ ଉନ୍ନୀତ", "Selected under the PM SHRI scheme as a School for Excellence": "ଉତ୍କର୍ଷ ବିଦ୍ୟାଳୟ ଭାବେ ପିଏମ୍ ଶ୍ରୀ ଯୋଜନାରେ ଚୟନିତ", "Balavatika to Class XII, robotics lab, smart classrooms and digital e-library": "ବାଳବାଟିକା ଠାରୁ ଦ୍ୱାଦଶ ଶ୍ରେଣୀ, ରୋବୋଟିକ୍ସ ଲ୍ୟାବ, ସ୍ମାର୍ଟ କ୍ଲାସରୁମ ଓ ଡିଜିଟାଲ ଇ-ଲାଇବ୍ରେରୀ", "From the Principal's Desk": "ଅଧ୍ୟକ୍ଷଙ୍କ କଲମରୁ", "Message from the Principal-cum-Headmaster": "ପ୍ରଧାନଶିକ୍ଷକ-ତଥା-ଅଧ୍ୟକ୍ଷଙ୍କ ବାର୍ତ୍ତା", "“Our school has been a centre of learning for this community for more than sixty years. With the support of parents, teachers and the PM SHRI programme, we are committed to giving every student a safe, caring and modern place to learn and grow. I welcome you to our school.”": "“ଆମ ବିଦ୍ୟାଳୟ ଷାଠିଏ ବର୍ଷରୁ ଅଧିକ ସମୟ ଧରି ଏହି ଅଞ୍ଚଳର ଶିକ୍ଷା କେନ୍ଦ୍ର ହୋଇ ରହିଆସିଛି। ଅଭିଭାବକ, ଶିକ୍ଷକ ଏବଂ ପିଏମ୍ ଶ୍ରୀ କାର୍ଯ୍ୟକ୍ରମର ସହଯୋଗରେ, ଆମେ ପ୍ରତ୍ୟେକ ଛାତ୍ରଛାତ୍ରୀଙ୍କୁ ଶିଖିବା ଓ ବଢ଼ିବା ପାଇଁ ଏକ ସୁରକ୍ଷିତ, ସ୍ନେହପୂର୍ଣ୍ଣ ଓ ଆଧୁନିକ ପରିବେଶ ଦେବାକୁ ପ୍ରତିଶ୍ରୁତିବଦ୍ଧ। ଆପଣଙ୍କୁ ଆମ ବିଦ୍ୟାଳୟକୁ ସ୍ୱାଗତ।”", "Quality Education": "ଗୁଣାତ୍ମକ ଶିକ୍ଷା", "Innovation": "ଉଦ୍ଭାବନ", "Integrity": "ସଚ୍ଚୋଟତା", "Inclusivity": "ସମାବେଶିତା", "Excellence": "ଉତ୍କର୍ଷ", "From Balavatika to higher secondary": "ବାଳବାଟିକା ଠାରୁ ଉଚ୍ଚ ମାଧ୍ୟମିକ ପର୍ଯ୍ୟନ୍ତ", "School education from Balavatika (pre-primary) to Class XII: elementary and secondary education under BSE Odisha, and higher secondary (+2) education under CHSE Odisha, plus open schooling and skill courses.": "ବାଳବାଟିକା (ପ୍ରାକ୍-ପ୍ରାଥମିକ) ଠାରୁ ଦ୍ୱାଦଶ ଶ୍ରେଣୀ ପର୍ଯ୍ୟନ୍ତ ଶିକ୍ଷା: ପ୍ରାଥମିକ ଓ ମାଧ୍ୟମିକ ଶିକ୍ଷା BSE ଓଡ଼ିଶା ଅଧୀନରେ, ଉଚ୍ଚ ମାଧ୍ୟମିକ (+୨) ଶିକ୍ଷା CHSE ଓଡ଼ିଶା ଅଧୀନରେ, ସହିତ ମୁକ୍ତ ବିଦ୍ୟାଳୟ ଶିକ୍ଷା ଓ ଦକ୍ଷତା ପାଠ୍ୟକ୍ରମ।", "Balavatika": "ବାଳବାଟିକା", "Pre-primary (foundational stage)": "ପ୍ରାକ୍-ପ୍ରାଥମିକ (ମୂଳଦୁଆ ସ୍ତର)", "Primary": "ପ୍ରାଥମିକ", "Classes I – V": "ଶ୍ରେଣୀ I – V", "Upper Primary": "ଉଚ୍ଚ ପ୍ରାଥମିକ", "Classes VI – VIII": "ଶ୍ରେଣୀ VI – VIII", "Secondary": "ମାଧ୍ୟମିକ", "Classes IX – X (BSE Odisha)": "ଶ୍ରେଣୀ IX – X (BSE ଓଡ଼ିଶା)", "+2 Arts": "+୨ କଳା", "Intermediate · Classes XI – XII (CHSE Odisha)": "ଉଚ୍ଚ ମାଧ୍ୟମିକ · ଶ୍ରେଣୀ XI – XII (CHSE ଓଡ଼ିଶା)", "Aspirational Clubs &amp; Programmes": "ଆକାଂକ୍ଷୀ କ୍ଲବ ଓ କାର୍ଯ୍ୟକ୍ରମ", "Legal Literacy Club": "ଆଇନ ସାକ୍ଷରତା କ୍ଲବ", "Eco Club": "ଇକୋ କ୍ଲବ", "Energy Club": "ଶକ୍ତି କ୍ଲବ", "Science Club": "ବିଜ୍ଞାନ କ୍ଲବ", "Math Club": "ଗଣିତ କ୍ଲବ", "Junior Red Cross": "ଜୁନିୟର ରେଡ କ୍ରସ", "Bharat Scouts &amp; Guides": "ଭାରତ ସ୍କାଉଟ୍ସ ଓ ଗାଇଡ୍ସ", "New India Literacy Programme (NILEP)": "ନୂତନ ଭାରତ ସାକ୍ଷରତା କାର୍ଯ୍ୟକ୍ରମ (NILEP)", "Red Ribbon Club": "ରେଡ ରିବନ କ୍ଲବ", "<span>📖</span>Quality Education": "<span>📖</span>ଗୁଣାତ୍ମକ ଶିକ୍ଷା", "<span>🤝</span>Skill Development": "<span>🤝</span>ଦକ୍ଷତା ବିକାଶ", "<span>🖥</span>Digital Learning": "<span>🖥</span>ଡିଜିଟାଲ ଶିକ୍ଷା", "<span>🔬</span>Scientific Temper": "<span>🔬</span>ବୈଜ୍ଞାନିକ ଚେତନା", "<span>🤖</span>Robotics &amp; Innovation": "<span>🤖</span>ରୋବୋଟିକ୍ସ ଓ ଉଦ୍ଭାବନ", "<span>📚</span>E-Library for All": "<span>📚</span>ସମସ୍ତଙ୍କ ପାଇଁ ଇ-ଲାଇବ୍ରେରୀ", "<span>🌐</span>Language Skills": "<span>🌐</span>ଭାଷା ଦକ୍ଷତା", "<span>🏃</span>Sports &amp; Fitness": "<span>🏃</span>କ୍ରୀଡ଼ା ଓ ସୁସ୍ଥତା", "<span>👥</span>Character &amp; Leadership": "<span>👥</span>ଚରିତ୍ର ଓ ନେତୃତ୍ୱ", "<span>🌱</span>Green &amp; Sustainable": "<span>🌱</span>ସବୁଜ ଓ ସ୍ଥାୟୀ ବିକାଶ", "Features of Our School": "ଆମ ବିଦ୍ୟାଳୟର ବିଶେଷତା", "What our school offers": "ଆମ ବିଦ୍ୟାଳୟରେ ଯାହା ଅଛି", "Education": "ଶିକ୍ଷା", "🧸 Balavatika (Pre-Primary)": "🧸 ବାଳବାଟିକା (ପ୍ରାକ୍-ପ୍ରାଥମିକ)", "📘 School Education (Classes I – XII)": "📘 ବିଦ୍ୟାଳୟ ଶିକ୍ଷା (ଶ୍ରେଣୀ I – XII)", "🎓 Higher Secondary (+2 Arts)": "🎓 ଉଚ୍ଚ ମାଧ୍ୟମିକ (+୨ କଳା)", "📕 SIOS / Open School Education": "📕 SIOS / ମୁକ୍ତ ବିଦ୍ୟାଳୟ ଶିକ୍ଷା", "⚙️ Vocational Education &amp; Skill Development": "⚙️ ବୃତ୍ତିଗତ ଶିକ୍ଷା ଓ ଦକ୍ଷତା ବିକାଶ", "💡 Atal Tinkering Lab (ATL)": "💡 ଅଟଳ ଟିଙ୍କରିଂ ଲ୍ୟାବ (ATL)", "Labs &amp; Digital Learning": "ଲ୍ୟାବ ଓ ଡିଜିଟାଲ ଶିକ୍ଷା", "🤖 Robotic Laboratory": "🤖 ରୋବୋଟିକ୍ ଲାବୋରେଟୋରୀ", "🧪 Modern Scientific Laboratory": "🧪 ଆଧୁନିକ ବିଜ୍ଞାନ ଲାବୋରେଟୋରୀ", "💬 Language Laboratory": "💬 ଭାଷା ଲାବୋରେଟୋରୀ", "💻 Digital E-Library": "💻 ଡିଜିଟାଲ ଇ-ଲାଇବ୍ରେରୀ", "🖥 Smart Classrooms": "🖥 ସ୍ମାର୍ଟ କ୍ଲାସରୁମ", "Student Growth": "ଛାତ୍ରଛାତ୍ରୀଙ୍କ ବିକାଶ", "🧭 Career Guidance &amp; Counselling": "🧭 କ୍ୟାରିଅର ମାର୍ଗଦର୍ଶନ ଓ ପରାମର୍ଶ", "🏅 Sports &amp; Physical Education": "🏅 କ୍ରୀଡ଼ା ଓ ଶାରୀରିକ ଶିକ୍ଷା", "🎨 Art, Culture &amp; Innovation": "🎨 କଳା, ସଂସ୍କୃତି ଓ ଉଦ୍ଭାବନ", "🌿 Environmental Education": "🌿 ପରିବେଶ ଶିକ୍ଷା", "Campus Facilities": "ପରିସର ସୁବିଧା", "Library": "ପୁସ୍ତକାଳୟ", "A school library with 1,385 books for reading and reference.": "ପଢ଼ିବା ଓ ସନ୍ଦର୍ଭ ପାଇଁ ୧,୩୮୫ ବହି ଥିବା ବିଦ୍ୟାଳୟ ପୁସ୍ତକାଳୟ।", "Computer Learning": "କମ୍ପ୍ୟୁଟର ଶିକ୍ଷା", "12 computers for digital literacy and computer classes.": "ଡିଜିଟାଲ ସାକ୍ଷରତା ଓ କମ୍ପ୍ୟୁଟର କ୍ଲାସ ପାଇଁ ୧୨ଟି କମ୍ପ୍ୟୁଟର।", "Robotics Classes": "ରୋବୋଟିକ୍ସ କ୍ଲାସ", "Hands-on robotics and Arduino projects in the robotic laboratory.": "ରୋବୋଟିକ୍ ଲାବୋରେଟୋରୀରେ ହାତେକଲମେ ରୋବୋଟିକ୍ସ ଓ ଆର୍ଡୁଇନୋ ପ୍ରୋଜେକ୍ଟ।", "Residential Facility": "ଆବାସିକ ସୁବିଧା", "Hostel accommodation for students.": "ଛାତ୍ରଛାତ୍ରୀଙ୍କ ପାଇଁ ଛାତ୍ରାବାସ ବ୍ୟବସ୍ଥା।", "Mid-Day Meal": "ମଧ୍ୟାହ୍ନ ଭୋଜନ", "Nutritious mid-day meals for eligible students.": "ଯୋଗ୍ୟ ଛାତ୍ରଛାତ୍ରୀଙ୍କ ପାଇଁ ପୁଷ୍ଟିକର ମଧ୍ୟାହ୍ନ ଭୋଜନ।", "Drinking Water": "ପାନୀୟ ଜଳ", "Safe drinking water through hand pumps on campus.": "ପରିସରରେ ନଳକୂପ ମାଧ୍ୟମରେ ନିରାପଦ ପାନୀୟ ଜଳ।", "Electricity": "ବିଦ୍ୟୁତ", "Electrified classrooms and buildings.": "ବିଦ୍ୟୁତୀକୃତ ଶ୍ରେଣୀଗୃହ ଓ ଭବନ।", "Secure Campus": "ସୁରକ୍ଷିତ ପରିସର", "Government building with a boundary wall.": "ପ୍ରାଚୀର ଘେରା ସରକାରୀ ଭବନ।", "Notice Board &amp; Events": "ବିଜ୍ଞପ୍ତି ଫଳକ ଓ କାର୍ଯ୍ୟକ୍ରମ", "News from the school": "ବିଦ୍ୟାଳୟର ଖବର", "Academic Calendar": "ଶିକ୍ଷାବର୍ଷ କ୍ୟାଲେଣ୍ଡର", "Exams, holidays &amp; events": "ପରୀକ୍ଷା, ଛୁଟି ଓ କାର୍ଯ୍ୟକ୍ରମ", "Forms, timetables &amp; documents": "ଫର୍ମ, ସମୟସାରଣୀ ଓ ଦସ୍ତାବିଜ", "Photo Gallery": "ଫଟୋ ଗ୍ୟାଲେରୀ", "Life at our school": "ଆମ ବିଦ୍ୟାଳୟର ଜୀବନ", "Click any photo to see it larger.": "ବଡ଼ କରି ଦେଖିବା ପାଇଁ ଯେକୌଣସି ଫଟୋରେ କ୍ଲିକ୍ କରନ୍ତୁ।", "School events on video": "ଭିଡିଓରେ ବିଦ୍ୟାଳୟ କାର୍ଯ୍ୟକ୍ରମ", "Robotics, ATL &amp; student work": "ରୋବୋଟିକ୍ସ, ATL ଓ ଛାତ୍ରଛାତ୍ରୀଙ୍କ କାମ", "Projects from our robotics lab and Atal Tinkering Lab, and the best drawings, writing and competition results from our students.": "ଆମ ରୋବୋଟିକ୍ସ ଲ୍ୟାବ ଓ ଅଟଳ ଟିଙ୍କରିଂ ଲ୍ୟାବର ପ୍ରୋଜେକ୍ଟ, ଏବଂ ଛାତ୍ରଛାତ୍ରୀଙ୍କ ଶ୍ରେଷ୍ଠ ଚିତ୍ର, ଲେଖା ଓ ପ୍ରତିଯୋଗିତା ଫଳାଫଳ।", "Our Team": "ଆମ ଦଳ", "Teaching &amp; non-teaching staff": "ଶିକ୍ଷକ ଓ ଅଣଶିକ୍ଷକ କର୍ମଚାରୀ", "Name": "ନାମ", "Designation": "ପଦବୀ", "Subject / Role": "ବିଷୟ / ଦାୟିତ୍ୱ", "Our pride": "ଆମର ଗର୍ବ", "Our former students": "ଆମର ପୂର୍ବତନ ଛାତ୍ରଛାତ୍ରୀ", "Studied at our school? Tell us where you are now and inspire our students.": "ଆମ ବିଦ୍ୟାଳୟରେ ପଢ଼ିଥିଲେ କି? ଆପଣ ଏବେ କେଉଁଠି ଅଛନ୍ତି ଜଣାନ୍ତୁ ଏବଂ ଆମ ଛାତ୍ରଛାତ୍ରୀଙ୍କୁ ପ୍ରେରଣା ଦିଅନ୍ତୁ।", "Register as alumni": "ପୂର୍ବତନ ଛାତ୍ର ଭାବେ ପଞ୍ଜୀକରଣ", "Full name *": "ପୂରା ନାମ *", "Passing-out year *": "ପାସ୍ ବର୍ଷ *", "What do you do now?": "ଆପଣ ଏବେ କ'ଣ କରନ୍ତି?", "Where do you live?": "ଆପଣ କେଉଁଠି ରୁହନ୍ତି?", "Message for students": "ଛାତ୍ରଛାତ୍ରୀଙ୍କ ପାଇଁ ବାର୍ତ୍ତା", "Submit": "ଦାଖଲ କରନ୍ତୁ", "Your entry appears after approval by the school. Do not share phone numbers or addresses here.": "ବିଦ୍ୟାଳୟର ଅନୁମୋଦନ ପରେ ଆପଣଙ୍କ ବିବରଣୀ ଦେଖାଯିବ। ଏଠାରେ ଫୋନ ନମ୍ବର କିମ୍ବା ଠିକଣା ଦିଅନ୍ତୁ ନାହିଁ।", "Visit or reach us": "ଆମ ପାଖକୁ ଆସନ୍ତୁ ବା ଯୋଗାଯୋଗ କରନ୍ତୁ", "Address": "ଠିକଣା", "Phone": "ଫୋନ", "Principal-cum-Headmaster": "ପ୍ରଧାନଶିକ୍ଷକ-ତଥା-ଅଧ୍ୟକ୍ଷ", "Email": "ଇମେଲ", "School Hours": "ବିଦ୍ୟାଳୟ ସମୟ", "Quick Links": "ଶୀଘ୍ର ଲିଙ୍କ", "Useful Links": "ଉପଯୋଗୀ ଲିଙ୍କ", "School for Excellence": "ଉତ୍କର୍ଷ ବିଦ୍ୟାଳୟ", "Govt. of Odisha · School &amp; Mass Education Dept.": "ଓଡ଼ିଶା ସରକାର · ବିଦ୍ୟାଳୟ ଓ ଗଣଶିକ୍ଷା ବିଭାଗ"};
+const I18N = [...document.querySelectorAll("nav a, nav li.more>button, .eyebrow, section h2, .section-head p, .hero .tag, .hero-sub, .hero h1 span, .brand small, .brand strong, .hero p.lead, .hero .btn, .hero-card h3, .hero-card dt, .hero-card dd, .stat span, .vision h4, .vision p, .about-text>p, .timeline h4, .tl span, .message h3, .message blockquote, .values span, .level b, .level span, .fg h3, .fg li, .card h3, .card p, #academics h3, #facilities h3, .chips .chip, .pillar, .tagline, .info-row b, .form-card h3, .form-card label, .form-card .btn, .form-card p:not(.form-msg), footer h4, footer li a, th")].filter(e => !e.closest("#notice-list,#gallery,#staff-list,#ev-list,#dl-list,#show-list,#alum-list,#achievements,.modal,.info-pop")).map(e => [e, e.innerHTML.trim()]).filter(([, h]) => OR[h]);
+function applyLang(l){
+  I18N.forEach(([e, en]) => { e.innerHTML = l === "or" ? OR[en] : en; });
+  document.documentElement.lang = l === "or" ? "or" : "en";
+  const b = document.getElementById("lang-btn"); b.textContent = l === "or" ? "English" : "ଓଡ଼ିଆ"; b.setAttribute("aria-label", l === "or" ? "Switch to English" : "ଓଡ଼ିଆରେ ଦେଖନ୍ତୁ");
+}
+let LANG = "en"; try { LANG = localStorage.getItem("lang") || "en"; } catch (e) {}
+if (LANG === "or") applyLang("or");
+document.getElementById("lang-btn").addEventListener("click", () => { LANG = LANG === "or" ? "en" : "or"; try { localStorage.setItem("lang", LANG); } catch (e) {} applyLang(LANG); toast(LANG === "or" ? "ଓଡ଼ିଆ ଭାଷା" : "English"); });
+
+// installable app (works offline for already-visited pages)
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+
 document.getElementById("yr").textContent = new Date().getFullYear();
-document.querySelectorAll("nav a").forEach(a => a.addEventListener("click", () => document.querySelector("nav").classList.remove("open")));
+document.querySelectorAll("nav a").forEach(a => a.addEventListener("click", () => { document.querySelector("nav").classList.remove("open"); document.querySelectorAll("nav li.more").forEach(m => m.classList.remove("open")); }));
 </script>
 </body>
 </html>
