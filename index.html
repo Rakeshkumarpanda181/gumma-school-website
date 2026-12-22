@@ -68,7 +68,7 @@
   nav a{display:block;padding:8px 12px;border-radius:8px;text-decoration:none;color:var(--ink);font-weight:500;font-size:.93rem}
   nav a:hover{background:var(--green-soft);color:var(--green)}
   .menu-btn{display:none;background:none;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:1.2rem;cursor:pointer}
-  @media (max-width:900px){
+  @media (max-width:1180px){
     .menu-btn{display:block}
     nav{position:absolute;top:100%;left:0;right:0;background:var(--card);border-bottom:1px solid var(--line);display:none}
     nav.open{display:block}
@@ -217,9 +217,9 @@
   .map iframe{width:100%;height:100%;min-height:340px;border:0}
 
   nav a.nav-login{background:var(--saffron);color:#fff;font-weight:700;margin-left:6px;white-space:nowrap}
-  @media (min-width:901px) and (max-width:1240px){nav a{padding:8px 9px}}
+  @media (min-width:1181px) and (max-width:1320px){nav a{padding:8px 9px}}
   nav a.nav-login:hover{background:var(--green);color:#fff}
-  @media (max-width:900px){nav a.nav-login{margin:6px 0 4px;text-align:center}}
+  @media (max-width:1180px){nav a.nav-login{margin:6px 0 4px;text-align:center}nav{max-height:calc(100vh - 90px);overflow:auto;box-shadow:0 12px 24px var(--shadow)}}
   /* dropdown menu */
   nav li.more{position:relative}
   nav li.more>button{all:unset;cursor:pointer;display:block;white-space:nowrap;padding:8px 12px;border-radius:8px;font-weight:500;font-size:.93rem;color:var(--ink)}
@@ -227,7 +227,7 @@
   nav .submenu{list-style:none;position:absolute;top:100%;right:0;min-width:210px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 30px var(--shadow);padding:6px;display:none;flex-direction:column;z-index:60}
   nav li.more:hover .submenu,nav li.more:focus-within .submenu,nav li.more.open .submenu{display:flex}
   nav .submenu a{padding:9px 12px}
-  @media (max-width:900px){nav li.more>button{display:none}nav .submenu{display:flex;position:static;box-shadow:none;border:0;padding:0;min-width:0}}
+  @media (max-width:1180px){nav li.more>button{display:none}nav .submenu{display:flex;position:static;box-shadow:none;border:0;padding:0;min-width:0}}
   /* filter chips */
   .fchips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
   .fchip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 14px;font-size:.86rem;font-weight:600;cursor:pointer;font-family:inherit}
