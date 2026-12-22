@@ -70,17 +70,17 @@
 
 <main>
   <!-- not configured -->
-  <section id="v-setup" class="hidden"><div class="card"><h2>⚙️ Not connected yet</h2><p class="sub">The website database is not connected. Add the Supabase Project URL and public key in <code>config.js</code>.</p></div></section>
+  <section id="v-setup" class="hidden"><div class="card"><h2>⚙️ Not connected yet</h2><p class="sub">The website database is not connected yet. Paste the Google Apps Script Web app URL into <code>config.js</code>.</p></div></section>
 
   <!-- login -->
   <section id="v-login" class="hidden"><div class="card login">
     <h2>🔐 Staff Login</h2><p class="sub">For school staff who update the website.</p>
     <form id="login-form">
-      <label>E-mail</label><input type="email" id="l-email" autocomplete="username" required>
+      <label>Username</label><input id="l-email" autocomplete="username" autocapitalize="off" required>
       <label>Password</label><input type="password" id="l-pass" autocomplete="current-password" required>
       <br><br><button class="btn full" id="l-btn">Login</button>
     </form>
-    <p style="margin-top:12px;font-size:.85rem"><a href="#" onclick="forgot();return false">Forgot password?</a></p>
+    <p class="sub" style="margin-top:12px">Forgot password? Ask the website administrator to reset your login.</p>
     <div id="l-msg"></div>
   </div></section>
 
@@ -91,6 +91,7 @@
       <button data-tab="notices" class="on">📢 Notices</button>
       <button data-tab="gallery">🖼 Gallery</button>
       <button data-tab="staff">👥 Staff</button>
+      <button data-tab="account">🔑 Logins</button>
     </div>
 
     <!-- NOTICES -->
@@ -149,12 +150,22 @@
         </form></div>
       <div class="card"><h2>Staff list</h2><div id="staff-list"><p class="sub">Loading…</p></div></div>
     </div>
+    <!-- ACCOUNT -->
+    <div id="t-account" class="hidden">
+      <div class="card"><h2>Change my password</h2>
+        <form id="pw-form"><label>Current password</label><input type="password" id="pw-old" required autocomplete="current-password">
+        <label>New password <small>(at least 8 characters)</small></label><input type="password" id="pw-new" required minlength="8" autocomplete="new-password">
+        <br><br><button class="btn">Change password</button></form></div>
+      <div class="card"><h2>Staff logins</h2><p class="sub">People who can update the website. To reset someone's forgotten password, remove their login and add it again.</p>
+        <div id="user-list"><p class="sub">Loading…</p></div>
+        <form id="user-form"><div class="row"><div><label>New username</label><input id="u-name" required autocapitalize="off"></div><div><label>Password <small>(8+ characters)</small></label><input id="u-pass" type="password" required minlength="8" autocomplete="new-password"></div></div>
+        <br><button class="btn orange">＋ Add login</button></form></div>
+    </div>
   </section>
 </main>
 <div class="toast" id="toast"></div>
 
 <script src="config.js"></script>
-<script src="lib/supabase.js"></script>
 <script>
 const C = window.SCHOOL_DB || {};
 const $ = id => document.getElementById(id);
@@ -162,69 +173,63 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt
 const fmt = t => esc(t).replace(/\*([^*\n]+)\*/g, "<b>$1</b>");
 const paras = t => String(t || "").split(/\n\s*\n/).map(p => `<p>${fmt(p).replace(/\n/g, "<br>")}</p>`).join("");
 const todayISO = () => { const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
-const dmy = iso => iso ? iso.split("-").reverse().join(".") : "";
+const dmy = iso => iso ? String(iso).split("-").reverse().join(".") : "";
 function toast(m){ const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2800); }
 function show(v){ ["setup","login","app"].forEach(x => $("v-"+x).classList.toggle("hidden", x !== v)); $("logout-btn").classList.toggle("hidden", v !== "app"); }
 const DEFAULT_SIGN = "*Principal-cum-Headmaster*\nPM SHRI Government Higher Secondary School, Gumma\nGajapati, Odisha";
 
-let sb = null, user = null;
-if (!C.url || !C.key) show("setup");
-else {
-  sb = supabase.createClient(C.url, C.key);
-  sb.auth.getSession().then(({ data }) => data.session ? enter(data.session.user) : show("login"));
-  sb.auth.onAuthStateChange((ev, session) => { if (ev === "PASSWORD_RECOVERY") setNewPassword(); if (ev === "SIGNED_OUT") show("login"); });
+/* ---------- backend (Google Apps Script) ---------- */
+let token = null, user = null;
+try { token = sessionStorage.getItem("adm_token"); user = sessionStorage.getItem("adm_user"); } catch (e) {}
+async function api(action, payload = {}){
+  const res = await fetch(C.api, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action, token, ...payload }) });
+  const j = await res.json();
+  if (j.auth === false) { forgetSession(); show("login"); $("l-msg").innerHTML = `<div class="msg err">${esc(j.error)}</div>`; throw new Error(j.error); }
+  if (!j.ok) throw new Error(j.error || "Something went wrong");
+  return j.data;
 }
+function forgetSession(){ token = user = null; try { sessionStorage.removeItem("adm_token"); sessionStorage.removeItem("adm_user"); } catch (e) {} }
+const db = {
+  list: t => api("list", { table: t }),
+  save: (t, row) => api("save", { table: t, row }),
+  del: (t, id) => api("delete", { table: t, id }),
+  reorder: (t, ids) => api("reorder", { table: t, ids })
+};
+
+if (!C.api) show("setup");
+else if (token) enter(); else show("login");
 
 /* ---------- auth ---------- */
 $("login-form").onsubmit = async e => {
-  e.preventDefault(); $("l-btn").disabled = true; $("l-msg").innerHTML = "";
-  const { data, error } = await sb.auth.signInWithPassword({ email: $("l-email").value.trim(), password: $("l-pass").value });
-  $("l-btn").disabled = false;
-  if (error) { $("l-msg").innerHTML = `<div class="msg err">Login failed: ${esc(error.message)}</div>`; return; }
-  enter(data.user);
+  e.preventDefault(); $("l-btn").disabled = true; $("l-btn").textContent = "Logging in…"; $("l-msg").innerHTML = "";
+  try {
+    const res = await fetch(C.api, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "login", username: $("l-email").value.trim(), password: $("l-pass").value }) });
+    const j = await res.json();
+    if (!j.ok) throw new Error(j.error);
+    token = j.token; user = j.username;
+    try { sessionStorage.setItem("adm_token", token); sessionStorage.setItem("adm_user", user); } catch (e) {}
+    $("l-pass").value = ""; enter();
+  } catch (err) { $("l-msg").innerHTML = `<div class="msg err">Login failed: ${esc(err.message)}</div>`; }
+  $("l-btn").disabled = false; $("l-btn").textContent = "Login";
 };
-async function enter(u){
-  user = u;
-  const { data, error } = await sb.from("app_admins").select("email").limit(1);
-  if (error || !data || !data.length) {
-    show("login"); $("l-msg").innerHTML = `<div class="msg err">This account (${esc(u.email)}) is not allowed to edit the website. Ask the website administrator to add your e-mail.</div>`;
-    await sb.auth.signOut(); return;
-  }
-  $("who").textContent = "Logged in as " + u.email; show("app"); showTab("notices");
-}
-async function logout(){ await sb.auth.signOut(); show("login"); }
-async function forgot(){
-  const email = $("l-email").value.trim() || prompt("Enter your e-mail:"); if (!email) return;
-  const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.href.split("#")[0] });
-  $("l-msg").innerHTML = error ? `<div class="msg err">${esc(error.message)}</div>` : `<div class="msg ok">If this e-mail is registered, a password reset link has been sent. Check your inbox (and spam).</div>`;
-}
-async function setNewPassword(){
-  const p = prompt("Enter a new password (at least 8 characters):"); if (!p) return;
-  if (p.length < 8) return toast("Password too short");
-  const { error } = await sb.auth.updateUser({ password: p }); toast(error ? error.message : "Password changed ✔");
-}
+function enter(){ $("who").textContent = "Logged in as " + user; show("app"); showTab("notices"); }
+async function logout(){ try { await api("logout"); } catch (e) {} forgetSession(); show("login"); }
 
 /* ---------- tabs ---------- */
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => showTab(b.dataset.tab));
 function showTab(t){
   document.querySelectorAll(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
-  ["notices","gallery","staff"].forEach(x => $("t-"+x).classList.toggle("hidden", x !== t));
-  ({ notices: loadNotices, gallery: loadGallery, staff: loadStaff })[t]();
+  ["notices","gallery","staff","account"].forEach(x => $("t-"+x).classList.toggle("hidden", x !== t));
+  ({ notices: loadNotices, gallery: loadGallery, staff: loadStaff, account: loadUsers })[t]();
 }
 
 /* ---------- uploads ---------- */
-async function uploadFile(file, folder){
-  const ext = (file.name.split(".").pop() || "bin").toLowerCase().replace(/[^a-z0-9]/g, "");
-  const path = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-  const { error } = await sb.storage.from("media").upload(path, file, { contentType: file.type, upsert: false });
-  if (error) throw error;
-  return sb.storage.from("media").getPublicUrl(path).data.publicUrl;
+const toBase64 = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(f); });
+async function uploadFile(file){
+  const d = await api("upload", { name: file.name, mime: file.type, data: await toBase64(file) });
+  return d.url;
 }
-async function removeStored(url){
-  if (!url || !url.includes("/storage/v1/object/public/media/")) return;
-  const path = decodeURIComponent(url.split("/storage/v1/object/public/media/")[1].split("?")[0]);
-  await sb.storage.from("media").remove([path]);
-}
+async function removeStored(url){ if (url && /googleusercontent\.com\/d\/|drive\.google\.com\/file\/d\//.test(url)) { try { await api("deleteFile", { url }); } catch (e) {} } }
 function shrinkImage(file, max = 1600, q = .82){
   return new Promise((res, rej) => {
     const img = new Image(); img.onload = () => {
@@ -241,8 +246,8 @@ const prog = (id, pct) => { const p = $(id); p.classList.toggle("hidden", pct ==
 /* ---------- NOTICES ---------- */
 let notices = [], editingNotice = null;
 async function loadNotices(){
-  const { data, error } = await sb.from("notices").select("*").order("date", { ascending: false }).order("created_at", { ascending: false });
-  if (error) { $("notice-list").innerHTML = `<div class="msg err">${esc(error.message)}</div>`; return; }
+  let data; try { data = await db.list("notices"); } catch (e) { $("notice-list").innerHTML = `<div class="msg err">${esc(e.message)}</div>`; return; }
+  data.sort((a, b) => String(b.date).localeCompare(String(a.date)) || String(b.created_at).localeCompare(String(a.created_at)));
   notices = data;
   $("notice-list").innerHTML = data.length ? data.map(n => `<div class="item">
     <div class="main"><h4>${esc(n.title)}</h4>
@@ -282,30 +287,30 @@ $("notice-form").onsubmit = async e => {
       if (f.size > 10 * 1024 * 1024) throw new Error("File is larger than 10 MB");
       prog("n-prog", 40);
       const up = f.type.startsWith("image/") ? await shrinkImage(f, 2000, .85) : f;
-      const url = await uploadFile(up, "notices"); if (attachment) await removeStored(attachment); attachment = url; prog("n-prog", 90);
+      const url = await uploadFile(up); if (attachment) await removeStored(attachment); attachment = url; prog("n-prog", 90);
     }
     const row = {
       date: $("n-date").value, tag: $("n-tag").value, title: $("n-title").value.trim(), summary: $("n-summary").value.trim() || null,
       heading: $("n-heading").value, subject: $("n-subject").value.trim() || null, body: $("n-body").value.trim() || null,
       table_data: textToTable($("n-table").value), signed_by: $("n-sign").value.trim() || null, attachment_url: attachment,
       is_new: $("n-new").checked, popup: $("n-popup").checked, popup_until: $("n-popup").checked && $("n-until").value ? $("n-until").value : null,
-      visible: $("n-visible").checked, updated_at: new Date().toISOString(), updated_by: user.email
+      visible: $("n-visible").checked
     };
     if (!row.summary && row.body) row.summary = row.body.replace(/\*/g, "").split("\n")[0].slice(0, 220);
-    const q = editingNotice ? sb.from("notices").update(row).eq("id", editingNotice.id) : sb.from("notices").insert(row);
-    const { error } = await q; if (error) throw error;
+    if (editingNotice) row.id = editingNotice.id;
+    await db.save("notices", row);
     toast("Notice saved — it is now on the website ✔"); closeNoticeForm(); loadNotices();
   } catch (err) { toast("Error: " + (err.message || err)); }
   btn.disabled = false; prog("n-prog", null);
 };
-async function toggleNotice(id){ const n = notices.find(x => x.id === id); const { error } = await sb.from("notices").update({ visible: !n.visible }).eq("id", id); if (error) return toast(error.message); toast(n.visible ? "Hidden from website" : "Shown on website"); loadNotices(); }
-async function deleteNotice(id){ const n = notices.find(x => x.id === id); if (!confirm(`Delete this notice permanently?\n\n"${n.title}"`)) return; const { error } = await sb.from("notices").delete().eq("id", id); if (error) return toast(error.message); await removeStored(n.attachment_url); toast("Notice deleted"); loadNotices(); }
+async function toggleNotice(id){ const n = notices.find(x => x.id === id); try { await db.save("notices", { id, visible: !n.visible }); } catch (e) { return toast(e.message); } toast(n.visible ? "Hidden from website" : "Shown on website"); loadNotices(); }
+async function deleteNotice(id){ const n = notices.find(x => x.id === id); if (!confirm(`Delete this notice permanently?\n\n"${n.title}"`)) return; try { await db.del("notices", id); } catch (e) { return toast(e.message); } await removeStored(n.attachment_url); toast("Notice deleted"); loadNotices(); }
 
 /* ---------- GALLERY ---------- */
 let photos = [], pending = [];
 async function loadGallery(){
-  const { data, error } = await sb.from("gallery").select("*").order("sort").order("created_at");
-  if (error) { $("gallery-list").innerHTML = `<div class="msg err">${esc(error.message)}</div>`; return; }
+  let data; try { data = await db.list("gallery"); } catch (e) { $("gallery-list").innerHTML = `<div class="msg err">${esc(e.message)}</div>`; return; }
+  data.sort((a, b) => (a.sort - b.sort) || String(a.created_at).localeCompare(String(b.created_at)));
   photos = data;
   $("gallery-list").innerHTML = data.length ? data.map((g, i) => `<div class="item">
     <img class="thumb" src="${esc(/^https?:/.test(g.src) ? g.src : "./" + g.src)}" alt="">
@@ -327,29 +332,26 @@ async function uploadPhotos(){
   try {
     for (let i = 0; i < pending.length; i++) {
       prog("g-prog", Math.round(i / pending.length * 100));
-      const url = await uploadFile(await shrinkImage(pending[i]), "gallery");
-      const { error } = await sb.from("gallery").insert({ src: url, caption: $("cap-" + i).value.trim() || null, size: $("size-" + i).value, sort: start + i });
-      if (error) throw error;
+      const url = await uploadFile(await shrinkImage(pending[i]));
+      await db.save("gallery", { src: url, caption: $("cap-" + i).value.trim(), size: $("size-" + i).value, sort: start + i, visible: true });
     }
     toast(`${pending.length} photo(s) added to the website ✔`);
     pending = []; $("g-files").value = ""; $("g-pending").innerHTML = ""; btn.classList.add("hidden");
   } catch (err) { toast("Error: " + (err.message || err)); }
   btn.disabled = false; prog("g-prog", null); loadGallery();
 }
-async function updPhoto(id, patch, reload){ const { error } = await sb.from("gallery").update(patch).eq("id", id); if (error) return toast(error.message); toast("Saved ✔"); if (reload) loadGallery(); }
+async function updPhoto(id, patch, reload){ try { await db.save("gallery", { id, ...patch }); } catch (e) { return toast(e.message); } toast("Saved ✔"); if (reload) loadGallery(); }
 async function movePhoto(i, d){
-  const a = photos[i], b = photos[i + d]; if (!b) return;
-  photos.forEach((p, k) => p.sort = k + 1); [a.sort, b.sort] = [b.sort, a.sort];
-  const { error } = await sb.from("gallery").upsert(photos.map(p => ({ id: p.id, src: p.src, sort: p.sort })));
-  if (error) return toast(error.message); loadGallery();
+  const ids = photos.map(p => p.id); [ids[i], ids[i + d]] = [ids[i + d], ids[i]];
+  try { await db.reorder("gallery", ids); } catch (e) { return toast(e.message); } loadGallery();
 }
-async function delPhoto(id){ const g = photos.find(x => x.id === id); if (!confirm("Delete this photo from the website?")) return; const { error } = await sb.from("gallery").delete().eq("id", id); if (error) return toast(error.message); await removeStored(g.src); toast("Photo deleted"); loadGallery(); }
+async function delPhoto(id){ const g = photos.find(x => x.id === id); if (!confirm("Delete this photo from the website?")) return; try { await db.del("gallery", id); } catch (e) { return toast(e.message); } await removeStored(g.src); toast("Photo deleted"); loadGallery(); }
 
 /* ---------- STAFF ---------- */
 let staff = [], editingStaff = null;
 async function loadStaff(){
-  const { data, error } = await sb.from("staff").select("*").order("sort").order("created_at");
-  if (error) { $("staff-list").innerHTML = `<div class="msg err">${esc(error.message)}</div>`; return; }
+  let data; try { data = await db.list("staff"); } catch (e) { $("staff-list").innerHTML = `<div class="msg err">${esc(e.message)}</div>`; return; }
+  data.sort((a, b) => (a.sort - b.sort) || String(a.created_at).localeCompare(String(b.created_at)));
   staff = data;
   $("staff-list").innerHTML = data.length ? data.map((s, i) => `<div class="item"><div class="main"><h4>${i + 1}. ${esc(s.name)}</h4><p>${esc(s.designation || "")}${s.subject ? " · " + esc(s.subject) : ""}</p></div>
     <div class="acts"><button class="btn alt sm" ${i === 0 ? "disabled" : ""} onclick="moveStaff(${i},-1)">▲</button><button class="btn alt sm" ${i === data.length - 1 ? "disabled" : ""} onclick="moveStaff(${i},1)">▼</button>
@@ -359,18 +361,26 @@ function editStaff(id){ editingStaff = staff.find(s => s.id === id); $("s-name")
 function resetStaff(){ editingStaff = null; $("staff-form").reset(); $("sf-title").textContent = "Add staff member"; $("s-cancel").classList.add("hidden"); }
 $("staff-form").onsubmit = async e => {
   e.preventDefault();
-  const row = { name: $("s-name").value.trim(), designation: $("s-desig").value.trim() || null, subject: $("s-subj").value.trim() || null };
-  const q = editingStaff ? sb.from("staff").update(row).eq("id", editingStaff.id) : sb.from("staff").insert({ ...row, sort: staff.length ? Math.max(...staff.map(s => s.sort || 0)) + 1 : 1 });
-  const { error } = await q; if (error) return toast(error.message);
+  const row = { name: $("s-name").value.trim(), designation: $("s-desig").value.trim(), subject: $("s-subj").value.trim() };
+  if (editingStaff) row.id = editingStaff.id; else row.sort = staff.length ? Math.max(...staff.map(s => s.sort || 0)) + 1 : 1;
+  try { await db.save("staff", row); } catch (e) { return toast(e.message); }
   toast("Staff list updated ✔"); resetStaff(); loadStaff();
 };
 async function moveStaff(i, d){
-  const a = staff[i], b = staff[i + d]; if (!b) return;
-  staff.forEach((p, k) => p.sort = k + 1); [a.sort, b.sort] = [b.sort, a.sort];
-  const { error } = await sb.from("staff").upsert(staff.map(p => ({ id: p.id, name: p.name, sort: p.sort })));
-  if (error) return toast(error.message); loadStaff();
+  const ids = staff.map(p => p.id); [ids[i], ids[i + d]] = [ids[i + d], ids[i]];
+  try { await db.reorder("staff", ids); } catch (e) { return toast(e.message); } loadStaff();
 }
-async function delStaff(id){ const s = staff.find(x => x.id === id); if (!confirm(`Remove ${s.name} from the staff list?`)) return; const { error } = await sb.from("staff").delete().eq("id", id); if (error) return toast(error.message); toast("Removed"); loadStaff(); }
+async function delStaff(id){ const s = staff.find(x => x.id === id); if (!confirm(`Remove ${s.name} from the staff list?`)) return; try { await db.del("staff", id); } catch (e) { return toast(e.message); } toast("Removed"); loadStaff(); }
+
+/* ---------- LOGINS ---------- */
+async function loadUsers(){
+  let list; try { list = await api("users"); } catch (e) { $("user-list").innerHTML = `<div class="msg err">${esc(e.message)}</div>`; return; }
+  $("user-list").innerHTML = list.map(u => `<div class="item"><div class="main"><h4>👤 ${esc(u.username)}${u.username === user ? ' <span class="tag">you</span>' : ""}</h4></div>
+    ${u.username === user ? "" : `<div class="acts"><button class="btn warn sm" onclick="removeUser('${esc(u.username)}')">🗑 Remove</button></div>`}</div>`).join("");
+}
+$("user-form").onsubmit = async e => { e.preventDefault(); try { await api("addUser", { username: $("u-name").value.trim(), password: $("u-pass").value }); } catch (err) { return toast(err.message); } $("user-form").reset(); toast("Login added ✔"); loadUsers(); };
+async function removeUser(u){ if (!confirm(`Remove the login "${u}"?`)) return; try { await api("removeUser", { username: u }); } catch (e) { return toast(e.message); } toast("Login removed"); loadUsers(); }
+$("pw-form").onsubmit = async e => { e.preventDefault(); try { const r = await fetch(C.api, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "changePassword", token, old: $("pw-old").value, new: $("pw-new").value }) }).then(r => r.json()); if (!r.ok) throw new Error(r.error); } catch (err) { return toast(err.message); } $("pw-form").reset(); toast("Password changed ✔"); };
 </script>
 </body>
 </html>

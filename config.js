@@ -1,6 +1,5 @@
-// School database connection (Supabase). Both values are public and safe to publish.
-// Leave empty to use the built-in content in index.html.
+// Website database = Google Sheet (via the Google Apps Script web app).
+// Paste the Web app URL (ends with /exec) between the quotes. Leave empty to use the built-in content.
 window.SCHOOL_DB = {
-  url: "",
-  key: ""
+  api: ""
 };
