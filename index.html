@@ -7,6 +7,9 @@
   document.documentElement.setAttribute('data-theme',t);document.documentElement.classList.add('js')})();
 </script>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com https://drive.google.com https://i.ytimg.com; frame-src https://www.youtube-nocookie.com https://maps.google.com https://www.google.com; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PM SHRI School for Excellence | PM SHRI Government Higher Secondary School, Gumma</title>
 <meta name="description" content="PM SHRI Government Higher Secondary School, Gumma, Gajapati, Odisha — PM SHRI School for Excellence. Balavatika (pre-primary) and Classes I–XII, with +2 (Intermediate) Arts. UDISE 21200207205.">
@@ -1093,6 +1096,7 @@ let ACHIEVEMENTS = [], EVENTS = [], DOWNLOADS = [], VIDEOS = [], SHOWCASE = [], 
 const M = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
+const safeUrl = u => { u = String(u || "").trim(); return /^https:\/\//i.test(u) || /^(images|docs)\//.test(u) ? u : ""; };
 const fmt = t => esc(t).replace(/\*([^*\n]+)\*/g, "<b>$1</b>");
 const paras = t => String(t || "").split(/\n\s*\n/).map(p => `<p>${fmt(p).replace(/\n/g, "<br>")}</p>`).join("");
 const dmy = iso => { const [y, m, d] = iso.split("-"); return `${d}.${m}.${y}`; };
@@ -1123,10 +1127,10 @@ function openNotice(i){
   const n = NOTICES[i];
   document.getElementById("nm-body").innerHTML = `
     <div class="letterhead"><h3>PM SHRI Government Higher Secondary School, Gumma</h3><p>Gumma Block, Gajapati, Odisha</p></div>
-    <div class="notice-meta"><span class="imp">${esc(n.heading || "IMPORTANT NOTICE")}</span><span><b>Date:</b> ${dmy(n.date)}</span></div>
+    <div class="notice-meta"><span class="imp">${esc(n.heading || "IMPORTANT NOTICE")}</span><span><b>Date:</b> ${esc(dmy(n.date))}</span></div>
     ${n.subject ? `<div class="notice-subject"><b>Subject:</b> ${fmt(n.subject)}</div>` : `<h4 style="margin-bottom:10px">${esc(n.title)}</h4>`}
     <div class="notice-text">${paras(n.body || n.text)}</div>
-    ${n.table ? `<div class="table-scroll"><table class="notice-table"><thead><tr>${n.table.head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${n.table.rows.map(row => `<tr>${row.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : ""}
+    ${n.table ? `<div class="table-scroll"><table class="notice-table"><thead><tr>${n.table.head.map(h => `<th>${esc(h).replace(/&lt;br\s*\/?&gt;/gi, "<br>")}</th>`).join("")}</tr></thead><tbody>${n.table.rows.map(row => `<tr>${row.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : ""}
     ${n.signedBy ? `<div class="notice-sign">${paras(n.signedBy)}</div>` : ""}
     ${n.attachment ? (/\.(jpe?g|png|webp|gif)(\?|$)|lh3\.googleusercontent\.com/i.test(n.attachment) ? `<a href="${esc(n.attachment)}" target="_blank" rel="noopener"><img src="${esc(n.attachment)}" alt="Attached notice" style="width:100%;border-radius:8px;margin-top:12px;border:1px solid var(--line)"></a>` : `<p style="margin-top:12px"><a class="btn-sm btn-print" style="display:inline-block;text-decoration:none" href="${esc(n.attachment)}" target="_blank" rel="noopener">📎 Open attached notice (PDF)</a></p>`) : ""}
     <div class="modal-actions">
@@ -1240,7 +1244,7 @@ function showDay(iso){ listEvents(evOn(iso), "On " + iso.split("-").reverse().jo
 function listEvents(list, head, scroll){
   document.getElementById("ev-head").textContent = head; document.getElementById("ev-list").classList.toggle("scroll", !!scroll);
   document.getElementById("ev-list").innerHTML = list.length ? list.map(e => { const d = new Date(e.date + "T00:00:00"); return `<div class="ev" style="--c:${EV_COLORS[e.type] || EV_COLORS.Other}"><div class="when">${d.getDate()}<small>${M[d.getMonth()]}</small></div>
-    <div><h4>${esc(e.title)}</h4><p>${esc(e.type || "")}${e.end_date && e.end_date !== e.date ? " · till " + e.end_date.split("-").reverse().join(".") : ""}${e.detail ? " · " + esc(e.detail) : ""}</p></div></div>`; }).join("")
+    <div><h4>${esc(e.title)}</h4><p>${esc(e.type || "")}${e.end_date && e.end_date !== e.date ? " · till " + esc(e.end_date.split("-").reverse().join(".")) : ""}${e.detail ? " · " + esc(e.detail) : ""}</p></div></div>`; }).join("")
     : '<p class="empty">No events listed yet.</p>';
 }
 renderCalendar();
@@ -1468,11 +1472,11 @@ function loadDemo(){
 
 function applyLive(D){
   const _t = new Date(), today = _t.getFullYear() + "-" + String(_t.getMonth() + 1).padStart(2, "0") + "-" + String(_t.getDate()).padStart(2, "0");
-  NOTICES = (D.notices || []).filter(x => !x.show_until || x.show_until >= today).map(x => ({ date: x.date, tag: x.tag, heading: x.heading, title: x.title, text: x.summary || "", subject: x.subject, body: x.body, signedBy: x.signed_by, attachment: x.attachment_url, table: x.table_data, isNew: x.is_new, popup: x.popup, popupUntil: x.popup_until }));
-  const gate = D.settings && D.settings.main_gate_photo; document.getElementById("gate-photo").src = gate || "images/main-gate.jpg";
-  if ((D.gallery || []).length) GALLERY = D.gallery.map(x => ({ src: x.src, caption: x.caption || "", size: x.size || "", album: x.album || "" }));
-  if ((D.staff || []).length) STAFF = D.staff.map(x => ({ name: x.name, designation: x.designation || "", subject: x.subject || "", photo: x.photo || "" }));
-  ACHIEVEMENTS = D.achievements || []; EVENTS = D.events || []; DOWNLOADS = D.downloads || []; VIDEOS = D.videos || []; SHOWCASE = D.showcase || []; ALUMNI = D.alumni || [];
+  NOTICES = (D.notices || []).filter(x => !x.show_until || x.show_until >= today).map(x => ({ date: x.date, tag: x.tag, heading: x.heading, title: x.title, text: x.summary || "", subject: x.subject, body: x.body, signedBy: x.signed_by, attachment: safeUrl(x.attachment_url), table: x.table_data, isNew: x.is_new, popup: x.popup, popupUntil: x.popup_until }));
+  const gate = safeUrl(D.settings && D.settings.main_gate_photo); document.getElementById("gate-photo").src = gate || "images/main-gate.jpg";
+  if ((D.gallery || []).length) GALLERY = D.gallery.filter(x => safeUrl(x.src)).map(x => ({ src: safeUrl(x.src), caption: x.caption || "", size: x.size || "", album: x.album || "" }));
+  if ((D.staff || []).length) STAFF = D.staff.map(x => ({ name: x.name, designation: x.designation || "", subject: x.subject || "", photo: safeUrl(x.photo) }));
+  ACHIEVEMENTS = D.achievements || []; EVENTS = D.events || []; DOWNLOADS = (D.downloads || []).map(x => ({ ...x, file_url: safeUrl(x.file_url) })); VIDEOS = D.videos || []; SHOWCASE = (D.showcase || []).map(x => ({ ...x, image: safeUrl(x.image) })); ALUMNI = D.alumni || [];
   renderNotices(); renderGallery(); renderStaff(); renderAchievements(); renderCalendar(); renderDownloads(); renderTT(); renderVideos(); renderShowcase(); renderAlumni();
   if (D.visits) document.getElementById("visits").textContent = " · 👁 " + Number(D.visits).toLocaleString("en-IN") + " visits";
 }

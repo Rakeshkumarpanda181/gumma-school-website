@@ -2,6 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com https://drive.google.com; frame-src 'none'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta name="referrer" content="no-referrer">
+<script>if (window.top !== window.self) window.top.location = window.self.location;</script>
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1b2f5e">
@@ -236,7 +240,7 @@
     </form>
     <form id="reset-form" class="hidden" autocomplete="off">
       <div class="field"><label for="r-code">6-digit code from the email</label><input class="input" id="r-code" inputmode="numeric" maxlength="6" autocomplete="one-time-code" required style="letter-spacing:.4em;font-size:1.2rem;text-align:center"></div>
-      <div class="field"><label for="r-pass">New password <span class="hint">· 8+ characters</span></label><div class="pw"><input class="input" type="password" id="r-pass" autocomplete="new-password" required minlength="8"><button type="button" onclick="togglePw('r-pass',this)">Show</button></div></div>
+      <div class="field"><label for="r-pass">New password <span class="hint">· 8+ characters, letters and numbers</span></label><div class="pw"><input class="input" type="password" id="r-pass" autocomplete="new-password" required minlength="8"><button type="button" onclick="togglePw('r-pass',this)">Show</button></div></div>
       <button class="btn btn-accent btn-block" id="r-btn" type="submit">Set new password</button>
       <p style="margin-top:10px;text-align:center"><button type="button" class="linkbtn" onclick="sendCode(true)">Send the code again</button></p>
     </form>
@@ -253,7 +257,7 @@
     <div class="brand"><div class="logo"><img src="images/pm-shri-symbol.webp" alt="PM SHRI" style="width:78%"></div><div><b>PM SHRI Gumma</b><small>Staff panel</small></div></div>
     <nav class="nav" id="nav"></nav>
     <div class="foot">
-      <div class="user"><div class="avatar" id="u-av">A</div><div><b id="u-name" style="color:#fff">admin</b><br><small style="color:#93a3c8">Staff</small></div></div>
+      <div class="user"><div class="avatar" id="u-av">A</div><div><b id="u-name" style="color:#fff">admin</b><br><small style="color:#93a3c8" id="u-role">Staff</small></div></div>
       <a href="./" target="_blank" rel="noopener">🌐 &nbsp;View website</a>
       <button onclick="logout()">↩ &nbsp;Log out</button>
     </div>
@@ -299,8 +303,8 @@ function togglePw(id, b){ const i = $(id); i.type = i.type === "password" ? "tex
 function busy(btn, on, label){ if (!btn) return; if (on) { btn.dataset.l = btn.innerHTML; btn.innerHTML = `<span class="spin"></span> ${label || "Saving…"}`; btn.disabled = true; } else { if (btn.dataset.l) btn.innerHTML = btn.dataset.l; btn.disabled = false; } }
 
 /* ============================ backend ============================ */
-let token = null, user = null;
-try { token = sessionStorage.getItem("adm_token"); user = sessionStorage.getItem("adm_user"); } catch (e) {}
+let token = null, user = null, role = "staff";
+try { token = sessionStorage.getItem("adm_token"); user = sessionStorage.getItem("adm_user"); role = sessionStorage.getItem("adm_role") || "staff"; } catch (e) {}
 async function call(body){
   const res = await fetch(C.api, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) });
   return res.json();
@@ -311,7 +315,7 @@ async function api(action, payload = {}){
   if (!j.ok) throw new Error(j.error || "Something went wrong");
   return j.data;
 }
-function forgetSession(){ token = user = null; try { sessionStorage.removeItem("adm_token"); sessionStorage.removeItem("adm_user"); } catch (e) {} }
+function forgetSession(){ token = user = null; role = "staff"; try { ["adm_token", "adm_user", "adm_role"].forEach(k => sessionStorage.removeItem(k)); } catch (e) {} }
 const toBase64 = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(f); });
 async function uploadFile(file){ return (await api("upload", { name: file.name, mime: file.type, data: await toBase64(file) })).url; }
 async function removeStored(url){ if (url && /googleusercontent\.com\/d\/|drive\.google\.com\/file\/d\//.test(url)) { try { await api("deleteFile", { url }); } catch (e) {} } }
@@ -335,7 +339,8 @@ $("login-form").onsubmit = async e => {
     const j = await call({ action: firstUser ? "createFirstUser" : "login", username: $("l-user").value.trim(), password: $("l-pass").value });
     if (!j.ok) throw new Error(j.error);
     token = j.token; user = j.username;
-    try { sessionStorage.setItem("adm_token", token); sessionStorage.setItem("adm_user", user); } catch (e) {}
+    role = j.role || "staff";
+    try { sessionStorage.setItem("adm_token", token); sessionStorage.setItem("adm_user", user); sessionStorage.setItem("adm_role", role); } catch (e) {}
     $("l-pass").value = ""; busy(b, false); enter(); return;
   } catch (err) { $("l-msg").innerHTML = `<div class="alert err">${esc(err.message)}</div>`; }
   busy(b, false);
@@ -430,8 +435,10 @@ const PAGES = [
   { id: "videos", label: "Videos", icon: "🎬" },
   { id: "staff", label: "Staff", icon: "👥" },
   { sep: "Settings" },
-  { id: "photos", label: "Website photos", icon: "🏫" },
-  { id: "account", label: "Logins & password", icon: "🔑" }];
+  { id: "photos", label: "Website photos", icon: "🏫", admin: true },
+  { id: "account", label: "Logins & password", icon: "🔑" },
+  { id: "activity", label: "Activity log", icon: "🛡", admin: true }];
+const canSee = p => !p.admin || role === "admin";
 const DATA = {};
 
 /* ============================ shell ============================ */
@@ -439,19 +446,22 @@ let PAGE = "home";
 function enter(){
   $("v-login").classList.add("hidden"); $("v-setup").classList.add("hidden"); $("v-app").classList.remove("hidden");
   $("u-name").textContent = user; $("u-av").textContent = (user || "A")[0];
-  $("nav").innerHTML = PAGES.map(p => p.sep ? `<div class="sep">${p.sep}</div>` : `<button type="button" data-p="${p.id}"><span class="ic">${p.icon}</span>${p.label}<span class="count" id="cnt-${p.id}" hidden></span></button>`).join("");
+  $("u-role").textContent = role === "admin" ? "Admin" : "Staff";
+  $("nav").innerHTML = PAGES.filter(canSee).map(p => p.sep ? `<div class="sep">${p.sep}</div>` : `<button type="button" data-p="${p.id}"><span class="ic">${p.icon}</span>${p.label}<span class="count" id="cnt-${p.id}" hidden></span></button>`).join("");
   document.querySelectorAll("[data-p]").forEach(b => b.onclick = () => go(b.dataset.p));
   go(location.hash.slice(1) || "home");
   ["notices", "gallery", "events", "staff"].forEach(t => load(t).catch(() => {}));
+  api("me").then(m => { if (m.role !== role) { role = m.role; try { sessionStorage.setItem("adm_role", role); } catch (e) {} enter(); } }).catch(() => {});
+  startIdleTimer();
 }
 function toggleSide(on){ $("side").classList.toggle("open", on); $("scrim").classList.toggle("open", on || $("drawer").classList.contains("open")); }
 function go(p){
-  if (!PAGES.some(x => x.id === p)) p = "home";
+  if (!PAGES.some(x => x.id === p && canSee(x))) p = "home";
   PAGE = p; QUERY = ""; history.replaceState(null, "", "#" + p); toggleSide(false);
   document.querySelectorAll("[data-p]").forEach(b => b.classList.toggle("on", b.dataset.p === p));
   $("tb-title").textContent = PAGES.find(x => x.id === p).label;
   window.scrollTo(0, 0);
-  if (p === "home") pageHome(); else if (p === "gallery") pageGallery(); else if (p === "account") pageAccount(); else if (p === "photos") pagePhotos(); else pageList(p);
+  if (p === "home") pageHome(); else if (p === "gallery") pageGallery(); else if (p === "account") pageAccount(); else if (p === "photos") pagePhotos(); else if (p === "activity") pageActivity(); else pageList(p);
 }
 function setCount(t){ const el = $("cnt-" + t); if (el && DATA[t]) { el.hidden = false; el.textContent = DATA[t].length; } }
 const LOADING = {};
@@ -543,7 +553,7 @@ async function move(t, i, d){
 
 /* ============================ drawer form ============================ */
 const tableToText = v => v && v.head ? [v.head.map(h => String(h).replace(/<br>/g, " ")).join(" | "), ...v.rows.map(r => r.join(" | "))].join("\n") : "";
-const textToTable = s => { const l = String(s || "").split("\n").map(x => x.trim()).filter(Boolean); if (l.length < 2) return null; const c = x => x.split("|").map(y => y.trim()); return { head: c(l[0]).map(esc), rows: l.slice(1).map(c) }; };
+const textToTable = s => { const l = String(s || "").split("\n").map(x => x.trim()).filter(Boolean); if (l.length < 2) return null; const c = x => x.split("|").map(y => y.trim()); return { head: c(l[0]), rows: l.slice(1).map(c) }; };
 function fieldHtml(F, x, isNew){
   if (F.row) return `<div class="two">${F.row.map(f => fieldHtml(f, x, isNew)).join("")}</div>`;
   let v = x[F.k]; if (v === undefined || v === null || (isNew && v === "")) v = F.def === "today" ? todayISO() : (F.def ?? "");
@@ -575,7 +585,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") { closeDrawe
 function previewNotice(){
   const f = $("dform"), t = textToTable(f.table_data.value);
   $("dprev").innerHTML = `<div class="preview"><b>${esc(f.heading.value)}</b> · Date: ${dmy(f.date.value)}${f.subject.value ? `<p><b>Subject:</b> ${fmt(f.subject.value)}</p>` : ""}${paras(f.body.value)}
-    ${t ? `<table><tr>${t.head.map(h => `<th>${h}</th>`).join("")}</tr>${t.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table>` : ""}<div style="text-align:right">${paras(f.signed_by.value)}</div></div>`;
+    ${t ? `<table><tr>${t.head.map(h => `<th>${esc(h)}</th>`).join("")}</tr>${t.rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table>` : ""}<div style="text-align:right">${paras(f.signed_by.value)}</div></div>`;
   $("dprev").scrollIntoView({ behavior: "smooth" });
 }
 async function saveForm(t, id){
@@ -689,22 +699,50 @@ async function setSitePhoto(key, input){
 
 /* ============================ account ============================ */
 async function pageAccount(){
-  $("page").innerHTML = `<div class="page-head"><div><h1>🔑 Logins & password</h1><p>Give every staff member their own login. Never share passwords on WhatsApp.</p></div></div>
+  const isAdmin = role === "admin";
+  $("page").innerHTML = `<div class="page-head"><div><h1>🔑 Logins & password</h1><p>${isAdmin ? "Give every staff member their own login. Never share passwords on WhatsApp." : "Change your password and set your recovery email."}</p></div></div>
     <div class="grid2">
-      <div class="panel"><div class="panel-head"><h2>Staff logins</h2></div><div class="rows" id="ulist">${skeleton(2)}</div>
-        <form id="uform" style="padding:16px;border-top:1px solid var(--line)"><div class="two"><div class="field"><label>New username</label><input class="input" id="u-new" required autocapitalize="off" spellcheck="false"></div><div class="field"><label>Password <span class="hint">· 8+ characters</span></label><input class="input" id="u-pw" type="password" required minlength="8" autocomplete="new-password"></div></div><div class="field"><label>Email <span class="hint">· for "Forgot password" codes (optional)</span></label><input class="input" id="u-email" type="email" placeholder="teacher@gmail.com"></div><button class="btn btn-primary" id="u-btn">＋ Add login</button></form></div>
+      ${isAdmin ? `<div class="panel"><div class="panel-head"><h2>Staff logins</h2></div><div class="rows" id="ulist">${skeleton(2)}</div>
+        <form id="uform" style="padding:16px;border-top:1px solid var(--line)"><div class="two"><div class="field"><label>New username</label><input class="input" id="u-new" required autocapitalize="off" spellcheck="false" pattern="[A-Za-z0-9._-]{3,30}" placeholder="e.g. tirupathi"></div><div class="field"><label>Password <span class="hint">· 8+ characters, letters and numbers</span></label><input class="input" id="u-pw" type="password" required minlength="8" autocomplete="new-password"></div></div>
+          <div class="two"><div class="field"><label>Email <span class="hint">· for "Forgot password"</span></label><input class="input" id="u-email" type="email" placeholder="teacher@gmail.com"></div><div class="field"><label>Access</label><select class="input" id="u-newrole"><option value="staff">Staff – post notices, photos, calendar</option><option value="admin">Admin – also manage logins &amp; settings</option></select></div></div>
+          <button class="btn btn-primary" id="u-btn">＋ Add login</button></form></div>` : ""}
       <div class="panel"><div class="panel-head"><h2>Change my password</h2></div>
-        <form id="pwform" style="padding:16px"><div class="field"><label>Current password</label><input class="input" type="password" id="pw-old" required autocomplete="current-password"></div><div class="field"><label>New password <span class="hint">· 8+ characters</span></label><input class="input" type="password" id="pw-new" required minlength="8" autocomplete="new-password"></div><button class="btn btn-primary" id="pw-btn">Change password</button></form>
-        <form id="mform" style="padding:0 16px 16px;border-top:1px solid var(--line);padding-top:16px"><div class="field"><label>My recovery email <span class="hint">· reset codes are sent here</span></label><input class="input" type="email" id="m-email" placeholder="you@gmail.com"></div><button class="btn btn-ghost" id="m-btn">Save email</button></form>
+        <form id="pwform" style="padding:16px"><div class="field"><label>Current password</label><input class="input" type="password" id="pw-old" required autocomplete="current-password"></div><div class="field"><label>New password <span class="hint">· 8+ characters, letters and numbers</span></label><input class="input" type="password" id="pw-new" required minlength="8" autocomplete="new-password"></div><button class="btn btn-primary" id="pw-btn">Change password</button></form>
+        <form id="mform" style="padding:16px;border-top:1px solid var(--line)"><div class="field"><label>My recovery email <span class="hint">· reset codes are sent here</span></label><input class="input" type="email" id="m-email" placeholder="you@gmail.com"></div><button class="btn btn-ghost" id="m-btn">Save email</button></form>
+        <div style="padding:16px;border-top:1px solid var(--line)"><b style="font-size:.92rem">Lost a phone or used a shared computer?</b><p class="tip" style="padding:4px 0 10px">Log out of the staff panel on every device at once.</p><button class="btn btn-ghost" id="lo-all">↩ Log out everywhere</button></div>
         <p class="tip" style="padding-top:0">If a login has no email, “Forgot password” codes go to the school email (headmastergumma@gmail.com).</p></div>
     </div>`;
-  const drawUsers = async () => { try { const l = await api("users"); if (!$("ulist")) return; const me = l.find(u => u.username === user); if (me && $("m-email") && !$("m-email").value) $("m-email").value = me.email || "";
-      $("ulist").innerHTML = l.map(u => `<div class="row"><div class="avatar">${esc(u.username[0])}</div><div class="body"><div class="t">${esc(u.username)} ${u.username === user ? '<span class="badge">you</span>' : ""}</div><div class="m">${u.email ? "✉ " + esc(u.email) : "No email – codes go to the school email"}</div></div>${u.username === user ? "" : `<div class="acts"><button class="icon-btn danger" title="Remove login" onclick="removeUser('${esc(u.username)}')">🗑</button></div>`}</div>`).join(""); } catch (e) { if ($("ulist")) $("ulist").innerHTML = `<div class="alert err" style="margin:16px">${esc(e.message)}</div>`; } };
-  window.removeUser = async u => { if (!await confirmBox(`Remove login “${u}”?`, "This person will no longer be able to log in.", "Remove")) return; try { await api("removeUser", { username: u }); toast("Login removed", "ok"); drawUsers(); } catch (e) { toast(e.message, "err"); } };
-  $("uform").onsubmit = async e => { e.preventDefault(); const b = $("u-btn"); busy(b, true, "Adding…"); try { await api("addUser", { username: $("u-new").value.trim(), password: $("u-pw").value, email: $("u-email").value.trim() }); $("uform").reset(); toast("Login added", "ok"); drawUsers(); } catch (err) { toast(err.message, "err"); } busy(b, false); };
-  $("pwform").onsubmit = async e => { e.preventDefault(); const b = $("pw-btn"); busy(b, true); try { const j = await call({ action: "changePassword", token, old: $("pw-old").value, new: $("pw-new").value }); if (!j.ok) throw new Error(j.error); $("pwform").reset(); toast("Password changed", "ok"); } catch (err) { toast(err.message, "err"); } busy(b, false); };
+  const drawUsers = async () => { try { const l = await api("users"); const me = l.find(u => u.username === user); if (me && $("m-email") && !$("m-email").value) $("m-email").value = me.email || "";
+      if (!isAdmin || !$("ulist")) return;
+      $("ulist").innerHTML = l.map(u => `<div class="row"><div class="avatar">${esc(u.username[0])}</div><div class="body"><div class="t">${esc(u.username)} ${u.username === user ? '<span class="badge">you</span>' : ""} <span class="badge ${u.role === "admin" ? "amber" : "grey"}">${u.role === "admin" ? "Admin" : "Staff"}</span></div><div class="m">${u.email ? "✉ " + esc(u.email) : "No email – codes go to the school email"}</div></div>${u.username === user ? "" : `<div class="acts"><button class="icon-btn" title="${u.role === "admin" ? "Make staff" : "Make admin"}" onclick="setRole('${esc(u.username)}','${u.role === "admin" ? "staff" : "admin"}')">${u.role === "admin" ? "⬇" : "⬆"}</button><button class="icon-btn danger" title="Remove login" onclick="removeUser('${esc(u.username)}')">🗑</button></div>`}</div>`).join(""); } catch (e) { if ($("ulist")) $("ulist").innerHTML = `<div class="alert err" style="margin:16px">${esc(e.message)}</div>`; } };
+  window.removeUser = async u => { if (!await confirmBox(`Remove login “${u}”?`, "This person will no longer be able to log in. They are logged out straight away.", "Remove")) return; try { await api("removeUser", { username: u }); toast("Login removed", "ok"); drawUsers(); } catch (e) { toast(e.message, "err"); } };
+  window.setRole = async (u, r) => { if (!await confirmBox(r === "admin" ? `Make “${u}” an admin?` : `Make “${u}” staff?`, r === "admin" ? "Admins can add and remove logins, change website photos and see the activity log." : "Staff can post notices, photos and calendar events, but cannot manage logins or settings.", r === "admin" ? "Make admin" : "Make staff")) return; try { await api("setRole", { username: u, role: r }); toast("Access changed", "ok"); drawUsers(); } catch (e) { toast(e.message, "err"); } };
+  if (isAdmin) $("uform").onsubmit = async e => { e.preventDefault(); const b = $("u-btn"); busy(b, true, "Adding…"); try { await api("addUser", { username: $("u-new").value.trim(), password: $("u-pw").value, email: $("u-email").value.trim(), role: $("u-newrole").value }); $("uform").reset(); toast("Login added", "ok"); drawUsers(); } catch (err) { toast(err.message, "err"); } busy(b, false); };
+  $("pwform").onsubmit = async e => { e.preventDefault(); const b = $("pw-btn"); busy(b, true); try { const j = await call({ action: "changePassword", token, old: $("pw-old").value, new: $("pw-new").value }); if (!j.ok) throw new Error(j.error); $("pwform").reset(); forgetSession(); showLogin(); $("l-msg").innerHTML = '<div class="alert ok">Password changed. For safety, all devices were logged out. Please log in with your new password.</div>'; return; } catch (err) { toast(err.message, "err"); } busy(b, false); };
   $("mform").onsubmit = async e => { e.preventDefault(); const b = $("m-btn"); busy(b, true); try { await api("setEmail", { email: $("m-email").value.trim() }); toast("Recovery email saved", "ok"); drawUsers(); } catch (err) { toast(err.message, "err"); } busy(b, false); };
+  $("lo-all").onclick = async () => { if (!await confirmBox("Log out everywhere?", "Every device logged in with your username, including this one, will be logged out.", "Log out everywhere")) return; try { await api("logoutAll"); } catch (e) {} forgetSession(); location.hash = ""; location.reload(); };
   drawUsers();
+}
+
+/* ============================ activity log (admin) ============================ */
+async function pageActivity(){
+  $("page").innerHTML = `<div class="page-head"><div><h1>🛡 Activity log</h1><p>Who logged in and what was changed – latest first. Failed logins are shown in red.</p></div></div>
+    <div class="panel"><div class="panel-head"><h2 id="act-h">Recent activity</h2><div class="search"><input id="aq" placeholder="Search name or action…"></div></div><div class="rows" id="act">${skeleton(4)}</div></div>`;
+  let rows = [];
+  try { rows = await api("activity"); } catch (e) { $("act").innerHTML = `<div class="alert err" style="margin:16px">${esc(e.message)}</div>`; return; }
+  const ic = a => /fail|wrong/.test(a) ? "⚠️" : /login|logout/.test(a) ? "🔑" : /delete|remove/.test(a) ? "🗑" : /password|reset|role|email/.test(a) ? "🔒" : /upload/.test(a) ? "📤" : "✏️";
+  const draw = () => { const q = ($("aq").value || "").toLowerCase(), l = rows.filter(r => !q || (r.user + " " + r.action + " " + r.detail).toLowerCase().includes(q));
+    $("act-h").textContent = l.length + " entries";
+    $("act").innerHTML = l.map(r => `<div class="row"${/fail|wrong/.test(r.action) ? ' style="background:#fff5f5"' : ""}><div class="lead-ic">${ic(r.action)}</div><div class="body"><div class="t">${esc(r.user)} · ${esc(r.action)}</div><div class="m">${esc(r.time)}${r.detail ? " · " + esc(r.detail) : ""}</div></div></div>`).join("") || '<div class="empty-state"><b>No activity yet</b></div>'; };
+  $("aq").oninput = draw; draw();
+}
+
+/* ============================ auto logout when idle ============================ */
+let idleT = null;
+function startIdleTimer(){
+  if (startIdleTimer.on) return; startIdleTimer.on = true;
+  const reset = () => { clearTimeout(idleT); idleT = setTimeout(async () => { if (!token) return; try { await api("logout"); } catch (e) {} forgetSession(); showLogin(); $("l-msg").innerHTML = '<div class="alert ok">You were logged out after 30 minutes without activity.</div>'; }, 30 * 60 * 1000); };
+  ["click", "keydown", "touchstart", "scroll"].forEach(ev => addEventListener(ev, reset, { passive: true })); reset();
 }
 
 /* ============================ start ============================ */

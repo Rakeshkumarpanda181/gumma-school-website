@@ -12,7 +12,8 @@ const TABLES = {
   notices: ["id","date","tag","heading","title","summary","subject","body","signed_by","attachment_url","table_data","is_new","popup","popup_until","visible","created_at","updated_at","updated_by","show_until"],
   gallery: ["id","src","caption","size","sort","visible","created_at","album"],
   staff:   ["id","name","designation","subject","sort","created_at","photo"],
-  users:   ["username","salt","hash","created_at","email"],
+  users:   ["username","salt","hash","created_at","email","role"],
+  activity: ["time","user","action","detail"],
   achievements: ["id","title","detail","year","icon","sort","visible","created_at"],
   events:  ["id","date","end_date","title","type","detail","visible","created_at"],
   downloads: ["id","title","category","file_url","date","visible","created_at"],
@@ -231,41 +232,57 @@ function doGet(e) {
 function doPost(e) {
   let req;
   try { req = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false, error: "Bad request" }); }
+  if (!req || typeof req !== "object") return out_({ ok: false, error: "Bad request" });
   try {
     if (req.action === "login") return out_(login_(req.username, req.password));
     if (req.action === "status") return out_({ ok: true, needsFirstUser: readTable_("users").length === 0 });
-    if (req.action === "alumniSubmit") return out_(alumniSubmit_(req));
     if (req.action === "forgotPassword") return out_(forgotPassword_(req.username));
     if (req.action === "resetPassword") return out_(resetPassword_(req.username, req.code, req.password));
     if (req.action === "createFirstUser") {
       const lock0 = LockService.getScriptLock(); lock0.waitLock(20000);
       try {
         if (readTable_("users").length > 0) return out_({ ok: false, error: "A login already exists. Please log in." });
-        if (!req.username || !req.password || String(req.password).length < 8) return out_({ ok: false, error: "Username and a password of at least 8 characters are needed" });
-        addUser_(req.username, req.password);
+        checkNewPassword_(req.username, req.password);
+        addUser_(req.username, req.password, "", "admin");
       } finally { lock0.releaseLock(); }
       return out_(login_(req.username, req.password));
     }
     const user = checkToken_(req.token);
     if (!user) return out_({ ok: false, error: "Session expired. Please log in again.", auth: false });
+    const admin = isAdmin_(user);
+    const needAdmin = function () { if (!admin) throw new Error("Only an admin login can do this. Please ask the Headmaster or the website admin."); };
     const lock = LockService.getScriptLock(); lock.waitLock(20000);
     try {
       switch (req.action) {
+        case "me":      return out_({ ok: true, data: { username: user, role: admin ? "admin" : "staff" } });
         case "list":    return out_({ ok: true, data: readTable_(table_(req.table)) });
-        case "save":    { const d = saveRow_(table_(req.table), req.row, user); clearContentCache_(); return out_({ ok: true, data: d }); }
-        case "delete":  deleteRow_(table_(req.table), req.id); clearContentCache_(); return out_({ ok: true });
-        case "reorder": reorder_(table_(req.table), req.ids); clearContentCache_(); return out_({ ok: true });
-        case "upload":  return out_({ ok: true, data: upload_(req) });
+        case "save":    { const t = table_(req.table); if (t === "settings") needAdmin();
+                          const row = cleanRow_(t, req.row); const d = saveRow_(t, row, user); clearContentCache_();
+                          log_(user, row.id ? "edit" : "add", t + ": " + titleOf_(d)); return out_({ ok: true, data: d }); }
+        case "delete":  { const t = table_(req.table); if (t === "settings") needAdmin();
+                          const old = readTable_(t).filter(function (x) { return x.id === req.id; })[0];
+                          deleteRow_(t, req.id); clearContentCache_(); log_(user, "delete", t + ": " + (old ? titleOf_(old) : req.id)); return out_({ ok: true }); }
+        case "reorder": reorder_(table_(req.table), Array.isArray(req.ids) ? req.ids : []); clearContentCache_(); return out_({ ok: true });
+        case "upload":  { const f = upload_(req); log_(user, "upload", String(req.name || "").slice(0, 80)); return out_({ ok: true, data: f }); }
         case "deleteFile": deleteFile_(req.url); return out_({ ok: true });
         case "logout":  CacheService.getScriptCache().remove("t_" + req.token); return out_({ ok: true });
-        case "changePassword": return out_(changePassword_(user, req.old, req.new));
-        case "users":   return out_({ ok: true, data: readTable_("users").map(function (u) { return { username: u.username, created_at: u.created_at, email: u.email || "" }; }) });
-        case "setEmail": setUserField_(req.username && req.username !== user ? req.username : user, "email", cleanEmail_(req.email)); return out_({ ok: true });
-        case "addUser": if (!req.username || !req.password || String(req.password).length < 8) throw new Error("Username and a password of at least 8 characters are needed");
+        case "logoutAll": bumpSession_(user); log_(user, "logout everywhere", ""); return out_({ ok: true });
+        case "changePassword": { const r = changePassword_(user, req.old, req.new); if (r.ok) log_(user, "change password", ""); return out_(r); }
+        case "users":   return out_({ ok: true, data: readTable_("users").map(function (u) { return { username: u.username, created_at: u.created_at, email: admin || u.username === user ? (u.email || "") : "", role: roleOf_(u) }; }) });
+        case "setEmail": { const who = req.username && req.username !== user ? (needAdmin(), req.username) : user;
+                          setUserField_(who, "email", cleanEmail_(req.email)); log_(user, "set email", who); return out_({ ok: true }); }
+        case "addUser": needAdmin(); checkNewPassword_(req.username, req.password);
+                        if (!/^[A-Za-z0-9._-]{3,30}$/.test(String(req.username))) throw new Error("Username: 3–30 letters, numbers, dot, dash or underscore");
                         if (readTable_("users").some(function (u) { return u.username.toLowerCase() === String(req.username).toLowerCase(); })) throw new Error("That username already exists");
-                        addUser_(req.username, req.password, cleanEmail_(req.email)); return out_({ ok: true });
-        case "removeUser": if (req.username === user) throw new Error("You cannot remove yourself");
-                        deleteWhere_("users", "username", req.username); return out_({ ok: true });
+                        addUser_(req.username, req.password, cleanEmail_(req.email), req.role === "admin" ? "admin" : "staff");
+                        log_(user, "add login", req.username + " (" + (req.role === "admin" ? "admin" : "staff") + ")"); return out_({ ok: true });
+        case "setRole": needAdmin(); if (req.username === user) throw new Error("You cannot change your own role");
+                        if (req.role !== "admin" && adminCount_() <= 1 && isAdmin_(req.username)) throw new Error("At least one admin login is needed");
+                        setUserField_(req.username, "role", req.role === "admin" ? "admin" : "staff"); bumpSession_(req.username);
+                        log_(user, "change role", req.username + " → " + (req.role === "admin" ? "admin" : "staff")); return out_({ ok: true });
+        case "removeUser": needAdmin(); if (req.username === user) throw new Error("You cannot remove yourself");
+                        deleteWhere_("users", "username", req.username); bumpSession_(req.username); log_(user, "remove login", req.username); return out_({ ok: true });
+        case "activity": needAdmin(); return out_({ ok: true, data: readTable_("activity").slice(-300).reverse() });
         default: return out_({ ok: false, error: "Unknown action" });
       }
     } finally { lock.releaseLock(); }
@@ -273,9 +290,32 @@ function doPost(e) {
 }
 
 /* ------------------------------ auth ------------------------------ */
-function hash_(salt, pw) { return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, salt + "|" + pw, Utilities.Charset.UTF_8)); }
-function addUser_(username, pw, email) { const salt = Utilities.getUuid(); appendRaw_("users", { username: String(username).trim(), salt: salt, hash: hash_(salt, pw), created_at: new Date().toISOString(), email: email || "" }); }
-function cleanEmail_(e) { e = String(e || "").trim(); if (e && !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(e)) throw new Error("Please enter a valid email address"); return e; }
+const HASH_ROUNDS = 2000;
+function digest_(s) { return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s, Utilities.Charset.UTF_8); }
+function hashOld_(salt, pw) { return Utilities.base64Encode(digest_(salt + "|" + pw)); }
+// stretched hash: many rounds of SHA-256 make guessing passwords from a stolen sheet very slow
+function hash_(salt, pw) {
+  let h = Utilities.base64Encode(digest_(salt + "|" + pw));
+  for (let i = 0; i < HASH_ROUNDS; i++) h = Utilities.base64Encode(digest_(h + "|" + salt));
+  return "v2$" + HASH_ROUNDS + "$" + h;
+}
+function checkHash_(u, pw) {
+  const stored = String(u.hash || "");
+  if (stored.indexOf("v2$") === 0) return hash_(u.salt, pw) === stored;
+  return hashOld_(u.salt, pw) === stored;
+}
+function checkNewPassword_(username, pw) {
+  pw = String(pw || "");
+  if (!username || pw.length < 8) throw new Error("Password must be at least 8 characters");
+  if (!/[A-Za-z]/.test(pw) || !/[0-9]/.test(pw)) throw new Error("Password must have both letters and numbers");
+  if (pw.toLowerCase().indexOf(String(username).toLowerCase()) >= 0) throw new Error("Password must not contain the username");
+  if (/^(password|12345678|qwerty|school|gumma|pmshri)/i.test(pw)) throw new Error("This password is too easy to guess");
+}
+function roleOf_(u) { return u.role === "staff" ? "staff" : "admin"; } // logins made before roles existed stay admin
+function isAdmin_(username) { const u = readTable_("users").filter(function (x) { return x.username.toLowerCase() === String(username).toLowerCase(); })[0]; return !!u && roleOf_(u) === "admin"; }
+function adminCount_() { return readTable_("users").filter(function (u) { return roleOf_(u) === "admin"; }).length; }
+function addUser_(username, pw, email, role) { const salt = Utilities.getUuid(); appendRaw_("users", { username: String(username).trim(), salt: salt, hash: hash_(salt, pw), created_at: new Date().toISOString(), email: email || "", role: role || "staff" }); }
+function cleanEmail_(e) { e = String(e || "").trim(); if (e && !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(e)) throw new Error("Please enter a valid email address"); return e.slice(0, 120); }
 function setUserField_(username, field, value) {
   const sh = sheet_("users"), rows = sh.getDataRange().getValues(), h = rows[0], c = h.indexOf(field);
   if (c < 0) throw new Error("Please run setup once in Apps Script to add the " + field + " column");
@@ -283,6 +323,7 @@ function setUserField_(username, field, value) {
   throw new Error("User not found");
 }
 function maskEmail_(e) { const p = String(e).split("@"); return p[0].slice(0, 2) + "•••@" + p[1]; }
+function randomCode_() { const b = digest_(Utilities.getUuid() + Utilities.getUuid() + Date.now()); let n = 0; for (let i = 0; i < 6; i++) n = n * 256 + (b[i] & 255); return String(100000 + (n % 900000)); }
 function forgotPassword_(username) {
   const c = CacheService.getScriptCache(), name = String(username || "").trim().toLowerCase();
   if (!name) return { ok: false, error: "Please enter your username" };
@@ -292,52 +333,113 @@ function forgotPassword_(username) {
   const u = readTable_("users").filter(function (x) { return x.username.toLowerCase() === name; })[0];
   const generic = { ok: true, msg: "If this username exists, a 6-digit reset code has been sent to its registered email. The code works for 15 minutes." };
   if (!u) { Utilities.sleep(800); return generic; }
-  const to = u.email || SCHOOL_EMAIL, code = String(Math.floor(100000 + Math.random() * 900000));
+  const to = u.email || SCHOOL_EMAIL, code = randomCode_();
   c.put("reset_" + name, JSON.stringify({ code: code, tries: 0 }), 900);
   MailApp.sendEmail({ to: to, subject: "Password reset code – PM SHRI Gumma school website",
-    body: "Password reset code for staff login \"" + u.username + "\":\n\n    " + code + "\n\nThis code works for 15 minutes. If you did not ask to reset the password, ignore this email.\n\nPM SHRI Government Higher Secondary School, Gumma – website" });
+    body: "Password reset code for staff login \"" + u.username + "\":\n\n    " + code + "\n\nThis code works for 15 minutes. If you did not ask to reset the password, ignore this email — your password stays the same.\n\nPM SHRI Government Higher Secondary School, Gumma – website" });
+  log_(u.username, "reset code sent", maskEmail_(to));
   generic.msg = "A 6-digit reset code has been sent to " + maskEmail_(to) + ". It works for 15 minutes.";
   return generic;
 }
 function resetPassword_(username, code, pw) {
   const c = CacheService.getScriptCache(), name = String(username || "").trim().toLowerCase(), k = "reset_" + name;
-  if (!pw || String(pw).length < 8) return { ok: false, error: "New password must be at least 8 characters" };
   let r = null; try { r = JSON.parse(c.get(k) || "null"); } catch (e) {}
   if (!r) return { ok: false, error: "The code has expired. Please ask for a new code." };
   if (String(code || "").trim() !== r.code) {
     r.tries++; if (r.tries >= 5) c.remove(k); else c.put(k, JSON.stringify(r), 900);
+    log_(name, "wrong reset code", "");
     return { ok: false, error: r.tries >= 5 ? "Too many wrong codes. Please ask for a new code." : "Wrong code. Please check the email and try again." };
   }
+  try { checkNewPassword_(name, pw); } catch (e) { return { ok: false, error: e.message }; }
   const salt = Utilities.getUuid();
   setUserField_(name, "salt", salt); setUserField_(name, "hash", hash_(salt, pw));
-  c.remove(k); c.remove("fail_" + name);
+  c.remove(k); c.remove("fail_" + name); bumpSession_(name);
+  log_(name, "password reset by email code", "");
   return { ok: true };
 }
 function login_(username, pw) {
-  const cache = CacheService.getScriptCache(), key = "fail_" + String(username).toLowerCase();
-  const fails = +(cache.get(key) || 0);
-  if (fails >= 5) return { ok: false, error: "Too many wrong attempts. Try again in 15 minutes." };
-  const u = readTable_("users").filter(function (x) { return x.username.toLowerCase() === String(username || "").trim().toLowerCase(); })[0];
-  if (!u || hash_(u.salt, pw) !== u.hash) { cache.put(key, String(fails + 1), 900); Utilities.sleep(800); return { ok: false, error: "Wrong username or password" }; }
-  cache.remove(key);
-  const token = Utilities.getUuid() + Utilities.getUuid();
-  cache.put("t_" + token, u.username, 21600);
-  return { ok: true, token: token, username: u.username };
-}
-function checkToken_(t) { if (!t) return null; const c = CacheService.getScriptCache(), u = c.get("t_" + t); if (u) c.put("t_" + t, u, 21600); return u; }
-function changePassword_(user, oldPw, newPw) {
-  if (!newPw || String(newPw).length < 8) return { ok: false, error: "New password must be at least 8 characters" };
-  const sh = sheet_("users"), rows = sh.getDataRange().getValues(), h = rows[0];
-  for (let i = 1; i < rows.length; i++) {
-    if (rows[i][h.indexOf("username")] === user) {
-      if (hash_(rows[i][h.indexOf("salt")], oldPw) !== rows[i][h.indexOf("hash")]) return { ok: false, error: "Current password is wrong" };
-      const salt = Utilities.getUuid();
-      sh.getRange(i + 1, h.indexOf("salt") + 1).setValue(salt);
-      sh.getRange(i + 1, h.indexOf("hash") + 1).setValue(hash_(salt, newPw));
-      return { ok: true };
-    }
+  const cache = CacheService.getScriptCache(), name = String(username || "").trim().toLowerCase(), key = "fail_" + name;
+  const fails = +(cache.get(key) || 0), all = +(cache.get("fail_all") || 0);
+  if (fails >= 5) return { ok: false, error: "Too many wrong attempts. Try again in 15 minutes, or use “Forgot password”." };
+  if (all >= 40) return { ok: false, error: "Too many wrong attempts on this website. Please try again in 15 minutes." };
+  const u = readTable_("users").filter(function (x) { return x.username.toLowerCase() === name; })[0];
+  if (!u || !checkHash_(u, String(pw || ""))) {
+    cache.put(key, String(fails + 1), 900); cache.put("fail_all", String(all + 1), 900);
+    log_(name || "?", "failed login", fails + 1 >= 5 ? "login locked for 15 min" : ""); Utilities.sleep(800);
+    return { ok: false, error: "Wrong username or password" };
   }
-  return { ok: false, error: "User not found" };
+  cache.remove(key);
+  if (String(u.hash).indexOf("v2$") !== 0) { const salt = Utilities.getUuid(); setUserField_(u.username, "salt", salt); setUserField_(u.username, "hash", hash_(salt, pw)); } // upgrade old hash
+  const token = Utilities.getUuid() + Utilities.getUuid();
+  cache.put("t_" + token, JSON.stringify({ u: u.username, v: sessionVer_(u.username) }), 14400);
+  log_(u.username, "login", "");
+  return { ok: true, token: token, username: u.username, role: roleOf_(u) };
+}
+function sessionVer_(user) { return +(PropertiesService.getScriptProperties().getProperty("sv_" + String(user).toLowerCase()) || 0); }
+function bumpSession_(user) { const P = PropertiesService.getScriptProperties(), k = "sv_" + String(user).toLowerCase(); P.setProperty(k, String((+(P.getProperty(k) || 0)) + 1)); }
+function checkToken_(t) {
+  if (!t || typeof t !== "string" || t.length > 100) return null;
+  const c = CacheService.getScriptCache(), raw = c.get("t_" + t);
+  if (!raw) return null;
+  let s; try { s = JSON.parse(raw); } catch (e) { s = { u: raw, v: 0 }; }
+  if (!s || !s.u || s.v !== sessionVer_(s.u)) { c.remove("t_" + t); return null; } // password changed / logged out everywhere
+  c.put("t_" + t, raw, 14400); // stays signed in 4 hours after the last action
+  return s.u;
+}
+function changePassword_(user, oldPw, newPw) {
+  try { checkNewPassword_(user, newPw); } catch (e) { return { ok: false, error: e.message }; }
+  const u = readTable_("users").filter(function (x) { return x.username === user; })[0];
+  if (!u) return { ok: false, error: "User not found" };
+  if (!checkHash_(u, String(oldPw || ""))) return { ok: false, error: "Current password is wrong" };
+  const salt = Utilities.getUuid();
+  setUserField_(user, "salt", salt); setUserField_(user, "hash", hash_(salt, newPw));
+  bumpSession_(user);
+  return { ok: true, relogin: true };
+}
+
+/* ------------------------------ activity log ------------------------------ */
+function log_(user, action, detail) {
+  try {
+    const sh = ss_().getSheetByName("activity"); if (!sh) return;
+    sh.appendRow([Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyy-MM-dd HH:mm:ss"), String(user).slice(0, 40), String(action).slice(0, 40), String(detail || "").slice(0, 200)]);
+    if (sh.getLastRow() > 3000) sh.deleteRows(2, 1000); // keep the latest ~2000 entries
+  } catch (e) {}
+}
+function titleOf_(r) { return String((r && (r.title || r.name || r.caption || r.key)) || "").slice(0, 120); }
+
+/* ------------------------------ input checks ------------------------------ */
+const URL_FIELDS = ["attachment_url", "src", "photo", "file_url", "image", "value"];
+const DATE_FIELDS = ["date", "end_date", "popup_until", "show_until"];
+function safeUrl_(v) {
+  v = String(v || "").trim();
+  if (!v) return "";
+  if (/^https:\/\/[^\s"'<>]+$/i.test(v) || /^(images|docs)\/[\w.\-\/]+$/.test(v)) return v.slice(0, 500);
+  throw new Error("Only https:// links or uploaded files are allowed");
+}
+function cleanRow_(t, row) {
+  if (!row || typeof row !== "object" || Array.isArray(row)) throw new Error("Bad data");
+  const out = {}, cols = TABLES[t];
+  Object.keys(row).forEach(function (k) {
+    if (cols.indexOf(k) < 0 || k === "created_at" || k === "updated_at" || k === "updated_by") return;
+    let v = row[k];
+    if (k === "id") { if (v && !/^[\w-]{8,60}$/.test(String(v))) throw new Error("Bad id"); out.id = v || ""; return; }
+    if (BOOL.indexOf(k) >= 0) { out[k] = !!v; return; }
+    if (INT.indexOf(k) >= 0) { out[k] = Math.max(0, Math.min(100000, Number(v) || 0)); return; }
+    if (JSONF.indexOf(k) >= 0) {
+      if (!v) { out[k] = null; return; }
+      if (!Array.isArray(v.head) || !Array.isArray(v.rows) || v.rows.length > 200) throw new Error("Bad table");
+      out[k] = { head: v.head.slice(0, 20).map(function (c) { return String(c).slice(0, 200); }),
+                 rows: v.rows.map(function (r) { return (Array.isArray(r) ? r : []).slice(0, 20).map(function (c) { return String(c).slice(0, 500); }); }) };
+      return;
+    }
+    v = String(v === null || v === undefined ? "" : v);
+    if (URL_FIELDS.indexOf(k) >= 0 && !(t === "settings" && k === "value" && !/^(https?:|images\/)/i.test(v) && v)) { out[k] = safeUrl_(v); return; }
+    if (DATE_FIELDS.indexOf(k) >= 0) { if (v && !/^\d{4}-\d{2}-\d{2}$/.test(v)) throw new Error("Bad date: " + k); out[k] = v; return; }
+    if (k === "youtube") { if (v && !/^(https:\/\/(www\.)?(youtube\.com|youtu\.be|m\.youtube\.com)\/[\w?=&\/.-]+|[\w-]{11})$/.test(v)) throw new Error("Please paste a YouTube link"); out[k] = v; return; }
+    if (t === "settings" && k === "key") { if (!/^[a-z_]{3,40}$/.test(v)) throw new Error("Bad setting"); out[k] = v; return; }
+    out[k] = v.slice(0, 20000);
+  });
+  return out;
 }
 
 /* ------------------------------ data ------------------------------ */
@@ -349,18 +451,6 @@ function ensureSheet_(t) {
   const cols = TABLES[t], cur = sh.getRange(1, 1, 1, Math.max(1, sh.getLastColumn())).getValues()[0];
   if (cur.join("|") !== cols.join("|").slice(0, cur.join("|").length) || cur.length < cols.length) sh.getRange(1, 1, 1, cols.length).setValues([cols]).setFontWeight("bold").setBackground("#e8eef8");
   return sh;
-}
-function alumniSubmit_(req) {
-  if (req.website) return { ok: true }; // spam trap
-  const clean = function (v, n) { return String(v || "").replace(/[<>]/g, "").trim().slice(0, n); };
-  const row = { name: clean(req.name, 80), batch: clean(req.batch, 20), occupation: clean(req.occupation, 100), place: clean(req.place, 80), message: clean(req.message, 400), approved: false };
-  if (!row.name || !row.batch) return { ok: false, error: "Please enter your name and passing-out year" };
-  const c = CacheService.getScriptCache(), n = +(c.get("alumni_rate") || 0);
-  if (n > 20) return { ok: false, error: "Too many submissions right now. Please try again later." };
-  c.put("alumni_rate", String(n + 1), 600);
-  const lock = LockService.getScriptLock(); lock.waitLock(20000);
-  try { saveRow_("alumni", row, "public"); clearContentCache_(); } finally { lock.releaseLock(); }
-  return { ok: true };
 }
 let SS_ = null;
 function ss_() { return SS_ || (SS_ = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty("SHEET_ID"))); }
@@ -436,17 +526,29 @@ function publicContent_() {
 }
 
 /* ------------------------------ files ------------------------------ */
+const UPLOAD_TYPES = { "image/jpeg": [0xFF, 0xD8, 0xFF], "image/png": [0x89, 0x50, 0x4E, 0x47], "image/gif": [0x47, 0x49, 0x46], "image/webp": [0x52, 0x49, 0x46, 0x46], "application/pdf": [0x25, 0x50, 0x44, 0x46] };
 function upload_(req) {
-  if (!req.data) throw new Error("No file");
-  const blob = Utilities.newBlob(Utilities.base64Decode(req.data), req.mime || "application/octet-stream", req.name || "file");
-  if (blob.getBytes().length > 10 * 1024 * 1024) throw new Error("File is larger than 10 MB");
-  const f = DriveApp.getFolderById(PropertiesService.getScriptProperties().getProperty("FOLDER_ID")).createFile(blob);
+  if (!req.data || typeof req.data !== "string") throw new Error("No file");
+  const mime = String(req.mime || "").toLowerCase(), sig = UPLOAD_TYPES[mime];
+  if (!sig) throw new Error("Only photos (JPG, PNG, WEBP, GIF) and PDF files can be uploaded");
+  if (req.data.length > 14 * 1024 * 1024) throw new Error("File is larger than 10 MB");
+  const bytes = Utilities.base64Decode(req.data);
+  if (bytes.length > 10 * 1024 * 1024) throw new Error("File is larger than 10 MB");
+  for (let i = 0; i < sig.length; i++) if ((bytes[i] & 255) !== sig[i]) throw new Error("This file is not a real " + (mime === "application/pdf" ? "PDF" : "photo"));
+  const ext = { "image/jpeg": ".jpg", "image/png": ".png", "image/gif": ".gif", "image/webp": ".webp", "application/pdf": ".pdf" }[mime];
+  const name = String(req.name || "file").replace(/\.[^.]*$/, "").replace(/[^\w\- ]+/g, "").slice(0, 60) + ext;
+  const f = DriveApp.getFolderById(PropertiesService.getScriptProperties().getProperty("FOLDER_ID")).createFile(Utilities.newBlob(bytes, mime, name));
   f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-  const id = f.getId(), isImg = String(req.mime).indexOf("image/") === 0;
-  return { id: id, url: isImg ? "https://lh3.googleusercontent.com/d/" + id + "=w1600" : "https://drive.google.com/file/d/" + id + "/view" };
+  const id = f.getId();
+  return { id: id, url: mime.indexOf("image/") === 0 ? "https://lh3.googleusercontent.com/d/" + id + "=w1600" : "https://drive.google.com/file/d/" + id + "/view" };
 }
 function deleteFile_(url) {
   const m = String(url || "").match(/\/d\/([\w-]{20,})/); if (!m) return;
-  try { DriveApp.getFileById(m[1]).setTrashed(true); } catch (e) {}
+  try {
+    const f = DriveApp.getFileById(m[1]), folder = PropertiesService.getScriptProperties().getProperty("FOLDER_ID");
+    const parents = f.getParents(); let inside = false;
+    while (parents.hasNext()) if (parents.next().getId() === folder) inside = true;
+    if (inside) f.setTrashed(true); // only files uploaded through the website can be removed
+  } catch (e) {}
 }
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
