@@ -175,6 +175,22 @@
   .progress{height:5px;background:var(--navy-soft);border-radius:3px;overflow:hidden;margin-top:10px}
   .progress div{height:100%;width:0;background:var(--maroon);transition:width .3s}
 
+
+  /* round photo cropper */
+  .crop-box{display:flex;align-items:center;gap:14px}
+  .crop-prev{width:84px;height:84px;border-radius:50%;overflow:hidden;flex-shrink:0;display:grid;place-items:center;font-size:2rem;background:var(--navy-soft);box-shadow:0 0 0 3px #fff,0 0 0 5px #c9a13b}
+  .crop-prev img{width:100%;height:100%;object-fit:cover}
+  .cropper{position:fixed;inset:0;z-index:65;display:grid;place-items:center;padding:16px;background:rgba(10,18,40,.6);opacity:0;pointer-events:none;transition:opacity .15s}
+  .cropper.open{opacity:1;pointer-events:auto}
+  .cropper .box{background:#fff;border-radius:20px;padding:20px;width:min(420px,100%);box-shadow:var(--sh2)}
+  .cropper h4{font-size:1.05rem}
+  .cr-help{color:var(--muted);font-size:.84rem;margin:4px 0 12px}
+  .cr-stage{position:relative;width:100%;aspect-ratio:1;border-radius:14px;overflow:hidden;background:#111;touch-action:none;cursor:grab}
+  .cr-stage:active{cursor:grabbing}
+  .cr-stage canvas{width:100%;height:100%;display:block}
+  .cr-zoom{display:flex;align-items:center;gap:10px;margin:14px 0;color:var(--muted);font-weight:700}
+  .cr-zoom input{flex:1;accent-color:var(--maroon)}
+  .cr-row{display:flex;gap:8px;flex-wrap:wrap}
   /* confirm + toast */
   .dialog{position:fixed;inset:0;display:grid;place-items:center;z-index:60;padding:20px;pointer-events:none;opacity:0;transition:opacity .15s;background:rgba(10,18,40,.35)}
   .dialog.open{pointer-events:auto;opacity:1}
@@ -284,6 +300,13 @@
   <footer id="dr-foot"></footer>
 </aside>
 <div class="dialog" id="dialog"><div class="box"><h4 id="dg-t"></h4><p id="dg-m"></p><div class="acts"><button class="btn btn-ghost" id="dg-no">Cancel</button><button class="btn btn-danger" id="dg-yes">Delete</button></div></div></div>
+<div class="cropper" id="cropper" role="dialog" aria-modal="true" aria-labelledby="cr-t"><div class="box">
+  <h4 id="cr-t">Fit the face in the circle</h4>
+  <p class="cr-help">Drag the photo to move it. Use the slider (or pinch / mouse wheel) to zoom.</p>
+  <div class="cr-stage" id="cr-stage"><canvas id="cr-canvas" width="640" height="640"></canvas></div>
+  <div class="cr-zoom"><span>－</span><input type="range" id="cr-zoom" min="1" max="4" step="0.01" value="1" aria-label="Zoom"><span>＋</span></div>
+  <div class="cr-row"><button type="button" class="btn btn-ghost" onclick="rotCrop()">⟳ Rotate</button><span style="flex:1"></span><button type="button" class="btn btn-ghost" onclick="closeCrop()">Cancel</button><button type="button" class="btn btn-accent" onclick="useCrop()">✔ Use photo</button></div>
+</div></div>
 <div class="toasts" id="toasts"></div>
 
 <script src="config.js?v=2"></script>
@@ -422,7 +445,7 @@ const SCHEMAS = {
     desc: "Teaching and non-teaching staff list on the website.",
     lead: x => (String(x.name || "?").trim()[0] || "?").toUpperCase(), title: x => x.name, meta: x => [esc(x.designation || ""), esc(x.subject || "")],
     img: x => x.photo,
-    fields: [{ k: "photo", label: "Photo", type: "file", accept: "image/*", hint: "passport-size photo, face clearly visible" }, { k: "name", label: "Full name", req: 1 }, { row: [{ k: "designation", label: "Designation", ph: "e.g. TGT (Arts)" }, { k: "subject", label: "Subject / Role", ph: "e.g. English" }] }] }
+    fields: [{ k: "photo", label: "Photo", type: "file", accept: "image/*", crop: "round", hint: "choose a photo, then drag and zoom to fit the face in the circle" }, { k: "name", label: "Full name", req: 1 }, { row: [{ k: "designation", label: "Designation", ph: "e.g. TGT (Arts)" }, { k: "subject", label: "Subject / Role", ph: "e.g. English" }] }] }
 };
 const PAGES = [
   { id: "home", label: "Dashboard", icon: "🏠" },
@@ -563,12 +586,14 @@ function fieldHtml(F, x, isNew){
   if (F.type === "textarea") ctl = `<textarea class="input" name="${F.k}" placeholder="${esc(F.ph || "")}" style="min-height:${F.big ? 220 : F.small ? 76 : 110}px">${esc(v)}</textarea>`;
   else if (F.type === "table") ctl = `<textarea class="input" name="${F.k}" style="min-height:90px;font-family:ui-monospace,monospace;font-size:.85rem" placeholder="Date | Day | Morning | Afternoon&#10;22/12/2026 | Tuesday | MIL (Odia) | History">${esc(tableToText(v))}</textarea>`;
   else if (F.type === "select") ctl = `<select class="input" name="${F.k}">${F.opts.map(o => `<option ${o === v ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
+  else if (F.type === "file" && F.crop) ctl = `<div class="file-box crop-box"><div class="crop-prev" id="cp-${F.k}">${v ? `<img src="${esc(v)}" alt="">` : "👤"}</div><div style="flex:1"><label class="btn btn-ghost" style="padding:8px 14px">📷 ${v ? "Change photo" : "Choose photo"}<input type="file" name="${F.k}__file" accept="image/*" hidden onchange="pickCrop(this,'${F.k}')"></label>${v ? `<label style="display:block;margin-top:8px;font-size:.8rem"><input type="checkbox" name="${F.k}__remove"> Remove photo</label>` : ""}<div style="font-size:.78rem;color:var(--muted);margin-top:6px">The photo shows in a circle on the website.</div></div></div>`;
   else if (F.type === "file") ctl = `<div class="file-box"><input type="file" name="${F.k}__file" accept="${F.accept || "*/*"}">${v ? `<div class="cur">📎 <a href="${esc(v)}" target="_blank" rel="noopener">Current file</a><label style="margin-left:auto;font-size:.8rem"><input type="checkbox" name="${F.k}__remove"> Remove</label></div>` : ""}</div>`;
   else ctl = `<input class="input" type="${F.type || "text"}" name="${F.k}" value="${esc(v)}" placeholder="${esc(F.ph || "")}">`;
   return `<div class="field"${show}><label>${F.label}${req}${hint}</label>${ctl}</div>`;
 }
 const flatFields = S => S.fields.flatMap(F => F.row || [F]);
 function openForm(t, id){
+  CROPPED = {};
   const S = SCHEMAS[t], x = id ? (DATA[t] || []).find(r => r.id === id) || {} : {}, isNew = !id;
   if (isNew) for (const F of flatFields(S)) if (F.type === "check" && F.def) x[F.k] = true;
   $("dr-title").textContent = (isNew ? "Add " : "Edit ") + S.one;
@@ -599,8 +624,8 @@ async function saveForm(t, id){
       else if (F.type === "file") {
         let url = old ? old[F.k] || "" : "";
         if (f[F.k + "__remove"] && f[F.k + "__remove"].checked) { removeStored(url); url = ""; }
-        const file = f[F.k + "__file"].files[0];
-        if (file) { if (file.size > 10 * 1024 * 1024) throw new Error("File is larger than 10 MB"); $("dprog").classList.remove("hidden"); $("dprog").firstElementChild.style.width = "50%"; const nu = await uploadFile(file.type.startsWith("image/") ? await shrinkImage(file, t === "staff" ? 800 : 2000, .85) : file); if (url) removeStored(url); url = nu; }
+        const file = (F.crop && CROPPED[F.k]) || f[F.k + "__file"].files[0];
+        if (file) { if (file.size > 10 * 1024 * 1024) throw new Error("File is larger than 10 MB"); $("dprog").classList.remove("hidden"); $("dprog").firstElementChild.style.width = "50%"; const nu = await uploadFile(F.crop && CROPPED[F.k] ? file : file.type.startsWith("image/") ? await shrinkImage(file, t === "staff" ? 800 : 2000, .85) : file); if (url) removeStored(url); url = nu; }
         row[F.k] = url;
       } else row[F.k] = f[F.k].value.trim();
       if (F.req && !row[F.k]) throw new Error(F.label + " is required");
@@ -673,6 +698,62 @@ async function delPhoto(id){
   try { await api("delete", { table: "gallery", id }); removeStored(g.src); toast("Photo deleted", "ok"); } catch (e) { DATA.gallery.push(g); drawGallery(); toast(e.message, "err"); }
 }
 
+
+
+/* ============================ round photo cropper ============================ */
+let CROPPED = {};
+const CR = { img: null, key: "", zoom: 1, x: 0, y: 0, rot: 0, base: 1 };
+function pickCrop(input, key){
+  const f = input.files[0]; if (!f) return;
+  if (!/^image\/(jpeg|png|webp|gif)$/.test(f.type)) { toast("Please choose a JPG, PNG or WEBP photo", "err"); input.value = ""; return; }
+  const img = new Image();
+  img.onload = () => { CR.img = img; CR.key = key; CR.zoom = 1; CR.rot = 0; CR.x = 0; CR.y = 0; $("cr-zoom").value = 1; fitCrop(); drawCrop(); $("cropper").classList.add("open"); };
+  img.onerror = () => toast("Could not open this photo", "err");
+  img.src = URL.createObjectURL(f);
+  input.value = "";
+}
+function dims(){ const r = CR.rot % 180 !== 0; return { w: r ? CR.img.height : CR.img.width, h: r ? CR.img.width : CR.img.height }; }
+function fitCrop(){ const d = dims(), C = 640, D = C * 0.8; CR.base = Math.max(D / d.w, D / d.h); } // photo always covers the circle
+function clampCrop(){ const d = dims(), s = CR.base * CR.zoom, R = 640 * 0.4, mx = Math.max(0, d.w * s / 2 - R), my = Math.max(0, d.h * s / 2 - R); CR.x = Math.max(-mx, Math.min(mx, CR.x)); CR.y = Math.max(-my, Math.min(my, CR.y)); }
+function paint(ctx, size, overlay){
+  const k = size / 640, s = CR.base * CR.zoom * k;
+  ctx.save(); ctx.fillStyle = "#111"; ctx.fillRect(0, 0, size, size);
+  ctx.translate(size / 2 + CR.x * k, size / 2 + CR.y * k); ctx.rotate(CR.rot * Math.PI / 180);
+  ctx.drawImage(CR.img, -CR.img.width * s / 2, -CR.img.height * s / 2, CR.img.width * s, CR.img.height * s); ctx.restore();
+  if (overlay) { // darken outside the circle, gold ring like the website
+    ctx.save(); ctx.fillStyle = "rgba(0,0,0,.55)"; ctx.beginPath(); ctx.rect(0, 0, size, size); ctx.arc(size / 2, size / 2, size * 0.4, 0, Math.PI * 2, true); ctx.fill("evenodd");
+    ctx.strokeStyle = "#c9a13b"; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(size / 2, size / 2, size * 0.4, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+  }
+}
+function drawCrop(){ clampCrop(); paint($("cr-canvas").getContext("2d"), 640, true); }
+function rotCrop(){ CR.rot = (CR.rot + 90) % 360; fitCrop(); drawCrop(); }
+function closeCrop(){ $("cropper").classList.remove("open"); if (CR.img) URL.revokeObjectURL(CR.img.src); }
+function useCrop(){
+  // export just the circle area as a 600×600 square photo (the website shows it round)
+  const out = document.createElement("canvas"); out.width = out.height = 600; const ctx = out.getContext("2d");
+  const big = document.createElement("canvas"); big.width = big.height = 750; paint(big.getContext("2d"), 750, false);
+  ctx.drawImage(big, 75, 75, 600, 600, 0, 0, 600, 600);
+  out.toBlob(b => {
+    if (!b) return toast("Could not crop this photo", "err");
+    CROPPED[CR.key] = new File([b], "staff-photo.jpg", { type: "image/jpeg" });
+    $("cp-" + CR.key).innerHTML = `<img src="${URL.createObjectURL(b)}" alt="">`;
+    const rm = document.querySelector(`[name="${CR.key}__remove"]`); if (rm) rm.checked = false;
+    closeCrop(); toast("Photo ready – press Save to publish it", "ok");
+  }, "image/jpeg", 0.9);
+}
+(() => {
+  const st = $("cr-stage"); let drag = null, pinch = null; const pts = new Map();
+  const scale = () => 640 / st.getBoundingClientRect().width;
+  st.addEventListener("pointerdown", e => { st.setPointerCapture(e.pointerId); pts.set(e.pointerId, e); if (pts.size === 1) drag = { x: e.clientX, y: e.clientY, ox: CR.x, oy: CR.y }; else { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), z: CR.zoom }; drag = null; } });
+  st.addEventListener("pointermove", e => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, e);
+    if (pinch && pts.size === 2) { const [a, b] = [...pts.values()]; CR.zoom = Math.min(4, Math.max(1, pinch.z * Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / pinch.d)); $("cr-zoom").value = CR.zoom; drawCrop(); }
+    else if (drag) { CR.x = drag.ox + (e.clientX - drag.x) * scale(); CR.y = drag.oy + (e.clientY - drag.y) * scale(); drawCrop(); } });
+  const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (!pts.size) drag = null; };
+  st.addEventListener("pointerup", up); st.addEventListener("pointercancel", up);
+  st.addEventListener("wheel", e => { e.preventDefault(); CR.zoom = Math.min(4, Math.max(1, CR.zoom * (e.deltaY < 0 ? 1.08 : 0.92))); $("cr-zoom").value = CR.zoom; drawCrop(); }, { passive: false });
+  $("cr-zoom").addEventListener("input", e => { CR.zoom = +e.target.value; drawCrop(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && $("cropper").classList.contains("open")) closeCrop(); });
+})();
 
 /* ============================ website photos ============================ */
 const SITE_PHOTOS = [{ key: "main_gate_photo", label: "Main Gate of the School", where: "About section of the home page", def: "images/main-gate.jpg" }];
