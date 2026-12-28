@@ -315,14 +315,20 @@ function roleOf_(u) { return u.role === "staff" ? "staff" : "admin"; } // logins
 function isAdmin_(username) { const u = readTable_("users").filter(function (x) { return x.username.toLowerCase() === String(username).toLowerCase(); })[0]; return !!u && roleOf_(u) === "admin"; }
 function adminCount_() { return readTable_("users").filter(function (u) { return roleOf_(u) === "admin"; }).length; }
 function addUser_(username, pw, email, role) { const salt = Utilities.getUuid(); appendRaw_("users", { username: String(username).trim(), salt: salt, hash: hash_(salt, pw), created_at: new Date().toISOString(), email: email || "", role: role || "staff" }); }
-function cleanEmail_(e) { e = String(e || "").trim(); if (e && !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(e)) throw new Error("Please enter a valid email address"); return e.slice(0, 120); }
+function cleanEmail_(e) { // one or more emails, separated by commas – reset codes go to all of them
+  const list = String(e || "").split(/[\s,;]+/).filter(Boolean), seen = {};
+  const out = list.filter(function (x) { x = x.toLowerCase(); if (seen[x]) return false; seen[x] = 1; return true; });
+  out.forEach(function (x) { if (!/^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(x)) throw new Error("Please enter a valid email address: " + x); });
+  if (out.length > 3) throw new Error("Please enter at most 3 emails");
+  return out.join(", ").slice(0, 250);
+}
 function setUserField_(username, field, value) {
   const sh = sheet_("users"), rows = sh.getDataRange().getValues(), h = rows[0], c = h.indexOf(field);
   if (c < 0) throw new Error("Please run setup once in Apps Script to add the " + field + " column");
   for (let i = 1; i < rows.length; i++) if (String(rows[i][h.indexOf("username")]).toLowerCase() === String(username).toLowerCase()) { sh.getRange(i + 1, c + 1).setNumberFormat("@").setValue(value); return; }
   throw new Error("User not found");
 }
-function maskEmail_(e) { const p = String(e).split("@"); return p[0].slice(0, 2) + "•••@" + p[1]; }
+function maskEmail_(e) { return String(e).split(/\s*,\s*/).filter(Boolean).map(function (x) { const p = x.split("@"); return p[0].slice(0, 2) + "•••@" + p[1]; }).join(" and "); }
 function randomCode_() { const b = digest_(Utilities.getUuid() + Utilities.getUuid() + Date.now()); let n = 0; for (let i = 0; i < 6; i++) n = n * 256 + (b[i] & 255); return String(100000 + (n % 900000)); }
 function forgotPassword_(username) {
   const c = CacheService.getScriptCache(), name = String(username || "").trim().toLowerCase();
