@@ -558,3 +558,19 @@ function deleteFile_(url) {
   } catch (e) {}
 }
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
+/* --------------------------- keep it fast --------------------------- */
+// A timer runs keepWarm() every 10 minutes, all day, every day. It rebuilds the
+// public content cache so the website never waits for a "cold" backend, even after
+// days without visitors. Run setupKeepWarm() once from the editor to switch it on.
+function keepWarm() {
+  try {
+    CacheService.getScriptCache().put("content_v2_" + Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyyMMdd"), JSON.stringify(publicContent_()), 900);
+  } catch (e) {}
+}
+function setupKeepWarm() {
+  ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === "keepWarm") ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger("keepWarm").timeBased().everyMinutes(10).create();
+  keepWarm();
+  Logger.log("Keep-warm timer on: every 10 minutes");
+}
